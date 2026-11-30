@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.11.27_11</title>
-<meta name="dashboard-build-version" content="2026.11.27_11">
+<title>직원관리 대시보드 2026.11.30_1</title>
+<meta name="dashboard-build-version" content="2026.11.30_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -54,6 +54,7 @@ input,select{border:1px solid #d2d7e0;background:white;border-radius:9px;padding
 .code:focus{outline:2px solid #315efb;outline-offset:-1px;background:#fff!important}
 /* Status colors must not disappear during editing or for manually edited outside-employment cells. */
 .code.code연,.code.code연:focus,.weekCode.code연,.weekCode.code연:focus,.outsideEmploymentInput.code연{background:#e7f8f1!important;color:#087451!important}
+.code.code반,.code.code반:focus,.weekCode.code반,.weekCode.code반:focus,.outsideEmploymentInput.code반{background:#e6f4fe!important;color:#125f9b!important}
 .code.code예,.code.code예:focus,.weekCode.code예,.weekCode.code예:focus,.outsideEmploymentInput.code예{background:#f1edff!important;color:#5b36b8!important}
 .code.code병,.code.code병:focus,.weekCode.code병,.weekCode.code병:focus,.outsideEmploymentInput.code병{background:#fdeaea!important;color:#b42318!important}
 .code.code결,.code.code결:focus,.weekCode.code결,.weekCode.code결:focus,.outsideEmploymentInput.code결{background:#fff0f0!important;color:#b42318!important}
@@ -313,6 +314,7 @@ input,select{border:1px solid #d2d7e0;background:white;border-radius:9px;padding
  #printArea .pholiday{background:#ffecec!important;color:#c62828!important;font-weight:900}
  #printArea .poff{background:#f5f5f5!important;color:#999}
  #printArea .pleave{background:#fff5cf!important;color:#805d00;font-weight:900}
+#printArea .phalfleave{background:#e6f4fe!important;color:#125f9b;font-weight:900}
  #printArea .psick{background:#ffe9e9!important;color:#a62323;font-weight:900}
  #printArea .present{font-weight:900}
  #printArea .printEmployeeName{border-left:7px solid var(--empColor)!important}
@@ -1207,7 +1209,7 @@ body.resizingEmployeeColumn *{
   background-color:#e8edf3;
   background-image:repeating-linear-gradient(135deg,transparent 0,transparent 7px,#c7d1dd 7px,#c7d1dd 9px,transparent 9px,transparent 16px);
 }
-/* 연·결·병·예 등 스케줄 입력 코드의 색상은 기존 규칙을 그대로 유지한다. */
+/* 연·반·결·병·예 등 스케줄 입력 코드의 색상은 기존 규칙을 그대로 유지한다. */
 
 
 /* ===== V9.1.23 · 주간편성 공통 출력색/선택 및 날짜별 출근자 확인 ===== */
@@ -2088,7 +2090,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.11.27_11</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.11.30_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2179,7 +2181,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.11.27_11</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.11.30_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2294,7 +2296,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <span id="scheduleStoreState" class="saveState"></span><span id="scheduleLoadState" class="saveState saved">준비</span><span id="scheduleSaveState" class="saveState saved">저장완료</span><span class="help">연차잔여는 입력 즉시 반영</span>
  </div>
  </div>
- <div class="legend"><span class="tag">8 = 8시간</span><span class="tag">9 = 9시간</span><span class="tag">0 = 휴무</span><span class="tag">연 = 연차</span><span class="tag">병 = 무급병가(개근 불인정 · 연차사용 차감 없음)</span><span class="tag">결 = 결근</span><span class="tag">법 = 법정 출근간주</span><span class="tag">예 = 예비군(출근간주 · 소정시간 인정 · 연차차감 없음)</span><span class="tag ceremonyLegend">상 = 상례 유급 경조휴가</span><span class="tag ceremonyLegend">경 = 본인 결혼 유급 경조휴가</span><span class="tag">주5일 목표 40h</span><span class="tag">주4일 목표 36h</span><span class="tag">공휴일은 주말보다 우선</span><span class="tag scheduleOutsideLegend">사선 = 입사 전·퇴사 후 (입력 불가)</span><span class="tag" style="border:2px solid #bb7115;background:#fff9ed">오늘 = 세로 테두리</span><span class="tag">날짜에 마우스 올리기 = 출근·연차·경조 확인</span><span id="scheduleOrderHint" class="tag scheduleOrderHint">↕ 이름을 끌어 스케줄 순서 변경</span></div>
+ <div class="legend"><span class="tag">8 = 8시간</span><span class="tag">9 = 9시간</span><span class="tag">0 = 휴무</span><span class="tag">연 = 연차(1개)</span><span class="tag">반 = 반차(0.5개)</span><span class="tag">병 = 무급병가(개근 불인정 · 연차사용 차감 없음)</span><span class="tag">결 = 결근</span><span class="tag">법 = 법정 출근간주</span><span class="tag">예 = 예비군(출근간주 · 소정시간 인정 · 연차차감 없음)</span><span class="tag ceremonyLegend">상 = 상례 유급 경조휴가</span><span class="tag ceremonyLegend">경 = 본인 결혼 유급 경조휴가</span><span class="tag">주5일 목표 40h</span><span class="tag">주4일 목표 36h</span><span class="tag">공휴일은 주말보다 우선</span><span class="tag scheduleOutsideLegend">사선 = 입사 전·퇴사 후 (입력 불가)</span><span class="tag" style="border:2px solid #bb7115;background:#fff9ed">오늘 = 세로 테두리</span><span class="tag">날짜에 마우스 올리기 = 출근·연차·경조 확인</span><span id="scheduleOrderHint" class="tag scheduleOrderHint">↕ 이름을 끌어 스케줄 순서 변경</span></div>
  <div class="ceremonyPolicyLine"><b>경조사 규정(유급)</b> 본인 결혼 5일 · 부모상 5일 · 조부모상 2일 · 배우자 부모상 3일 · 자녀상 5일 <span>상례 시 근조화환 기본 / 부조금 회사 재량</span> <button type="button" class="tinyBtn" onclick="openCeremonyLeave()">경조휴가 등록</button></div>
  <div id="scheduleRosterPanel" class="scheduleRosterPanel" aria-live="polite"></div>
  <div class="readOnlyScheduleNotice" id="scheduleReadOnlyNotice">보기 전용 권한입니다. 스케줄 확인은 가능하지만 수정은 할 수 없습니다.</div><div class="schedulerFocusNote infoBox help" style="margin-top:8px"><b>사용 순서</b> · 스케줄 입력 → 근태 확인 → 스케줄 출력</div>
@@ -2308,14 +2310,14 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div id="annualLeaveWrap" class="hidden">
     <div class="card annualLeavePanel">
       <div class="row annualLeavePanelHead">
-        <div><h3 style="margin:0">직원별 연차관리 <span class="pill">입사일 기준</span></h3><div class="help" style="margin-top:5px"><b>1년 미만: 월 개근 시 1일(최대 11일) / 입사 1주년: 직전 1년 출근율 80% 이상이면 15일 / 3주년부터 2년마다 1일 추가(최대 25일).</b> 주 36시간의 1주년은 15일·108시간, 주 40시간은 15일·120시간이며 실제 계약된 주 소정근로시간을 사용합니다.</div><div class="help" style="margin-top:5px"><b>입사 후 누적 발생에는 전년도 이전에 발생한 연차도 포함</b>합니다. 표 안에는 이전 연도 발생분과 선택 연도 신규 발생분을 따로 표시합니다. <b>잔여연차는 수기 잔여확정·사용량·전년도 이월을 적용한 별도 값</b>입니다. 스케줄의 ‘연’은 사용량입니다. 기존 시스템 사용 전 과거 스케줄 공란은 결근으로 보지 않으므로, 병가·결근 또는 관리자 출근확인이 따로 없다면 입사일 기준으로 발생합니다. 미입력 기간의 개근은 확인된 사실이 아니라 운영상 추정이며, 실제 기록이 있다면 출근확인에서 정정할 수 있습니다.</div></div>
+        <div><h3 style="margin:0">직원별 연차관리 <span class="pill">입사일 기준</span></h3><div class="help" style="margin-top:5px"><b>1년 미만: 월 개근 시 1일(최대 11일) / 입사 1주년: 직전 1년 출근율 80% 이상이면 15일 / 3주년부터 2년마다 1일 추가(최대 25일).</b> 주 36시간의 1주년은 15일·108시간, 주 40시간은 15일·120시간이며 실제 계약된 주 소정근로시간을 사용합니다.</div><div class="help" style="margin-top:5px"><b>입사 후 누적 발생에는 전년도 이전에 발생한 연차도 포함</b>합니다. 표 안에는 이전 연도 발생분과 선택 연도 신규 발생분을 따로 표시합니다. <b>잔여연차는 수기 잔여확정·사용량·전년도 이월을 적용한 별도 값</b>입니다. 스케줄의 ‘연’은 1개, ‘반’은 0.5개 사용량입니다. 기존 시스템 사용 전 과거 스케줄 공란은 결근으로 보지 않으므로, 병가·결근 또는 관리자 출근확인이 따로 없다면 입사일 기준으로 발생합니다. 미입력 기간의 개근은 확인된 사실이 아니라 운영상 추정이며, 실제 기록이 있다면 출근확인에서 정정할 수 있습니다.</div></div>
         <div class="toolbar"><select id="annualLeaveYear" aria-label="연차관리 연도" onchange="annualLeaveChangeYear()"></select><button type="button" id="annualLeaveSettledToggle" class="btn gray small" aria-pressed="false" onclick="annualLeaveToggleSettled()">정산완료 보기 (0)</button><button type="button" class="btn gray small" onclick="refreshAnnualLeaveData(true)">새로고침</button><span id="annualLeaveLoadState" class="saveState">준비</span></div>
       </div>
       <div id="annualLeaveSummaryTiles" class="annualLeaveSummaryTiles"></div>
       <div id="annualLeaveWorkAudit" class="help hidden" role="status" style="margin:4px 0 9px;padding:9px 12px;border:1px solid #ebd8aa;border-radius:8px;background:#fffaf0;color:#684718"></div>
-      <div class="annualLeaveLegend"><span class="annualLeaveTag">숫자 = 스케줄 연차 일수 (미래는 예정)</span><span class="annualLeaveTag auto">스케줄 자동</span><span class="annualLeaveTag manual">관리자 확정</span><span class="annualLeaveTag warning">과거 스케줄 공란 = 결근 아님 · 발생은 입사일 기준 추정</span><span class="annualLeaveTag">셀 클릭 = 사용량 직접 입력·수정</span><span class="annualLeaveTag outside">회색 사선 = 첫 연차 발생 전 또는 재직기간 밖 (입력 불가)</span><span class="annualLeaveTag color">직원 이름 색상 = 월간 스케줄 출력색</span><span class="annualLeaveTag annualLeaveOrderHint">↕ 연차관리 순서만 개별 조정 (월간 스케줄 순서 유지)</span><span id="annualLeaveOrderState" class="saveState">순서 조회 준비</span></div>
+      <div class="annualLeaveLegend"><span class="annualLeaveTag">숫자 = 연차 사용개수 (반차는 0.5개 · 미래는 예정)</span><span class="annualLeaveTag auto">스케줄 자동</span><span class="annualLeaveTag manual">관리자 확정</span><span class="annualLeaveTag warning">과거 스케줄 공란 = 결근 아님 · 발생은 입사일 기준 추정</span><span class="annualLeaveTag">셀 클릭 = 사용량 직접 입력·수정</span><span class="annualLeaveTag outside">회색 사선 = 첫 연차 발생 전 또는 재직기간 밖 (입력 불가)</span><span class="annualLeaveTag color">직원 이름 색상 = 월간 스케줄 출력색</span><span class="annualLeaveTag annualLeaveOrderHint">↕ 연차관리 순서만 개별 조정 (월간 스케줄 순서 유지)</span><span id="annualLeaveOrderState" class="saveState">순서 조회 준비</span></div>
       <div class="tablewrap annualLeaveGridScroll"><table id="annualLeaveTable" class="annualLeaveTable"><thead><tr><th class="annualLeavePinned">직원 / 입사일</th><th>1월</th><th>2월</th><th>3월</th><th>4월</th><th>5월</th><th>6월</th><th>7월</th><th>8월</th><th>9월</th><th>10월</th><th>11월</th><th>12월</th><th title="입사 후 누적 발생에는 이전 연도 발생분이 포함됩니다. 해당 연도 발생량은 셀 안에서 구분합니다.">입사 후 누적 / 연도 발생</th><th>사용 완료 / 예정</th><th>잔여 연차</th><th>관리</th></tr></thead><tbody id="annualLeaveBody"><tr><td colspan="17" class="help">연차 자료를 불러오는 중입니다.</td></tr></tbody></table></div>
-      <div class="help" style="margin-top:10px;line-height:1.65"><b>사용 완료와 미래 사용 예정은 구분합니다.</b> 잔여는 오늘까지 실제 발생·사용한 기록만 반영하며, 미래의 '연'은 아직 차감하지 않습니다. 미래 월 연차가 추가 발생할 수도 있습니다. 잔여는 기존 연차원장의 발생·사용·조정 기록을 시간(h) 기준으로 계산합니다. <b>잔여확정</b>을 하면 그 날짜의 잔여를 새 기준으로 삼고, 그 이후 연차 발생·사용은 입사일 기준으로 계속 누적합니다. 기존 기록은 삭제되지 않습니다. <b>연도가 바뀌어도 잔여는 자동 초기화하지 않고 다음 해로 이월</b>합니다. 미사용 연차수당 정산 여부는 입사일을 기준으로 1년 단위로 검토하고, 실제 수당을 지급했다면 관리자가 [잔여확정]으로 남길 잔여를 직접 수정합니다. 수당 지급·법정 사용기간 만료는 이 화면에서 자동 확정하지 않습니다. 연차관리에서 월 사용량을 확정하면 스케줄에 입력된 그 달 연차와 <b>중복 차감하지 않습니다.</b> 근무조건이 바뀐 직원은 일수와 시간을 함께 확인하세요. 과거 스케줄 공란은 결근으로 간주하지 않습니다. 확인된 무급병가·결근은 발생 요건에서 제외하고, 필요하면 ‘출근확인’에서 개근·결근을 확정할 수 있습니다.</div>
+      <div class="help" style="margin-top:10px;line-height:1.65"><b>사용 완료와 미래 사용 예정은 구분합니다.</b> 잔여는 오늘까지 실제 발생·사용한 기록만 반영하며, 미래의 '연'·'반'은 아직 차감하지 않습니다. 미래 월 연차가 추가 발생할 수도 있습니다. 잔여는 기존 연차원장의 발생·사용·조정 기록을 시간(h) 기준으로 계산합니다. <b>잔여확정</b>을 하면 그 날짜의 잔여를 새 기준으로 삼고, 그 이후 연차 발생·사용은 입사일 기준으로 계속 누적합니다. 기존 기록은 삭제되지 않습니다. <b>연도가 바뀌어도 잔여는 자동 초기화하지 않고 다음 해로 이월</b>합니다. 미사용 연차수당 정산 여부는 입사일을 기준으로 1년 단위로 검토하고, 실제 수당을 지급했다면 관리자가 [잔여확정]으로 남길 잔여를 직접 수정합니다. 수당 지급·법정 사용기간 만료는 이 화면에서 자동 확정하지 않습니다. 연차관리에서 월 사용량을 확정하면 스케줄에 입력된 그 달 연차와 <b>중복 차감하지 않습니다.</b> 근무조건이 바뀐 직원은 일수와 시간을 함께 확인하세요. 과거 스케줄 공란은 결근으로 간주하지 않습니다. 확인된 무급병가·결근은 발생 요건에서 제외하고, 필요하면 ‘출근확인’에서 개근·결근을 확정할 수 있습니다.</div>
     </div>
   </div>
 
@@ -2424,7 +2426,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="payrollPage" class="page">
  <div class="row">
-  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.11.27_11</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
+  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.11.30_1</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
   <div class="toolbar">
    <input type="file" id="payrollFile" accept=".xlsx,.xls,.xlsm" multiple style="display:none" onchange="importPayrollFiles(this.files);this.value=''">
    <button id="payrollBatchImportBtn" class="btn" onclick="$('payrollFile').click()">급여대장 여러개 불러오기</button>
@@ -2930,7 +2932,7 @@ function leaveUseHoursDecision(e,date,row=null){
    return {hours:legalRoundLeaveHours(weekly/40*8),known:true,source:'weekly32-seven-hour-policy'};
  }
  let s=row||(typeof sched==='function'?sched(e,date):null),saved=Number(s?.scheduled_hours||0);
- if(s&&String(s.work_code||'')!=='0'&&saved>0)return {hours:saved,known:true,source:'schedule'};
+ if(s&&!['0','반'].includes(String(s.work_code||''))&&saved>0)return {hours:saved,known:true,source:'schedule'};
  let r=conditionRuleForDate(c,date);
  if(Number(r?.daily_hours||0)>0)return {hours:Number(r.daily_hours),known:true,source:'day-rule'};
  let days=normalizedWorkDays(c.work_days),daily=Number(c.daily_hours||0),rules=conditionDayRules(c);
@@ -2939,6 +2941,23 @@ function leaveUseHoursDecision(e,date,row=null){
  return {hours:Number(c.leave_day_hours||daily||0),known:false,source:'fallback'};
 }
 function leaveDayHoursAt(e,date){return Number(leaveUseHoursDecision(e,date).hours||0)}
+// V2026.11.30_1: '반'은 1일 연차 기준의 정확히 절반. 저장된 반차시간을 다시 반으로 나누지 않는다.
+function halfLeaveHoursAt(e,date){
+ const cond=workConditionForDate(e||{},date),decision=leaveUseHoursDecision(e,date,{work_code:'반',scheduled_hours:0});
+ const fullTimeFixed=Number(cond.leave_weekly_hours||0)>=40 && Number(cond.leave_day_hours||0)>0 && !conditionRuleForDate(cond,date);
+ const full=fullTimeFixed?Number(cond.leave_day_hours):Number(decision.hours||0);
+ return Math.max(0,full)/2;
+}
+function scheduleLeaveUsedHours(e,date,row){
+ const code=String(row?.work_code||'').trim();
+ if(code==='반')return halfLeaveHoursAt(e,date);
+ if(code==='연'){
+   const decision=leaveUseHoursDecision(e,date,row);
+   return Number(decision.source==='weekly32-seven-hour-policy'?decision.hours:(Number(row?.scheduled_hours)>0?row.scheduled_hours:decision.hours))||0;
+ }
+ return 0;
+}
+function scheduleLeaveUsedUnits(row){return String(row?.work_code||'').trim()==='반'?0.5:String(row?.work_code||'').trim()==='연'?1:0;}
 function leaveUseHoursDisplay(e,date=isoToday()){
  let c=workConditionForDate(e,date),rules=conditionDayRules(c),vals=[...new Set(rules.map(r=>Number(r.daily_hours||0)).filter(x=>x>0))];
  if(vals.length>1||(conditionScheduleMode(c)==='manual'&&!rules.length&&!normalizedWorkDays(c.work_days).length))return '일별';
@@ -3911,7 +3930,7 @@ async function fetchAllLeaveSchedules(ids){
  while(true){
    let q=await sb.from('schedules')
      .select('id,employee_id,work_date,work_code,scheduled_hours,start_time,end_time,break_minutes')
-     .in('employee_id',ids).eq('work_code','연')
+     .in('employee_id',ids).in('work_code',['연','반'])
      .order('id',{ascending:true}).range(from,from+page-1);
    if(q.error)throw new Error('연차 사용 스케줄 조회 오류: '+q.error.message);
    let rows=q.data||[];out.push(...rows);
@@ -3962,7 +3981,7 @@ function attendancePeriodAnalysis(e,periodStart,periodEnd,scheduleRows){
    if(code==='결'){absent.push(cur)}
    else if(code==='병'){sick.push(cur)}
    else if(code==='상'||code==='경'){attendedDays++;worked+=scheduleRowPrescribedHours(e,cur,s)} // 유급 경조휴가는 출근간주: 연차 발생 보류 불가
-   else if(code==='예'){attendedDays++;worked+=scheduleRowPrescribedHours(e,cur,s)}else if(code==='연'||code==='법'||Number(s?.worked_hours||0)>0||(!isNaN(Number(code))&&Number(code)>0)){attendedDays++;worked+=Number(s?.worked_hours||0)}
+   else if(code==='예'){attendedDays++;worked+=scheduleRowPrescribedHours(e,cur,s)}else if(code==='연'||code==='반'||code==='법'||Number(s?.worked_hours||0)>0||(!isNaN(Number(code))&&Number(code)>0)){attendedDays++;worked+=Number(s?.worked_hours||0)}
    else {review.push(cur)}
    cur=addDaysIso(cur,1);
  }
@@ -4160,13 +4179,12 @@ async function syncLeaveLedger(){
    if(del.error)console.warn('무효 자동 발생연차 정리 오류',del.error.message);
  }
 
- // DB에 저장된 모든 '연' 스케줄을 연차사용 원장과 동기화
+ // DB에 저장된 모든 '연'/'반' 스케줄을 연차사용 원장과 동기화
  let leaveSchedules=await fetchAllLeaveSchedules(ids);
  let usage=leaveSchedules.map(s=>{
-   let e=targetEmployees.find(x=>x.id===s.employee_id),saved=Number(s.scheduled_hours||0),decision=leaveUseHoursDecision(e||{},s.work_date,s),
-       hrs=decision.source==='weekly32-seven-hour-policy'?decision.hours:(saved>0?saved:decision.hours);
+   let e=targetEmployees.find(x=>x.id===s.employee_id),hrs=scheduleLeaveUsedHours(e||{},s.work_date,s);
    return {employee_id:s.employee_id,event_date:s.work_date,event_type:'use',hours:-hrs,source:'schedule',
-     source_key:`schedule-leave:${s.employee_id}:${s.work_date}`,memo:`스케줄 연차 사용 ${hrs}h${saved>0?' · 해당일 소정시간 저장값':''}`};
+     source_key:`schedule-leave:${s.employee_id}:${s.work_date}`,memo:`스케줄 ${s.work_code==='반'?'반차':'연차'} 사용 ${hrs}h`};
  });
  if(usage.length){
    let u=await sb.from('leave_ledger').upsert(usage,{onConflict:'source_key'});
@@ -4267,8 +4285,8 @@ function liveLeaveSummary(e,asOf=monthRange().last){
 
  // 현재 화면의 로컬 스케줄 기준 연차사용
  let localUsed=schedules
-   .filter(s=>s.employee_id===e.id && s.work_date>=r.first && s.work_date<=end && s.work_code==='연')
-   .reduce((sum,s)=>sum-Number(s.scheduled_hours||leaveDayHoursAt(e,s.work_date)||0),0); // 음수
+   .filter(s=>s.employee_id===e.id && s.work_date>=r.first && s.work_date<=end && ['연','반'].includes(String(s.work_code||'')))
+   .reduce((sum,s)=>sum-scheduleLeaveUsedHours(e,s.work_date,s),0); // 음수
 
  // 아직 서버 원장에 반영되지 않은 차이만 적용
  let delta=localUsed-ledgerUsed;
@@ -4550,10 +4568,10 @@ function classifyWork(emp){
  let r=monthRange(),o={weekday:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0},weekend:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0},holiday:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0}};
  for(let d=1;d<=r.days;d++){
    let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(emp,date),code=String(s?.work_code||'').trim();
-   if(code==='연'){
-     let leaveH=Number(s?.scheduled_hours||leaveDayHoursAt(emp,date));
-     if(leaveH>0){let c=classifyDate(date),h=holidayFor(date);o[c].leaveDates.push({date,hours:leaveH,name:h?.name||''});o[c].leaveHours+=leaveH;}
-     continue;
+   if(code==='연'||code==='반'){
+     let leaveH=scheduleLeaveUsedHours(emp,date,s);
+     if(leaveH>0){let c=classifyDate(date),h=holidayFor(date);o[c].leaveDates.push({date,hours:leaveH,name:h?.name||'',code});o[c].leaveHours+=leaveH;}
+     if(code==='연')continue;
    }
    let worked=code==='예'?scheduleRowPrescribedHours(emp,date,s):Number(s?.worked_hours||0);
    if(worked<=0)continue;
@@ -4657,9 +4675,23 @@ async function deleteHoliday(id){
 }
 
 function sched(emp,date){return schedules.find(x=>x.employee_id===emp.id&&x.work_date===date)}
-function calc(emp){let r=monthRange(),o={days:0,scheduled:0,worked:0,ot:0,leave:0,sick:0,ceremonyDays:0,ceremonyHours:0};for(let d=1;d<=r.days;d++){let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(emp,date);if(!s)continue;let code=s.work_code||'',cond=workConditionForDate(emp,date),rule=conditionTimesForDate(cond,date),dayH=Number(rule.daily_hours||cond.daily_hours||8),leaveH=leaveDayHoursAt(emp,date);if(code==='연'){o.leave+=Number(s.scheduled_hours||leaveH);o.scheduled+=Number(s.scheduled_hours||leaveH)}else if(code==='병'){o.sick+=Number(s.scheduled_hours||dayH);o.scheduled+=Number(s.scheduled_hours||dayH)}else if(code==='결'||code==='법'){o.scheduled+=Number(s.scheduled_hours||dayH)}else if(code==='상'||code==='경'){o.ceremonyDays++;o.ceremonyHours+=Number(s.scheduled_hours||dayH)}else if(code==='예'){let h=Number(s.worked_hours||s.scheduled_hours||dayH);o.days++;o.scheduled+=Number(s.scheduled_hours||dayH);o.worked+=h}else if(code!=='0'&&code!==''){o.days++;o.scheduled+=Number(s.scheduled_hours||0);o.worked+=Number(s.worked_hours||0);o.ot+=Number(s.overtime_hours||0)}}return o}
-function renderAll(){renderSchedule();renderEmployees();renderStores();}
-
+function calc(emp){
+ let r=monthRange(),o={days:0,scheduled:0,worked:0,ot:0,leave:0,sick:0,ceremonyDays:0,ceremonyHours:0};
+ for(let d=1;d<=r.days;d++){
+   let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(emp,date);
+   if(!s)continue;
+   let code=String(s.work_code||''),cond=workConditionForDate(emp,date),rule=conditionTimesForDate(cond,date),dayH=Number(rule.daily_hours||cond.daily_hours||8),leaveH=leaveDayHoursAt(emp,date);
+   if(code==='연'||code==='반'){
+     let useH=scheduleLeaveUsedHours(emp,date,s);o.leave+=useH;o.scheduled+=useH;
+     if(code==='반'){let work=Number(s.worked_hours||0);if(work>0){o.days++;o.worked+=work;o.scheduled+=work;o.ot+=Number(s.overtime_hours||0)}}
+   }else if(code==='병'){o.sick+=Number(s.scheduled_hours||dayH);o.scheduled+=Number(s.scheduled_hours||dayH)}
+   else if(code==='결'||code==='법'){o.scheduled+=Number(s.scheduled_hours||dayH)}
+   else if(code==='상'||code==='경'){o.ceremonyDays++;o.ceremonyHours+=Number(s.scheduled_hours||dayH)}
+   else if(code==='예'){let h=Number(s.worked_hours||s.scheduled_hours||dayH);o.days++;o.scheduled+=Number(s.scheduled_hours||dayH);o.worked+=h}
+   else if(code!=='0'&&code!==''){o.days++;o.scheduled+=Number(s.scheduled_hours||0);o.worked+=Number(s.worked_hours||0);o.ot+=Number(s.overtime_hours||0)}
+ }
+ return o;
+}
 function leaveDueInfo(e){
  const r=monthRange();
  if(!e.hire_date)return {due:false,kind:'-',tenure:'-'};
@@ -4714,7 +4746,7 @@ function homeWorkMonthEnd(ym){let [y,m]=ym.split('-').map(Number);return ym+'-'+
 function homeWorkMonthlySummary(rows){
  let worked=0,leave=0,leaveDays=0,entered=0,workedDays=0;
  for(const s of rows){let code=String(s.work_code||'').trim();if(!code)continue;entered++;
-  if(code==='연'){leaveDays++;leave+=Number(s.scheduled_hours||0);continue}
+  if(code==='연'||code==='반'){leaveDays+=scheduleLeaveUsedUnits(s);leave+=Number(s.scheduled_hours||0);if(code==='연')continue}
   if(code==='0'||code==='병'||code==='결')continue;
   let h=Number(s.worked_hours||0);
   if(code==='예'&&h<=0)h=Number(s.scheduled_hours||0);
@@ -4733,7 +4765,7 @@ function homeWorkWeekPattern(rows,ym,e){
    const x=byDate.get(addDaysIso(d,i));if(!x||String(x.work_code||'').trim()==='')continue;
    filled++;
    const code=String(x.work_code||'').trim();
-   if(code==='연'||code==='예'||code==='법'||(code!=='0'&&code!=='병'&&code!=='결'&&Number(x.scheduled_hours||x.worked_hours||0)>0))days++;
+   if(code==='연'||code==='반'||code==='예'||code==='법'||(code!=='0'&&code!=='병'&&code!=='결'&&Number(x.scheduled_hours||x.worked_hours||0)>0))days++;
   }
   if(filled>=5)weeks.push(days);
  }
@@ -4982,7 +5014,7 @@ function buildScheduleValidationIssues(){
  }
  for(const row of schedules){
   if(!String(row.work_date||'').startsWith(r.m))continue;let e=allEmployees().find(x=>Number(x.id)===Number(row.employee_id));if(!e)continue;
-  if(!employedOn(e,row.work_date)&&(Number(row.worked_hours||0)>0||['연','병','예','상','경'].includes(String(row.work_code||''))))issues.push({level:'error',employee:e.name,title:'재직기간 밖 스케줄',detail:`${row.work_date} · ${row.work_code||row.worked_hours+'h'} 입력이 남아 있습니다.`});
+  if(!employedOn(e,row.work_date)&&(Number(row.worked_hours||0)>0||['연','반','병','예','상','경'].includes(String(row.work_code||''))))issues.push({level:'error',employee:e.name,title:'재직기간 밖 스케줄',detail:`${row.work_date} · ${row.work_code||row.worked_hours+'h'} 입력이 남아 있습니다.`});
  }
  return issues;
 }
@@ -5162,7 +5194,7 @@ function scheduleAttendeesForDate(date){
    if(!code||['0','연','병','결','법','예','상','경'].includes(code))continue;
    const numerical=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(code) ? Number(code) : 0;
    const worked=Number(row?.worked_hours||0);
-   if(!(numerical>0 || (row?.status==='work'&&worked>0)))continue;
+   if(!(numerical>0 || (['work','half_leave'].includes(String(row?.status||''))&&worked>0) || (code==='반'&&worked>0)))continue;
    result.push({employee:e,hours:Math.round((worked>0?worked:numerical)*100)/100});
  }
  return result;
@@ -5172,9 +5204,9 @@ function scheduleAnnualLeaveForDate(date){
  const list=[];
  for(const e of sortEmployeesForSchedule(allEmployees().filter(e=>e.hide_monthly_schedule!==true&&employedOn(e,date)))){
    const s=sched(e,date);
-   if(String(s?.work_code||'').trim()!=='연')continue;
-   const h=Number(s?.scheduled_hours||0);
-   list.push({employee:e,hours:Math.round(h*100)/100});
+   if(!['연','반'].includes(String(s?.work_code||'').trim()))continue;
+   const h=scheduleLeaveUsedHours(e,date,s);
+   list.push({employee:e,hours:Math.round(h*100)/100,code:s.work_code,label:s.work_code==='반'?'반차':'연차'});
  }
  return list;
 }
@@ -5208,7 +5240,7 @@ function renderScheduleRosterPanel(){
  if(!date){host.classList.remove('scheduleRosterPanelToday');host.innerHTML='<span class="scheduleRosterHeading">날짜별 출근자</span><span class="scheduleRosterHint">날짜에 마우스를 올리면 출근자와 연차 사용자를 확인할 수 있습니다.</span>';return;}
  const list=scheduleAttendeesForDate(date),isToday=date===today;
  host.classList.toggle('scheduleRosterPanelToday',isToday);
- host.innerHTML=`<span class="scheduleRosterHeading">${isToday?'오늘 · ':''}${esc(date)} 출근 ${list.length}명</span><span class="scheduleRosterNames">${list.length?list.map(x=>`<span class="scheduleRosterPerson" style="--roster-name-bg:${employeeColor(x.employee)}">${esc(x.employee.name)} <small>${x.hours}h</small></span>`).join(''):'<span class="scheduleRosterHint">입력된 출근 스케줄이 없습니다.</span>'}</span><span class="scheduleRosterHint">스케줄 입력 기준 · 연차/휴무 등 제외</span>`;
+ host.innerHTML=`<span class="scheduleRosterHeading">${isToday?'오늘 · ':''}${esc(date)} 출근 ${list.length}명</span><span class="scheduleRosterNames">${list.length?list.map(x=>`<span class="scheduleRosterPerson" style="--roster-name-bg:${employeeColor(x.employee)}">${esc(x.employee.name)} <small>${x.hours}h</small></span>`).join(''):'<span class="scheduleRosterHint">입력된 출근 스케줄이 없습니다.</span>'}</span><span class="scheduleRosterHint">스케줄 입력 기준 · 반차는 실제 근무시간 포함</span>`;
 }
 function hideScheduleDateTooltip(){
  scheduleRosterTooltipDate='';const tip=document.getElementById('scheduleDateTooltip');if(tip)tip.style.display='none';
@@ -5226,14 +5258,14 @@ function showScheduleDateTooltip(event,date){
   return `<div class="rosterTooltipGrid ${cols===1?'singleCol':''}" style="--roster-cols:${cols}">${items.map(x=>{
    const configuredColor=employeeColor(x.employee);
    const color=/^#[0-9a-fA-F]{6}$/.test(configuredColor)?configuredColor:'#ffffff';
-   return `<span class="rosterTooltipPerson"><span class="rosterTooltipName" style="--roster-name-bg:${color}" title="${esc(x.label||x.employee.name)}">${esc(x.employee.name)}</span><span class="rosterTooltipHours">${x.hours}h</span></span>`;
+   return `<span class="rosterTooltipPerson"><span class="rosterTooltipName" style="--roster-name-bg:${color}" title="${esc(x.label||x.employee.name)}">${esc(x.employee.name)}</span><span class="rosterTooltipHours">${x.code==='반'?'반 ':''}${x.hours}h</span></span>`;
   }).join('')}</div>`;
  };
  const [y,m,d]=date.split('-').map(Number),weekday='일월화수목금토'[new Date(y,m-1,d).getDay()];
  const title=`${today?'오늘 · ':''}${m}/${d} (${weekday})`;
- tip.innerHTML=`<div class="rosterTooltipTop"><span class="rosterTooltipDate">${title}</span><span class="rosterTooltipStat">출근 ${list.length}</span><span class="rosterTooltipStat leave">연차 ${leave.length}</span><span class="rosterTooltipStat ceremony">경조 ${ceremony.length}</span></div>`+
+ tip.innerHTML=`<div class="rosterTooltipTop"><span class="rosterTooltipDate">${title}</span><span class="rosterTooltipStat">출근 ${list.length}</span><span class="rosterTooltipStat leave">연차·반차 ${leave.length}</span><span class="rosterTooltipStat ceremony">경조 ${ceremony.length}</span></div>`+
    (list.length?`<div class="rosterTooltipGroup"><span class="rosterTooltipGroupLabel">출근</span>${fmt(list.slice(0,maxShown))}</div>`:'')+
-   (leave.length?`<div class="rosterTooltipGroup"><span class="rosterTooltipGroupLabel leave">연차</span>${fmt(leave.slice(0,maxShown))}</div>`:'')+
+   (leave.length?`<div class="rosterTooltipGroup"><span class="rosterTooltipGroupLabel leave">연차·반차</span>${fmt(leave.slice(0,maxShown))}</div>`:'')+
    (ceremony.length?`<div class="rosterTooltipGroup"><span class="rosterTooltipGroupLabel ceremony">경조</span>${fmt(ceremony.slice(0,maxShown))}</div>`:'')+
    (!list.length&&!leave.length&&!ceremony.length?'<div class="rosterTooltipBlank">등록된 출근·연차·경조 일정이 없습니다.</div>':'')+
    (list.length>maxShown||leave.length>maxShown?`<div class="rosterTooltipMore">추가 ${Math.max(0,list.length-maxShown)+Math.max(0,leave.length-maxShown)}명</div>`:'');
@@ -5434,7 +5466,7 @@ function ceremonySuggestion(e,start,n){
  for(let i=0;i<28&&out.length<n;i++){
   const day=addDaysIso(start,i);if(!employedOn(e,day))continue;
   let old=sched(e,day),code=String(old?.work_code||'').trim();
-  if(code==='0'||['상','경','연','병','결','법','예'].includes(code))continue;
+  if(code==='0'||['상','경','연','반','병','결','법','예'].includes(code))continue;
   let c=workConditionForDate(e,day),days=normalizedWorkDays(c.work_days),rule=conditionRuleForDate(c,day),wd=new Date(day+'T12:00:00').getDay();
   // Explicitly known workdays or a numeric work schedule only; never infer arbitrary weekdays.
   const scheduled=Number(old?.worked_hours||0)>0||(days.length&&days.includes(wd))||(conditionDayRules(c).length>0&&Number(rule?.daily_hours||0)>0);
@@ -5602,7 +5634,7 @@ function scheduleReasonUpdatePopoverPreview(){
  if(!dates){info.textContent='시작일·종료일을 확인해 주세요 (최대 32일 범위).';info.classList.add('warn');positionScheduleReasonPopover();return}
  const over=rule&&dates.length>rule.days;
  const excluded=dates.filter(d=>!employedOn(ed.employee,d)||!canEditEmployeeScheduleDay(ed.id,d));
- const special=dates.filter(d=>{let row=sched(ed.employee,d),c=String(row?.work_code||'');return c==='0'||['연','병','결','법','예','상','경'].includes(c)&&c!==ed.code;});
+ const special=dates.filter(d=>{let row=sched(ed.employee,d),c=String(row?.work_code||'');return c==='0'||['연','반','병','결','법','예','상','경'].includes(c)&&c!==ed.code;});
  let msg=`${start} ~ ${end} · ${dates.length}일 일괄 적용 (시작일과 종료일 포함)`;
  if(rule)msg+=` / ${rule.label} 최대 ${rule.days}일`;
  if(over)msg+=' · 규정 일수 초과';
@@ -5682,7 +5714,7 @@ async function saveScheduleReasonInline(){
   const byDate=new Map((q.data||[]).map(x=>[x.work_date,x]));
   const oldConflicts=dates.filter(d=>{
    const x=byDate.get(d),c=String(x?.work_code||'').trim();
-   if(c==='0'||['연','병','결','법','예'].includes(c)||c&&c!==code&&!/^(?:\d+(?:\.\d+)?)$/.test(c))return true;
+   if(c==='0'||['연','반','병','결','법','예'].includes(c)||c&&c!==code&&!/^(?:\d+(?:\.\d+)?)$/.test(c))return true;
    if(c===code){const meta=ceremonyMeta(x);return !!(meta&&!(String(x.memo||'').startsWith(stamp)));}
    return false;
   });
@@ -5720,11 +5752,13 @@ document.addEventListener('keydown',evt=>{if(evt.key==='Escape'&&activeScheduleR
 
 function schedulePayload(id,date,raw){
  let emp=allEmployees().find(e=>e.id===id),cond=workConditionForDate(emp||{},date),rule=conditionTimesForDate(cond,date),code=String(raw??'').trim(),base=Number(rule.daily_hours||cond.daily_hours||emp?.daily_hours||8),leaveH=Number(leaveDayHoursAt(emp,date)||base||emp?.leave_day_hours||emp?.daily_hours||8),scheduled=0,worked=0,ot=0,status='';
- if(code==='연'){
+ if(code==='연'||code==='반'){
    // For a fixed 40h/week contract without date-specific rules, annual leave
    // uses the contracted leave-day hours, not a prior 9h overtime shift.
    const fullTimeFixed=Number(cond.leave_weekly_hours||0)>=40 && Number(cond.leave_day_hours||0)>0 && !conditionRuleForDate(cond,date);
-   scheduled=fullTimeFixed?Number(cond.leave_day_hours):leaveH;status='leave'
+   const fullH=fullTimeFixed?Number(cond.leave_day_hours):leaveH;
+   scheduled=code==='반'?halfLeaveHoursAt(emp,date):fullH;
+   if(code==='반'){worked=Math.max(0,Math.round((base-scheduled)*100)/100);status='half_leave'}else status='leave';
  }
  else if(code==='병'){scheduled=base;status='sick'}
  else if(code==='결'){scheduled=base;status='absence'}
@@ -5858,9 +5892,9 @@ function normalizeScheduleInput(raw){
  // A physical Korean keyboard may briefly produce the roman-key sequence.
  if(/^(?:\d+(?:\.\d+)?)?dus$/i.test(code))return '연';
  // If the old number was not selected, the final special code still replaces it.
- let mixed=code.match(/^\d+(?:\.\d+)?(연|병|결|법|예|상|경)$/);
+ let mixed=code.match(/^\d+(?:\.\d+)?(연|반|병|결|법|예|상|경)$/);
  if(mixed)return mixed[1];
- if(['0','연','병','결','법','예','상','경'].includes(code))return code;
+ if(['0','연','반','병','결','법','예','상','경'].includes(code))return code;
  if(/^\d+(?:\.\d+)?$/.test(code))return code;
  return null;
 }
@@ -5881,8 +5915,8 @@ function commitScheduleInput(id,date,raw,input,isWeekly=false){
  if(code===null)return false;
  let emp=allEmployees().find(e=>e.id===id),existing=sched(emp,date);
  // V9.1.39: '상/경' 직접입력 시 전체 경조휴가 등록 팝업을 강제로 열지 않는다.
- if(code==='연'&&!confirmLeaveUseCached(emp,date,existing,input)){restoreScheduleInput(id,date,input,isWeekly);return false;}
- if(code!=='연')delete input.dataset.leaveConfirmed;
+ if((code==='연'||code==='반')&&!confirmLeaveUseCached(emp,date,existing,input)){restoreScheduleInput(id,date,input,isWeekly);return false;}
+ if(!['연','반'].includes(code))delete input.dataset.leaveConfirmed;
  let payload=schedulePayload(id,date,code);
  // Preserve user's memo, but never retain the automatic pattern marker on manual edits.
  let priorMemo=existing?.memo;
@@ -5952,18 +5986,19 @@ window.addEventListener('pagehide',()=>{keepalivePageLeft()});
 window.addEventListener('pageshow',()=>{if(currentSessionUser&&accessSessionTableAvailable===true)touchAccessSession(false)});
 window.addEventListener('beforeunload',()=>{commitVisibleScheduleEdits();if(scheduleSaveQueue.size)flushScheduleQueue()});
 function mins(t){if(!t)return null;let [h,m]=t.slice(0,5).split(':').map(Number);return h*60+m}function hoursBetween(a,b,br){let x=mins(a),y=mins(b);if(x==null||y==null)return 0;if(y<x)y+=1440;return Math.max(0,(y-x-Number(br||0))/60)}
-function openShift(id,date){if(!requireEmployeeScheduleDay(id,date))return;let e=employees.find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),s=sched(e,date)||{},start=(s.start_time||rule.start||'').slice(0,5),end=(s.end_time||rule.end||'').slice(0,5),br=s.break_minutes??rule.break_minutes??60;modal(`<h2>${esc(e.name)} · ${date}</h2><div class="formgrid"><div class="field"><label>구분</label><select id="mCode"><option value="work">근무</option><option value="leave">연차</option><option value="sick">무급병가(개근 불인정)</option><option value="absence">결근</option><option value="deemed">법정 출근간주</option><option value="reserve">예비군(연차 차감 없음)</option><option value="ceremony_death">유급 경조휴가(상)</option><option value="ceremony_marriage">유급 경조휴가(결혼)</option><option value="off">휴무</option></select></div><div class="field"><label>출근</label><input id="mStart" type="time" value="${start}"></div><div class="field"><label>퇴근</label><input id="mEnd" type="time" value="${end}"></div><div class="field"><label>휴게(분)</label><input id="mBreak" type="number" value="${br}"></div></div><div class="help">이 날짜에 적용되는 근무조건(${esc(workTypeForDate(e,date))}) 기준입니다. 소정 ${rule.daily_hours||cond.daily_hours||8}h를 넘는 부분은 연장으로 표시합니다.</div><div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" onclick="saveShiftDetail(${id},'${date}')">저장</button></div>`);$('mCode').value=s.status||((s.work_code==='연')?'leave':(s.work_code==='병')?'sick':(s.work_code==='결')?'absence':(s.work_code==='법')?'deemed':(s.work_code==='예')?'reserve':(s.work_code==='상')?'ceremony_death':(s.work_code==='경')?'ceremony_marriage':(s.work_code==='0')?'off':'work')}
+function openShift(id,date){if(!requireEmployeeScheduleDay(id,date))return;let e=employees.find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),s=sched(e,date)||{},start=(s.start_time||rule.start||'').slice(0,5),end=(s.end_time||rule.end||'').slice(0,5),br=s.break_minutes??rule.break_minutes??60;modal(`<h2>${esc(e.name)} · ${date}</h2><div class="formgrid"><div class="field"><label>구분</label><select id="mCode"><option value="work">근무</option><option value="leave">연차</option><option value="half_leave">반차(반)</option><option value="sick">무급병가(개근 불인정)</option><option value="absence">결근</option><option value="deemed">법정 출근간주</option><option value="reserve">예비군(연차 차감 없음)</option><option value="ceremony_death">유급 경조휴가(상)</option><option value="ceremony_marriage">유급 경조휴가(결혼)</option><option value="off">휴무</option></select></div><div class="field"><label>출근</label><input id="mStart" type="time" value="${start}"></div><div class="field"><label>퇴근</label><input id="mEnd" type="time" value="${end}"></div><div class="field"><label>휴게(분)</label><input id="mBreak" type="number" value="${br}"></div><div class="field"><label>반차 실근로(h)</label><input id="mHalfWorked" type="number" min="0" step="0.1" value="${s.work_code==='반'?Number(s.worked_hours||0):Math.max(0,Math.round((Number(rule.daily_hours||cond.daily_hours||8)-halfLeaveHoursAt(e,date))*100)/100)}"></div></div><div class="help">이 날짜에 적용되는 근무조건(${esc(workTypeForDate(e,date))}) 기준입니다. 반차는 1일 연차시간의 0.5개만 차감하며 남은 소정근무시간을 기본 근무로 기록합니다. 실제 근무가 다르면 위 반차 실근로(h)를 수정해 저장하세요. 소정 ${rule.daily_hours||cond.daily_hours||8}h를 넘는 부분은 연장으로 표시합니다.</div><div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" onclick="saveShiftDetail(${id},'${date}')">저장</button></div>`);$('mCode').value=s.status||((s.work_code==='연')?'leave':(s.work_code==='반')?'half_leave':(s.work_code==='병')?'sick':(s.work_code==='결')?'absence':(s.work_code==='법')?'deemed':(s.work_code==='예')?'reserve':(s.work_code==='상')?'ceremony_death':(s.work_code==='경')?'ceremony_marriage':(s.work_code==='0')?'off':'work')}
 async function saveShiftDetail(id,date){
  if(!requireEmployeeScheduleDay(id,date))return;
  let e=employees.find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),st=$('mCode').value,start=$('mStart').value,end=$('mEnd').value,br=Number($('mBreak').value||0),base=Number(rule.daily_hours||cond.daily_hours||8),detailHours=Math.round(hoursBetween(start,end,br)*100)/100,decision=leaveUseHoursDecision(e,date),leaveH=decision.source==='weekly32-seven-hour-policy'?decision.hours:(detailHours>0?detailHours:Number(decision.hours||0)),worked=0,scheduled=0,ot=0,code='0';
  if(st==='ceremony_death'||st==='ceremony_marriage'){closeModal();openCeremonyLeave(id,date,st==='ceremony_marriage'?'경':'상');return;} // 명시적인 상세편집에서 선택한 경우에만 기존 등록창
- if(st==='leave'){
+ if(st==='leave'||st==='half_leave'){
    if(!(leaveH>0))leaveH=Number(workConditionForDate(e,date)?.leave_day_hours||e?.leave_day_hours||e?.daily_hours||0);
    if(!(leaveH>0))return alert('직원관리에서 1일 소정근로시간을 설정해 주세요.');
    let ok=await confirmLeaveUseAfterRefresh(e,date,null,leaveH);if(!ok)return;
  }
  if(st==='work'){worked=detailHours;scheduled=Math.min(worked,base);ot=Math.max(0,worked-base);code=String(worked).replace(/\.0$/,'')}
  if(st==='leave'){scheduled=leaveH;code='연'}
+ if(st==='half_leave'){scheduled=halfLeaveHoursAt(e,date);const enteredWork=Number($('mHalfWorked')?.value);if(!Number.isFinite(enteredWork)||enteredWork<0)return alert('반차 실근로시간을 0 이상으로 입력해 주세요.');worked=enteredWork;ot=0;code='반'}
  if(st==='sick'){scheduled=detailHours>0?detailHours:base;code='병'}
  if(st==='absence'){scheduled=detailHours>0?detailHours:base;code='결'}
  if(st==='deemed'){scheduled=detailHours>0?detailHours:base;code='법'}
@@ -6054,11 +6089,11 @@ function formatWorkBucket(bucket,kind){
  if(!bucket?.dates?.length&&!bucket?.leaveDates?.length)return `<div class="workBucket ${kind} empty">-</div>`;
  const groupDates=dates=>{
    let groups=new Map();
-   (dates||[]).forEach(x=>{let h=round2(Number(x.hours||0)),key=String(h);if(!groups.has(key))groups.set(key,{hours:h,count:0});groups.get(key).count++});
+   (dates||[]).forEach(x=>{let h=round2(Number(x.hours||0)),code=String(x.code||''),key=code+'|'+String(h);if(!groups.has(key))groups.set(key,{hours:h,code,count:0});groups.get(key).count++});
    return [...groups.values()];
  };
  let terms=[...groupDates(bucket.dates).map(g=>({html:`<span class="workTerm">(<b>${g.count}일</b> × ${hour2(g.hours)}h)</span>`,leave:false})),
-   ...groupDates(bucket.leaveDates).map(g=>({html:`<span class="workTerm workLeaveTerm">(연 <b>${g.count}일</b> × ${hour2(g.hours)}h)</span>`,leave:true}))];
+   ...groupDates(bucket.leaveDates).map(g=>({html:`<span class="workTerm workLeaveTerm">(${g.code==='반'?'반':'연'} <b>${g.count}일</b> × ${hour2(g.hours)}h)</span>`,leave:true}))];
  let formula=terms.map((term,i)=>(i?`<span class="workPlus${term.leave?' workPlusLeave':''}"> + </span>`:'')+term.html).join('');
  let total=`<b>${hour2(bucket.hours)}h</b>`+(bucket.leaveDates?.length?`<span class="workPlus workPlusLeave"> + </span><span class="workLeaveTerm">연 ${hour2(bucket.leaveHours)}h</span>`:'');
  return `<div class="workBucket ${kind}"><div class="workFormula">${formula}</div><div class="workEquals">= ${total}</div></div>`;
@@ -6258,14 +6293,14 @@ async function loadAttendanceData(sid=storeId(),ym=$('monthSelect').value){
 }
 function attendanceRecordFor(e,date){let eid=Number(e?.id||0);return attendanceRecords.find(x=>(eid&&Number(x.employee_id)===eid&&x.work_date===date)||(!x.employee_id&&normalizeName(x.employee_name)===normalizeName(e?.name||'')&&x.work_date===date))||null}
 function attendanceReviewFor(employeeId,date){return attendanceReviews.find(x=>Number(x.employee_id)===Number(employeeId)&&x.work_date===date)||null}
-function attendanceScheduleInfo(e,date){let s=sched(e,date),code=String(s?.work_code||'').trim(),cond=workConditionForDate(e,date),rule=conditionTimesForDate(cond,date),start=(s?.start_time||rule.start||'').slice(0,5),end=(s?.end_time||rule.end||'').slice(0,5),hours=code==='예'?scheduleRowPrescribedHours(e,date,s):Number(s?.worked_hours||0);let kind=code==='연'?'leave':code==='병'?'sick':code==='예'?'reserve':(code==='상'||code==='경')?'ceremony':code==='0'?'off':(hours>0||(/^[0-9.]+$/.test(code)&&Number(code)>0))?'work':'blank';return {s,code,kind,start,end,hours,cond}}
+function attendanceScheduleInfo(e,date){let s=sched(e,date),code=String(s?.work_code||'').trim(),cond=workConditionForDate(e,date),rule=conditionTimesForDate(cond,date),start=(s?.start_time||rule.start||'').slice(0,5),end=(s?.end_time||rule.end||'').slice(0,5),hours=code==='예'?scheduleRowPrescribedHours(e,date,s):Number(s?.worked_hours||0);let kind=code==='연'?'leave':code==='반'?'half_leave':code==='병'?'sick':code==='예'?'reserve':(code==='상'||code==='경')?'ceremony':code==='0'?'off':(hours>0||(/^[0-9.]+$/.test(code)&&Number(code)>0))?'work':'blank';return {s,code,kind,start,end,hours,cond}}
 function attendancePunchInfo(rec){let times=Array.isArray(rec?.punch_times)?rec.punch_times:[];let cin=String(rec?.check_in||'').slice(0,5),cout=String(rec?.check_out||'').slice(0,5);if(!cin&&times.length>=2)cin=times[0];if(!cout&&times.length>=2)cout=times[times.length-1];return {times,cin,cout,count:Number(rec?.punch_count??times.length)}}
 function attendanceStatusLabel(code){return ({normal:'정상',missing_checkin:'출근 지문 누락',missing_checkout:'퇴근 지문 누락',single_punch:'지문 1회만 있음',no_punch:'지문기록 없음',late_possible:'출근시간 확인',early_leave_possible:'퇴근시간 확인',late_checkout:'늦은 퇴근기록',leave_punch:'연차인데 지문 있음',sick_punch:'병가인데 지문 있음',reserve_punch:'예비군인데 지문 있음',ceremony_punch:'경조휴가인데 지문 있음',off_punch:'휴무인데 지문 있음',unscheduled_punch:'스케줄 없는 지문',multi_punch:'지문 여러 번',device_issue:'근태자료 자체 확인',unmatched:'직원 연결 필요',source_changed:'원본 변경 · 재확인'})[code]||code}
 function attendanceStatusClass(code){return code==='normal'?'ok':['no_punch','device_issue','leave_punch','sick_punch','reserve_punch','ceremony_punch','off_punch','unscheduled_punch','unmatched','source_changed'].includes(code)?'danger':'warn'}
 function attendanceResultLabel(code){return ({normal_work:'정상근무',late_punch:'지문을 늦게 찍음',missing_checkin:'출근 지문 누락',missing_checkout:'퇴근 지문 누락',actual_late:'실제 지각',actual_early:'실제 조퇴',no_work:'실제 미근무',extra_work:'추가근무 확인',other:'기타'})[code]||code||'확인완료'}
 function detectAttendanceState(e,date,rec){
  let sc=attendanceScheduleInfo(e,date),p=attendancePunchInfo(rec),rev=attendanceReviewFor(e.id,date),sourceChanged=!!(rev&&rec?.source_key&&rev.reviewed_source_key&&rev.reviewed_source_key!==rec.source_key);if(rev&&!sourceChanged)return {code:'confirmed',review:rev,sc,p,rec};if(sourceChanged)return {code:'source_changed',review:rev,sc,p,rec};
- if(sc.kind==='leave')return {code:rec&&p.count?'leave_punch':'normal',sc,p,rec};if(sc.kind==='sick')return {code:rec&&p.count?'sick_punch':'normal',sc,p,rec};if(sc.kind==='reserve')return {code:rec&&p.count?'reserve_punch':'normal',sc,p,rec};if(sc.kind==='ceremony')return {code:rec&&p.count?'ceremony_punch':'normal',sc,p,rec};if(sc.kind==='off')return {code:rec&&p.count?'off_punch':'normal',sc,p,rec};if(sc.kind==='blank')return {code:rec&&p.count?'unscheduled_punch':'ignore',sc,p,rec};
+ if(sc.kind==='leave')return {code:rec&&p.count?'leave_punch':'normal',sc,p,rec};if(sc.kind==='half_leave')return {code:!rec||!p.count?'no_punch':p.count===1?'single_punch':'normal',sc,p,rec};if(sc.kind==='sick')return {code:rec&&p.count?'sick_punch':'normal',sc,p,rec};if(sc.kind==='reserve')return {code:rec&&p.count?'reserve_punch':'normal',sc,p,rec};if(sc.kind==='ceremony')return {code:rec&&p.count?'ceremony_punch':'normal',sc,p,rec};if(sc.kind==='off')return {code:rec&&p.count?'off_punch':'normal',sc,p,rec};if(sc.kind==='blank')return {code:rec&&p.count?'unscheduled_punch':'ignore',sc,p,rec};
  if(sc.kind==='work'){
   if(!rec||(!p.cin&&!p.cout&&!p.count))return {code:'no_punch',sc,p,rec};
   let explicit=!!(rec.check_in||rec.check_out);if(explicit&&!p.cin)return {code:'missing_checkin',sc,p,rec};if(explicit&&!p.cout)return {code:'missing_checkout',sc,p,rec};if(!explicit&&p.count===1)return {code:'single_punch',sc,p,rec};
@@ -6283,7 +6318,7 @@ function buildAttendanceRows(){
  let byDate=new Map();rows.filter(x=>x.employee&&x.sc?.kind==='work').forEach(x=>{if(!byDate.has(x.date))byDate.set(x.date,[]);byDate.get(x.date).push(x)});for(const same of byDate.values()){let missing=same.filter(x=>x.code==='no_punch');if(same.length>=3&&missing.length/same.length>=0.7)missing.forEach(x=>x.code='device_issue')}
  return rows.sort((a,b)=>a.date.localeCompare(b.date)||(a.employee?.print_order??9999)-(b.employee?.print_order??9999));
 }
-function attendanceScheduleText(row){let s=row.sc;if(s.kind==='leave')return '연차';if(s.kind==='sick')return '병가';if(s.kind==='reserve')return `예비군 · ${hour2(s.hours||0)}h (출근간주)`;if(s.kind==='ceremony')return s.code==='경'?'본인 결혼 · 유급 경조휴가':'상례 · 유급 경조휴가';if(s.kind==='off')return '휴무';if(s.kind==='blank')return '-';let tm=s.start&&s.end?`${s.start}~${s.end}`:'';return `${tm}${tm&&s.hours?' · ':''}${s.hours?hour2(s.hours)+'h':''}`||'근무'}
+function attendanceScheduleText(row){let s=row.sc;if(s.kind==='leave')return '연차';if(s.kind==='half_leave')return `반차 · 연차 ${hour2(scheduleLeaveUsedHours(row.employee,row.date,s))}h + 근무 ${hour2(s.hours)}h`;if(s.kind==='sick')return '병가';if(s.kind==='reserve')return `예비군 · ${hour2(s.hours||0)}h (출근간주)`;if(s.kind==='ceremony')return s.code==='경'?'본인 결혼 · 유급 경조휴가':'상례 · 유급 경조휴가';if(s.kind==='off')return '휴무';if(s.kind==='blank')return '-';let tm=s.start&&s.end?`${s.start}~${s.end}`:'';return `${tm}${tm&&s.hours?' · ':''}${s.hours?hour2(s.hours)+'h':''}`||'근무'}
 function attendancePunchText(row){let p=row.p;if(!row.rec||(!p.cin&&!p.cout&&!p.count))return '기록 없음';if(row.rec.check_in||row.rec.check_out)return `출근 ${p.cin||'-'} · 퇴근 ${p.cout||'-'}`;return p.times.length?p.times.join(' · '):`${p.cin||'-'} · ${p.cout||'-'}`}
 function renderAttendance(){
  let body=$('attendanceBody');if(!body)return;
@@ -6325,7 +6360,7 @@ function collectScheduleDiagnostics(){
      if(!valid){if(s&&(code||Number(s.worked_hours||0)>0||Number(s.scheduled_hours||0)>0))add('error','재직기간 밖 스케줄',`${date}은 ${date<e.hire_date?'입사 전':'퇴사 후'}인데 스케줄이 저장되어 있습니다.`,e,date);continue}
      let cond=workConditionForDate(e,date),days=normalizedWorkDays(cond.work_days),wd=new Date(date+'T12:00:00').getDay(),hol=holidayFor(date),expected=days.length&&days.includes(wd)&&!hol;
      if(expected&&!s)add('error','기본 근무일 미입력',`${date}은 현재 근무조건상 근무 예정일인데 스케줄이 비어 있습니다.`,e,date);
-     if(code==='연'){
+     if(code==='연'||code==='반'){
        let bal=leaveSummary(e,date).balance;
        if(bal<0)add('error','연차 잔여 부족',`${date} 연차 사용 후 잔여가 ${hour2(bal)}h입니다. 연차 발생/원장을 확인하세요.`,e,date);
      }
@@ -10618,8 +10653,8 @@ function hoursExcelWorksheet(rows,maxCols,opts={}){
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${freezeRows}" xSplit="1" topLeftCell="B${freezeRows+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>${defs}</cols><sheetData>${body}</sheetData>${mergeXml}${filterXml}<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.12" footer="0.12"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`
 }
 function hoursExcelBucketText(bucket){
- const groups=items=>{let m=new Map();(items||[]).forEach(x=>{let h=Number(Number(x.hours||0).toFixed(2));m.set(h,(m.get(h)||0)+1)});return [...m].map(([h,n])=>`(${n}일 × ${h}h)`)};
- const parts=[...groups(bucket?.dates),...groups(bucket?.leaveDates).map(x=>x.replace(/^\(/,'(연 '))];
+ const groups=(items,leave=false)=>{let m=new Map();(items||[]).forEach(x=>{let h=Number(Number(x.hours||0).toFixed(2)),code=leave?(x.code==='반'?'반':'연'):'';let key=code+'|'+h;if(!m.has(key))m.set(key,{h,code,n:0});m.get(key).n++});return [...m.values()].map(x=>`(${x.code?x.code+' ':''}${x.n}일 × ${x.h}h)`)};
+ const parts=[...groups(bucket?.dates),...groups(bucket?.leaveDates,true)];
  return parts.length?`${parts.join(' + ')}\n= ${Number(Number(bucket?.hours||0).toFixed(2))}h${bucket?.leaveHours?` + 연 ${Number(Number(bucket.leaveHours).toFixed(2))}h`:''}`:'-'
 }
 function hoursExcelBuildRows(r,list){
@@ -10627,7 +10662,7 @@ function hoursExcelBuildRows(r,list){
  const count=r.days+3,monthRows=[],dateTypes=Array.from({length:r.days},(_,i)=>classifyDate(r.m+'-'+String(i+1).padStart(2,'0')));
  monthRows.push({r:1,values:['업장',name,...Array(count-2).fill(null)],style:i=>i===0?1:2,height:26});
  monthRows.push({r:2,values:['월',r.m,...Array(count-2).fill(null)],style:i=>i===0?1:2,height:26});
- monthRows.push({r:3,values:['범례','0 휴무 · 연 연차 · 병 병가 · 결 결근 · 상/경 유급휴가 · 예 예비군 | 토·일 파랑 · 공휴일 빨강',...Array(count-2).fill(null)],style:i=>i===0?1:3,height:26});
+ monthRows.push({r:3,values:['범례','0 휴무 · 연 연차 · 반 반차(0.5개) · 병 병가 · 결 결근 · 상/경 유급휴가 · 예 예비군 | 토·일 파랑 · 공휴일 빨강',...Array(count-2).fill(null)],style:i=>i===0?1:3,height:26});
  let header=['직원',...Array.from({length:r.days},(_,i)=>`${i+1}일`),'실근로','연장'];
  monthRows.push({r:4,values:header,style:i=>i===0||i>r.days?4:dateTypes[i-1]==='holiday'?6:dateTypes[i-1]==='weekend'?5:4,height:28});
  const present=Array(r.days).fill(0);
@@ -10635,7 +10670,7 @@ function hoursExcelBuildRows(r,list){
   let e=list[i],total=calc(e),values=[e.name],styles=[i%2?13:12];
   for(let d=1;d<=r.days;d++){
    let date=r.m+'-'+String(d).padStart(2,'0'),x=sched(e,date),v=String(x?.work_code||'');values.push(v);
-   if(v==='연')styles.push(9);
+   if(v==='연'||v==='반')styles.push(9);
    else if(v==='병'||v==='결')styles.push(10);
    else if(v==='0'||v==='')styles.push(11);
    else styles.push(i%2?8:7);
@@ -11942,6 +11977,7 @@ function printScheduleNow(employeeIds=null){
      let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(e,date),v=s?.work_code||'',
          worked=Number(s?.worked_hours||0),cls='',style='';
      if(v==='연')cls='pleave';
+     else if(v==='반')cls='phalfleave';
      else if(v==='병')cls='psick';
      else if(v==='상')cls='pceremony';
      else if(v==='경')cls='pcelebrate';
@@ -11949,7 +11985,7 @@ function printScheduleNow(employeeIds=null){
      else if(worked>0){cls='present';style=`background:${color}!important`;}
      // 출력용 "근무인원"은 실제 매장에 근무하는 인원만 센다.
      // 연/병/결/법/예/0은 출근간주·휴가·휴무 코드이므로 인원수에서 제외하고, 숫자 근무코드(또는 실제 근로시간이 있는 일반코드)만 포함한다.
-     let special=['0','연','병','결','법','예','상','경'];
+     let special=['0','연','병','결','법','예','상','경']; // 반차는 남은 시간 근무 시 실제 출근인원에 포함
      let actualPresent=!special.includes(String(v)) && ((Number(v)>0)||worked>0);
      if(actualPresent)dailyCounts[d-1]++;
      h+=`<td class="${cls}" style="${style}">${esc(v)}</td>`;
@@ -11958,7 +11994,7 @@ function printScheduleNow(employeeIds=null){
  });
  h+=`<tr class="pCountRow"><td class="pname">근무인원</td>${dailyCounts.map(n=>`<td>${n}명</td>`).join('')}</tr>`;
  h+=`</tbody></table>
- <div class="printLegend">출근일 = 직원별 지정색 · 0=휴무 · 연=연차 · 병=병가 · 예=예비군(출근간주·소정시간인정·연차차감없음) · 상=유급 상례 · 경=유급 본인 결혼 · <b>근무인원=실제 매장 근무자 수(연/병/결/법/예/상/경/0 제외)</b> · 토/일 날짜=파랑 · 공휴일 날짜=빨강(공휴일 우선)</div>
+ <div class="printLegend">출근일 = 직원별 지정색 · 0=휴무 · 연=연차 · 반=반차(0.5개) · 병=병가 · 예=예비군(출근간주·소정시간인정·연차차감없음) · 상=유급 상례 · 경=유급 본인 결혼 · <b>근무인원=실제 매장 근무자 수(연/병/결/법/예/상/경/0 제외)</b> · 토/일 날짜=파랑 · 공휴일 날짜=빨강(공휴일 우선)</div>
  <div class="printFoot">직원관리 대시보드</div>`;
  $('printArea').innerHTML=h;window.print();
 }
@@ -12151,7 +12187,7 @@ async function syncCurrentMonthScheduleFromRulesV82(employeeId,savedConditionId)
    let cond=workConditionForDate(e,date);if(savedConditionId&&Number(cond?._history_id)!==Number(savedConditionId))continue;
    let rule=conditionRuleForDate(cond,date);if(!rule)continue;
    let old=map.get(date),code=String(old?.work_code??'').trim(),status=String(old?.status||'');
-   if(['연','병','결','법','예','상','경'].includes(code)||['leave','sick','absence','deemed','reserve','paid_ceremony'].includes(status)){preserved++;continue}
+   if(['연','반','병','결','법','예','상','경'].includes(code)||['leave','half_leave','sick','absence','deemed','reserve','paid_ceremony'].includes(status)){preserved++;continue}
    if(code==='0'||status==='off'){preserved++;continue}
    let worked=hoursBetween(rule.start,rule.end,Number(rule.break_minutes||0));if(!(worked>0))worked=Number(rule.daily_hours||0);
    let base=Number(rule.daily_hours||cond.daily_hours||worked||0);if(!(worked>0)||!(base>0))continue;
@@ -12664,10 +12700,7 @@ function annualLeaveEmployeeList(year=annualLeaveYear){
 }
 function annualLeaveMonthSchedule(e,ym){
  const rows=annualLeaveScheduleRows.filter(s=>Number(s.employee_id)===Number(e.id)&&String(s.work_date||'').startsWith(ym)&&employedOn(e,String(s.work_date||'')));
- return {days:rows.length,hours:annualLeaveRound(rows.reduce((sum,s)=>{
-    const decision=leaveUseHoursDecision(e,s.work_date,s);
-    return sum+(decision.source==='weekly32-seven-hour-policy'?decision.hours:(Number(s.scheduled_hours)>0?Number(s.scheduled_hours):Number(decision.hours||0)));
-  },0)),rows};
+ return {days:annualLeaveRound(rows.reduce((sum,s)=>sum+scheduleLeaveUsedUnits(s),0)),hours:annualLeaveRound(rows.reduce((sum,s)=>sum+scheduleLeaveUsedHours(e,s.work_date,s),0)),rows};
 }
 function annualLeaveMonthUsage(e,ym){
  const actual=annualLeaveMonthSchedule(e,ym),override=annualLeaveManualEntry(e.id,ym);
@@ -12765,7 +12798,7 @@ async function fetchAnnualLeaveScheduleRows(year){
   let chunk=ids.slice(group,group+18),from=0;
   while(true){
    const q=await sb.from('schedules').select('employee_id,work_date,work_code,scheduled_hours')
-    .in('employee_id',chunk).eq('work_code','연').gte('work_date',start).lte('work_date',end)
+    .in('employee_id',chunk).in('work_code',['연','반']).gte('work_date',start).lte('work_date',end)
     .order('work_date',{ascending:true}).range(from,from+size-1);
    if(q.error)throw new Error('연차 스케줄 불러오기: '+q.error.message);
    const rows=q.data||[];all.push(...rows);
@@ -12918,15 +12951,15 @@ function renderAnnualLeaveTable(){
    // '연도 사용'과 '현재 잔여'는 같은 기준일로 비교한다.
    // 미래 월의 수동확정은 예정으로 분류하고, 스케줄은 날짜별로 완료/예정을 분리.
    const used=entry.manual?(cutoff&&ym<=cutoff.slice(0,7)?entry.days:0):
-      entry.actual.rows.filter(r=>cutoff&&String(r.work_date||'')<=cutoff).length;
+      entry.actual.rows.filter(r=>cutoff&&String(r.work_date||'')<=cutoff).reduce((sum,r)=>sum+scheduleLeaveUsedUnits(r),0);
    const usedHours=entry.manual?(cutoff&&ym<=cutoff.slice(0,7)?entry.hours:0):
-      entry.actual.rows.filter(r=>cutoff&&String(r.work_date||'')<=cutoff).reduce((a,r)=>a+Number(leaveUseHoursDecision(e,r.work_date,r).source==='weekly32-seven-hour-policy'?leaveUseHoursDecision(e,r.work_date,r).hours:(Number(r.scheduled_hours)>0?r.scheduled_hours:leaveUseHoursDecision(e,r.work_date,r).hours)),0);
+      entry.actual.rows.filter(r=>cutoff&&String(r.work_date||'')<=cutoff).reduce((a,r)=>a+scheduleLeaveUsedHours(e,r.work_date,r),0);
    completedUsed+=used;
    futureUsed+=Math.max(0,entry.days-used);
    futureHours+=Math.max(0,entry.hours-usedHours);
    const cls=entry.manual?'manual':(entry.days?'auto used':'empty');
    const short=gate.locked?gate.label:(entry.days>used&&used===0?'사용예정':entry.days>used?'일부 예정':gate.label|| (entry.manual?'수동확정':entry.days?'스케줄':'-'));
-   const desc=entry.manual?`수동확정 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h · 스케줄 ${entry.actual.days}개`:entry.days?`스케줄 연차 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h`:'사용기록 없음';
+   const desc=entry.manual?`수동확정 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h · 스케줄 연차·반차 ${entry.actual.days}개`:entry.days?`스케줄 연차·반차 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h`:'사용기록 없음';
    const tooltip=gate.reason?`${gate.reason}${gate.locked?'':' · '+desc}`:desc;
    monthCells+=`<td class="${gate.locked?'annualLeaveOutsideCell':gate.partial?'annualLeavePartialCell':''}"><button type="button" class="annualLeaveCell ${cls}" ${gate.locked?'disabled':''} onclick="openAnnualLeaveMonth(${e.id},'${ym}')" title="${esc(tooltip)}" aria-label="${ym} ${esc(e.name)} ${esc(tooltip)}">${entry.days?annualLeaveFmt(entry.days):gate.locked?'—':'-'}<small>${esc(short)}</small></button></td>`;
   }
@@ -12951,7 +12984,7 @@ function openAnnualLeaveMonth(id,ym){
  const entry=annualLeaveMonthUsage(e,ym),editable=canEditModule('schedule');
  const guess=Number(entry.unitHours||leaveUseHoursDecision(e,ym+'-01').hours||leaveMonthlyHoursAt(e,ym+'-01')||0);
  const unit=annualLeaveRound(guess);
- modal(`<h2>${esc(e.name)} · ${ym} 연차 사용량</h2><div class="infoBox help">스케줄 자동 연차: <b>${entry.actual.days}개 (${annualLeaveFmt(entry.actual.hours)}h)</b><br>이 달의 실제 사용량을 확정하면 월간·주간 스케줄을 변경하지 않고, 차감 계산에서 해당 월의 스케줄 사용량을 대체합니다.${gate.firstAccrual&&gate.firstAccrual.startsWith(ym)?`<br><b>첫 연차 발생일 ${gate.firstAccrual} 이후 사용분만 입력하세요.</b>`:''}</div><div class="annualFormGrid"><div class="field"><label>해당 월 확정 사용 개수</label><input id="annualManualDays" type="number" min="0" max="31" step="0.1" value="${annualLeaveFmt(entry.days)}" ${editable?'':'disabled'}></div><div class="field"><label>연차 1개당 차감 시간(h)</label><input id="annualManualUnit" type="number" min="0.01" max="24" step="0.1" value="${unit}" ${editable?'':'disabled'}></div><div class="field wide"><label>수정 사유 (선택)</label><textarea id="annualManualNote" style="width:100%" maxlength="300" placeholder="예: 상반기 미입력 스케줄 확인 후 수동 확정" ${editable?'':'disabled'}>${esc(entry.note||'')}</textarea></div></div><div class="help" style="margin-top:9px">${entry.manual?'현재 관리자 수동확정 적용 중 · 자동연결로 되돌리려면 [자동 사용량 복원]을 누르세요.':'현재 스케줄 자동연결 중입니다. [사용량 확정]을 누르면 이 달만 수동확정으로 전환됩니다.'}</div><div class="modalActions"><button class="btn gray" onclick="closeModal()">닫기</button>${editable?`<button class="btn gray" onclick="annualLeaveResetManual(${id},'${ym}')" ${entry.manual?'':'disabled'}>자동 사용량 복원</button><button class="btn" onclick="annualLeaveSaveManual(${id},'${ym}')">사용량 확정</button>`:''}</div>`);
+ modal(`<h2>${esc(e.name)} · ${ym} 연차 사용량</h2><div class="infoBox help">스케줄 자동 연차·반차: <b>${entry.actual.days}개 (${annualLeaveFmt(entry.actual.hours)}h)</b><br>이 달의 실제 사용량을 확정하면 월간·주간 스케줄을 변경하지 않고, 차감 계산에서 해당 월의 스케줄 사용량을 대체합니다.${gate.firstAccrual&&gate.firstAccrual.startsWith(ym)?`<br><b>첫 연차 발생일 ${gate.firstAccrual} 이후 사용분만 입력하세요.</b>`:''}</div><div class="annualFormGrid"><div class="field"><label>해당 월 확정 사용 개수</label><input id="annualManualDays" type="number" min="0" max="31" step="0.1" value="${annualLeaveFmt(entry.days)}" ${editable?'':'disabled'}></div><div class="field"><label>연차 1개당 차감 시간(h)</label><input id="annualManualUnit" type="number" min="0.01" max="24" step="0.1" value="${unit}" ${editable?'':'disabled'}></div><div class="field wide"><label>수정 사유 (선택)</label><textarea id="annualManualNote" style="width:100%" maxlength="300" placeholder="예: 상반기 미입력 스케줄 확인 후 수동 확정" ${editable?'':'disabled'}>${esc(entry.note||'')}</textarea></div></div><div class="help" style="margin-top:9px">${entry.manual?'현재 관리자 수동확정 적용 중 · 자동연결로 되돌리려면 [자동 사용량 복원]을 누르세요.':'현재 스케줄 자동연결 중입니다. [사용량 확정]을 누르면 이 달만 수동확정으로 전환됩니다.'}</div><div class="modalActions"><button class="btn gray" onclick="closeModal()">닫기</button>${editable?`<button class="btn gray" onclick="annualLeaveResetManual(${id},'${ym}')" ${entry.manual?'':'disabled'}>자동 사용량 복원</button><button class="btn" onclick="annualLeaveSaveManual(${id},'${ym}')">사용량 확정</button>`:''}</div>`);
  $('modalBox')?.classList.add('annualLeaveEditModal');
 }
 async function annualLeaveSaveManual(id,ym){
@@ -17043,7 +17076,7 @@ const v27_5PriorSwitchStore=switchStore;
 switchStore=async function(...args){const ret=await v27_5PriorSwitchStore(...args);syncCommerceWorkspaceNavigation();return ret};
 // A previously chosen 88 menu remains inside 88, not the unrelated labor/time screens.
 document.addEventListener('DOMContentLoaded',()=>{syncCommerceWorkspaceNavigation()});
-/* 2026.11.27_11 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
+/* 2026.11.30_1 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
 let payrollBridge={file:null,buffer:null,zip:null,ws:null,sheetPath:'',sheetXml:null,stylesXml:null,
   timeline:[],nameRows:new Map(),duplicateNames:new Set(),cells:new Map(),entries:[],payRecords:[],incRecords:[],
   workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:null,storagePath:'',storageRevision:'',history:[],pendingReasons:[],saving:false};
