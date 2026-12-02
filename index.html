@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.02_1</title>
-<meta name="dashboard-build-version" content="2026.12.02_1">
+<title>직원관리 대시보드 2026.12.02_2</title>
+<meta name="dashboard-build-version" content="2026.12.02_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2090,7 +2090,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.02_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.02_2</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2181,7 +2181,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.02_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.02_2</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2426,7 +2426,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="payrollPage" class="page">
  <div class="row">
-  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.12.02_1</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
+  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.12.02_2</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
   <div class="toolbar">
    <input type="file" id="payrollFile" accept=".xlsx,.xls,.xlsm" multiple style="display:none" onchange="importPayrollFiles(this.files);this.value=''">
    <button id="payrollBatchImportBtn" class="btn" onclick="$('payrollFile').click()">급여대장 여러개 불러오기</button>
@@ -2941,7 +2941,7 @@ function leaveUseHoursDecision(e,date,row=null){
  return {hours:Number(c.leave_day_hours||daily||0),known:false,source:'fallback'};
 }
 function leaveDayHoursAt(e,date){return Number(leaveUseHoursDecision(e,date).hours||0)}
-// V2026.12.02_1: '반'은 1일 연차 기준의 정확히 절반. 저장된 반차시간을 다시 반으로 나누지 않는다.
+// V2026.12.02_2: '반'은 1일 연차 기준의 정확히 절반. 저장된 반차시간을 다시 반으로 나누지 않는다.
 function halfLeaveHoursAt(e,date){
  const cond=workConditionForDate(e||{},date),decision=leaveUseHoursDecision(e,date,{work_code:'반',scheduled_hours:0});
  const fullTimeFixed=Number(cond.leave_weekly_hours||0)>=40 && Number(cond.leave_day_hours||0)>0 && !conditionRuleForDate(cond,date);
@@ -4567,7 +4567,9 @@ function classifyWork(emp){
  // V50 확정 형식 복구: 실제 근무시간과 연차시간을 서로 섞지 않고 같은 셀에 '+ 연'으로 병기한다.
  let r=monthRange(),o={weekday:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0},weekend:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0},holiday:{days:0,hours:0,dates:[],leaveDates:[],leaveHours:0}};
  for(let d=1;d<=r.days;d++){
-   let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(emp,date),code=String(s?.work_code||'').trim();
+   let date=r.m+'-'+String(d).padStart(2,'0');
+   if(!employedOn(emp,date))continue; // V2026.12.02_2: historical schedule stays visible, but cannot count outside employment.
+   let s=sched(emp,date),code=String(s?.work_code||'').trim();
    if(code==='연'||code==='반'){
      let leaveH=scheduleLeaveUsedHours(emp,date,s);
      if(leaveH>0){let c=classifyDate(date),h=holidayFor(date);o[c].leaveDates.push({date,hours:leaveH,name:h?.name||'',code});o[c].leaveHours+=leaveH;}
@@ -4678,7 +4680,9 @@ function sched(emp,date){return schedules.find(x=>x.employee_id===emp.id&&x.work
 function calc(emp){
  let r=monthRange(),o={days:0,scheduled:0,worked:0,ot:0,leave:0,sick:0,ceremonyDays:0,ceremonyHours:0};
  for(let d=1;d<=r.days;d++){
-   let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(emp,date);
+   let date=r.m+'-'+String(d).padStart(2,'0');
+   if(!employedOn(emp,date))continue; // V2026.12.02_2: no hours/leave/days after resignation.
+   let s=sched(emp,date);
    if(!s)continue;
    let code=String(s.work_code||''),cond=workConditionForDate(emp,date),rule=conditionTimesForDate(cond,date),dayH=Number(rule.daily_hours||cond.daily_hours||8),leaveH=leaveDayHoursAt(emp,date);
    if(code==='연'||code==='반'){
@@ -4824,7 +4828,7 @@ function renderHomeWorkChange(){
   if((e.hire_date&&e.hire_date>prev+'-01')||(e.resign_date&&e.resign_date<lastNow))continue;
   const a=pm.get(Number(e.id))||[],b=cm.get(Number(e.id))||[];
   if(a.length<8||b.length<8)continue;
-  const old=homeWorkMonthlySummary(a),now=homeWorkMonthlySummary(b);
+  const old=homeWorkMonthlySummary(a.filter(x=>employedOn(e,x.work_date))),now=homeWorkMonthlySummary(b.filter(x=>employedOn(e,x.work_date)));
   const oldWeek=homeWorkWeekPattern(a,prev,e),newWeek=homeWorkWeekPattern(b,ym,e);
   const weekReduced=oldWeek!==null&&newWeek!==null&&oldWeek>newWeek;
   const weekChanged=oldWeek!==null&&newWeek!==null&&oldWeek!==newWeek;
@@ -5014,7 +5018,10 @@ function buildScheduleValidationIssues(){
  }
  for(const row of schedules){
   if(!String(row.work_date||'').startsWith(r.m))continue;let e=allEmployees().find(x=>Number(x.id)===Number(row.employee_id));if(!e)continue;
-  if(!employedOn(e,row.work_date)&&(Number(row.worked_hours||0)>0||['연','반','병','예','상','경'].includes(String(row.work_code||''))))issues.push({level:'error',employee:e.name,title:'재직기간 밖 스케줄',detail:`${row.work_date} · ${row.work_code||row.worked_hours+'h'} 입력이 남아 있습니다.`});
+  if(!employedOn(e,row.work_date)&&(Number(row.worked_hours||0)>0||['연','반','병','예','상','경'].includes(String(row.work_code||'')))){
+   const after=!!(e.resign_date&&row.work_date>e.resign_date);
+   issues.push({level:after?'info':'error',employee:e.name,title:after?'퇴사 후 스케줄 기록 보존 · 집계 제외':'재직기간 밖 스케줄',detail:`${row.work_date} · ${row.work_code||row.worked_hours+'h'} ${after?'기록만 보존하며 모든 근로시간·인센티브 집계에서 제외됩니다.':'입력 확인이 필요합니다.'}`});
+  }
  }
  return issues;
 }
@@ -5153,7 +5160,7 @@ function workTypeForWeek(e,weekStart){
 function weeklyWorkedHours(e,weekStart){
  let end=addDaysIso(weekStart,6),total=0;
  schedules.forEach(s=>{
-   if(s.employee_id===e.id && s.work_date>=weekStart && s.work_date<=end){
+   if(s.employee_id===e.id && s.work_date>=weekStart && s.work_date<=end && employedOn(e,s.work_date)){
      total+=String(s.work_code||'').trim()==='예'?scheduleRowPrescribedHours(e,s.work_date,s):Number(s.worked_hours||0);
    }
  });
@@ -5434,7 +5441,7 @@ function renderSchedule(){
   let row=`<tr data-schedule-emp="${e.id}" ondragover="scheduleDragOver(event,${e.id})" ondrop="scheduleDrop(event,${e.id})" class="${checked?'selectedRow':''}"><td class="name scheduleNameCell schedulePrintNameCell" style="--employee-print-bg:${employeeColor(e)}" title="출력색: ${esc(PRINT_COLORS.find(([c])=>c.toLowerCase()===String(employeeColor(e)).toLowerCase())?.[1]||'직원관리에서 설정')}"><div style="display:flex;gap:6px;align-items:center"><input class="selectEmp" type="checkbox" ${checked?'checked':''} onchange="toggleEmployee(${e.id},this.checked)"><span>${scheduleDragHandleHtml(e)}<br><span class="pill">${workTypeForDate(e,r.first)}</span></span></div></td>`;
   for(let d=1;d<=r.days;d++){
    let date=r.m+'-'+String(d).padStart(2,'0'),valid=employedOn(e,date),s=sched(e,date),v=s?.work_code||'',wd=new Date(r.y,r.mo-1,d).getDay(),hol=holidayFor(date),cl=hol?' holidayHead':(wd===0||wd===6?' weekendHead':''),outside=!valid;
-   let title=outside?'등록된 재직기간 밖 · 입력 불가':(scheduleReasonTooltip(s)||(hol?hol.name:''));
+   let title=outside?(e.resign_date&&date>e.resign_date?'퇴사일 이후 · 기록 보존 / 근로시간·출근일수·인센티브 집계 제외':'등록된 재직기간 밖 · 입력 불가'):(scheduleReasonTooltip(s)||(hol?hol.name:''));
    row+=`<td class="${cl} ${outside?'outsideEmploymentCell':''} ${date===isoToday()?'scheduleTodayColumn':''}" ondblclick="${valid?`openScheduleReasonOrShift(${e.id},'${date}')`:''}">
      <input id="sc-${e.id}-${d}" data-row="${ri}" data-col="${d}" data-emp="${e.id}" data-date="${date}" class="code code${esc(v)} ${outside?'outsideEmploymentInput':''}" value="${esc(v)}" maxlength="4" ${outside?'disabled tabindex="-1"':''}
        oncompositionstart="this.dataset.composing='1'" oninput="scheduleInput(${e.id},'${date}',this.value,this,event)" oncompositionend="scheduleCompositionEnd(${e.id},'${date}',this)" onchange="scheduleChange(${e.id},'${date}',this)" onblur="scheduleBlur(${e.id},'${date}',this)" onkeydown="scheduleKey(event,this)" onfocus="highlightScheduleContext(this);this.select()" onclick="this.select()" onmouseenter="showScheduleReasonTip(event)" onmouseleave="hideScheduleReasonTip()">
@@ -6047,7 +6054,7 @@ async function workRowsForMonth(employeeIds,ym){
 }
 function incentiveCountFromRows(emp,ym,rows){
  let seen=new Set(),dates=[];
- rows.filter(s=>s.employee_id===emp.id&&Number(s.worked_hours||0)>0).forEach(s=>{
+ rows.filter(s=>s.employee_id===emp.id&&employedOn(emp,s.work_date)&&Number(s.worked_hours||0)>0).forEach(s=>{
    let wd=new Date(s.work_date+'T12:00:00').getDay(),hol=holidayFor(s.work_date);
    if((wd===0||wd===6||hol)&&!seen.has(s.work_date)){seen.add(s.work_date);dates.push(s.work_date)}
  });
@@ -6071,6 +6078,7 @@ function expectedWeeklyHolidayHours(e){
  let count=0,totalHours=0,lastOne=0;
  for(const [ws,dates] of weeks.entries()){
    let expected=dates.filter(date=>{
+     if(!employedOn(e,date))return false; // V2026.12.02_2: ignore non-employment dates.
      let cond=workConditionForDate(e,date),days=normalizedWorkDays(cond.work_days);
      return days.length && days.includes(new Date(date+'T12:00:00').getDay());
    });
@@ -6312,7 +6320,7 @@ function detectAttendanceState(e,date,rec){
 function buildAttendanceRows(){
  if(!attendanceActiveImport)return [];
  let ym=$('monthSelect').value,r=monthRange(),list=workTimeEmployees(ym),rows=[],seen=new Set();
- for(const e of list){for(let d=1;d<=r.days;d++){let date=`${ym}-${String(d).padStart(2,'0')}`,rec=attendanceRecordFor(e,date),st=detectAttendanceState(e,date,rec);if(st.code==='ignore')continue;seen.add(`${e.id}|${date}`);rows.push({employee:e,date,...st})}}
+ for(const e of list){for(let d=1;d<=r.days;d++){let date=`${ym}-${String(d).padStart(2,'0')}`;if(!employedOn(e,date))continue;let rec=attendanceRecordFor(e,date),st=detectAttendanceState(e,date,rec);if(st.code==='ignore')continue;seen.add(`${e.id}|${date}`);rows.push({employee:e,date,...st})}}
  attendanceRecords.filter(x=>!x.employee_id).forEach(rec=>rows.push({employee:null,date:rec.work_date,rec,code:'unmatched',sc:{kind:'blank',start:'',end:'',hours:0},p:attendancePunchInfo(rec),review:null}));
  attendanceRecords.filter(x=>x.employee_id&&!seen.has(`${x.employee_id}|${x.work_date}`)).forEach(rec=>{let e=allEmployees().find(z=>Number(z.id)===Number(rec.employee_id));if(!e||e.hide_monthly_schedule===true)return;let st=detectAttendanceState(e,rec.work_date,rec);if(st.code!=='ignore')rows.push({employee:e,date:rec.work_date,...st})});
  let byDate=new Map();rows.filter(x=>x.employee&&x.sc?.kind==='work').forEach(x=>{if(!byDate.has(x.date))byDate.set(x.date,[]);byDate.get(x.date).push(x)});for(const same of byDate.values()){let missing=same.filter(x=>x.code==='no_punch');if(same.length>=3&&missing.length/same.length>=0.7)missing.forEach(x=>x.code='device_issue')}
@@ -6357,7 +6365,7 @@ function collectScheduleDiagnostics(){
  for(const e of list){
    for(let d=1;d<=r.days;d++){
      let date=`${ym}-${String(d).padStart(2,'0')}`,s=sched(e,date),valid=employedOn(e,date),code=String(s?.work_code||'').trim();
-     if(!valid){if(s&&(code||Number(s.worked_hours||0)>0||Number(s.scheduled_hours||0)>0))add('error','재직기간 밖 스케줄',`${date}은 ${date<e.hire_date?'입사 전':'퇴사 후'}인데 스케줄이 저장되어 있습니다.`,e,date);continue}
+     if(!valid){if(s&&(code||Number(s.worked_hours||0)>0||Number(s.scheduled_hours||0)>0)){const after=!!(e.resign_date&&date>e.resign_date);if(!after)add('error','재직기간 밖 스케줄',`${date}은 입사 전인데 스케줄이 저장되어 있습니다.`,e,date);else add('info','퇴사 후 스케줄 기록 보존 · 집계 제외',`${date} · 퇴사일 이후 입력값은 보관하며 근로시간·연차·인센티브 집계에서 제외합니다.`,e,date)}continue}
      let cond=workConditionForDate(e,date),days=normalizedWorkDays(cond.work_days),wd=new Date(date+'T12:00:00').getDay(),hol=holidayFor(date),expected=days.length&&days.includes(wd)&&!hol;
      if(expected&&!s)add('error','기본 근무일 미입력',`${date}은 현재 근무조건상 근무 예정일인데 스케줄이 비어 있습니다.`,e,date);
      if(code==='연'||code==='반'){
@@ -10662,7 +10670,7 @@ function hoursExcelBuildRows(r,list){
  const count=r.days+3,monthRows=[],dateTypes=Array.from({length:r.days},(_,i)=>classifyDate(r.m+'-'+String(i+1).padStart(2,'0')));
  monthRows.push({r:1,values:['업장',name,...Array(count-2).fill(null)],style:i=>i===0?1:2,height:26});
  monthRows.push({r:2,values:['월',r.m,...Array(count-2).fill(null)],style:i=>i===0?1:2,height:26});
- monthRows.push({r:3,values:['범례','0 휴무 · 연 연차 · 반 반차(0.5개) · 병 병가 · 결 결근 · 상/경 유급휴가 · 예 예비군 | 토·일 파랑 · 공휴일 빨강',...Array(count-2).fill(null)],style:i=>i===0?1:3,height:26});
+ monthRows.push({r:3,values:['범례','입사 전·퇴사 후 입력값은 기록만 표시하며 근로시간·출근일수 집계에서 제외 | 0 휴무 · 연 연차 · 반 반차 · 예 예비군',...Array(count-2).fill(null)],style:i=>i===0?1:3,height:26});
  let header=['직원',...Array.from({length:r.days},(_,i)=>`${i+1}일`),'실근로','연장'];
  monthRows.push({r:4,values:header,style:i=>i===0||i>r.days?4:dateTypes[i-1]==='holiday'?6:dateTypes[i-1]==='weekend'?5:4,height:28});
  const present=Array(r.days).fill(0);
@@ -10670,11 +10678,12 @@ function hoursExcelBuildRows(r,list){
   let e=list[i],total=calc(e),values=[e.name],styles=[i%2?13:12];
   for(let d=1;d<=r.days;d++){
    let date=r.m+'-'+String(d).padStart(2,'0'),x=sched(e,date),v=String(x?.work_code||'');values.push(v);
-   if(v==='연'||v==='반')styles.push(9);
+   if(!employedOn(e,date))styles.push(11); // preserved entry is grey/non-countable
+   else if(v==='연'||v==='반')styles.push(9);
    else if(v==='병'||v==='결')styles.push(10);
    else if(v==='0'||v==='')styles.push(11);
    else styles.push(i%2?8:7);
-   if(!['0','연','병','결','법','예','상','경'].includes(v)&&(Number(v)>0||Number(x?.worked_hours)>0))present[d-1]++;
+   if(employedOn(e,date)&&!['0','연','병','결','법','예','상','경'].includes(v)&&(Number(v)>0||Number(x?.worked_hours)>0))present[d-1]++;
   }
   values.push(Number(total.worked||0),Number(total.ot||0));styles.push(22,23);
   monthRows.push({r:i+5,values,style:(ci)=>styles[ci],height:23});
@@ -11921,7 +11930,7 @@ function printEmploymentCertificate(id){
  </div>`;
  window.print();
 }
-// V2026.12.02_1: 사직서 날짜는 출력 전 별도 지정한다. 직원관리 퇴사정보를 변경하지 않는다.
+// V2026.12.02_2: 사직서 날짜는 출력 전 별도 지정한다. 직원관리 퇴사정보를 변경하지 않는다.
 function printResignation(id){
  let e=findEmployeeAny(id);if(!e)return;
  const saved=e.resign_date||'';
@@ -11968,7 +11977,7 @@ function printResignationConfirmed(id){
        </div>
      </div>
      <div class="docIssueDate">작성일 ${fmtDateKo(issue)}</div>
-     <div class="docSignature"><span class="sigLabel">제출자</span><span class="sigName">${v(e.name)}</span><span class="sigMark">(서명 또는 인)</span></div>
+     <div class="docSignature"><span class="sigLabel">제출자</span><span class="sigName" style="display:inline-block;min-width:34mm;min-height:8mm;border-bottom:1px solid #555;vertical-align:bottom"></span><span class="sigMark">(서명 또는 인)</span></div>
      <div class="docCompanyName">${v(s.name)}</div>
    </div>
  </div>`;
@@ -11992,7 +12001,8 @@ function printScheduleNow(employeeIds=null){
    for(let d=1;d<=r.days;d++){
      let date=r.m+'-'+String(d).padStart(2,'0'),s=sched(e,date),v=s?.work_code||'',
          worked=Number(s?.worked_hours||0),cls='',style='';
-     if(v==='연')cls='pleave';
+     if(!employedOn(e,date)){cls='poff';style='background:#eef1f4!important;color:#78818b!important';} // visible old record, excluded from hours/headcount
+     else if(v==='연')cls='pleave';
      else if(v==='반')cls='phalfleave';
      else if(v==='병')cls='psick';
      else if(v==='상')cls='pceremony';
@@ -12002,7 +12012,7 @@ function printScheduleNow(employeeIds=null){
      // 출력용 "근무인원"은 실제 매장에 근무하는 인원만 센다.
      // 연/병/결/법/예/0은 출근간주·휴가·휴무 코드이므로 인원수에서 제외하고, 숫자 근무코드(또는 실제 근로시간이 있는 일반코드)만 포함한다.
      let special=['0','연','병','결','법','예','상','경']; // 반차는 남은 시간 근무 시 실제 출근인원에 포함
-     let actualPresent=!special.includes(String(v)) && ((Number(v)>0)||worked>0);
+     let actualPresent=employedOn(e,date)&&!special.includes(String(v)) && ((Number(v)>0)||worked>0);
      if(actualPresent)dailyCounts[d-1]++;
      h+=`<td class="${cls}" style="${style}">${esc(v)}</td>`;
    }
@@ -12010,7 +12020,7 @@ function printScheduleNow(employeeIds=null){
  });
  h+=`<tr class="pCountRow"><td class="pname">근무인원</td>${dailyCounts.map(n=>`<td>${n}명</td>`).join('')}</tr>`;
  h+=`</tbody></table>
- <div class="printLegend">출근일 = 직원별 지정색 · 0=휴무 · 연=연차 · 반=반차(0.5개) · 병=병가 · 예=예비군(출근간주·소정시간인정·연차차감없음) · 상=유급 상례 · 경=유급 본인 결혼 · <b>근무인원=실제 매장 근무자 수(연/병/결/법/예/상/경/0 제외)</b> · 토/일 날짜=파랑 · 공휴일 날짜=빨강(공휴일 우선)</div>
+ <div class="printLegend">출근일 = 직원별 지정색 · 0=휴무 · 연=연차 · 반=반차(0.5개) · 병=병가 · 예=예비군(출근간주·소정시간인정·연차차감없음) · 상=유급 상례 · 경=유급 본인 결혼 · <b>근무인원=재직기간 중 실제 매장 근무자 수</b> · <b>퇴사 후 스케줄은 표시만 하며 집계 제외</b> · 토/일 날짜=파랑 · 공휴일 날짜=빨강(공휴일 우선)</div>
  <div class="printFoot">직원관리 대시보드</div>`;
  $('printArea').innerHTML=h;window.print();
 }
@@ -17092,7 +17102,7 @@ const v27_5PriorSwitchStore=switchStore;
 switchStore=async function(...args){const ret=await v27_5PriorSwitchStore(...args);syncCommerceWorkspaceNavigation();return ret};
 // A previously chosen 88 menu remains inside 88, not the unrelated labor/time screens.
 document.addEventListener('DOMContentLoaded',()=>{syncCommerceWorkspaceNavigation()});
-/* 2026.12.02_1 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
+/* 2026.12.02_2 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
 let payrollBridge={file:null,buffer:null,zip:null,ws:null,sheetPath:'',sheetXml:null,stylesXml:null,
   timeline:[],nameRows:new Map(),duplicateNames:new Set(),cells:new Map(),entries:[],payRecords:[],incRecords:[],
   workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:null,storagePath:'',storageRevision:'',history:[],pendingReasons:[],saving:false};
