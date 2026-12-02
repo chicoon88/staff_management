@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.11.30_1</title>
-<meta name="dashboard-build-version" content="2026.11.30_1">
+<title>직원관리 대시보드 2026.12.02_1</title>
+<meta name="dashboard-build-version" content="2026.12.02_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2090,7 +2090,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.11.30_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.02_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2181,7 +2181,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.11.30_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.02_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2426,7 +2426,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="payrollPage" class="page">
  <div class="row">
-  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.11.30_1</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
+  <div><h1 class="title">급여관리 <span data-dashboard-version="true" data-version-no-prefix="true" style="font-size:12px;color:#315efb;background:#eef3ff;border-radius:999px;padding:4px 8px;vertical-align:middle">2026.12.02_1</span></h1><div class="sub">월별 급여대장을 검산하고, 기간별·직원별 누적 급여도 조회합니다.</div></div>
   <div class="toolbar">
    <input type="file" id="payrollFile" accept=".xlsx,.xls,.xlsm" multiple style="display:none" onchange="importPayrollFiles(this.files);this.value=''">
    <button id="payrollBatchImportBtn" class="btn" onclick="$('payrollFile').click()">급여대장 여러개 불러오기</button>
@@ -2941,7 +2941,7 @@ function leaveUseHoursDecision(e,date,row=null){
  return {hours:Number(c.leave_day_hours||daily||0),known:false,source:'fallback'};
 }
 function leaveDayHoursAt(e,date){return Number(leaveUseHoursDecision(e,date).hours||0)}
-// V2026.11.30_1: '반'은 1일 연차 기준의 정확히 절반. 저장된 반차시간을 다시 반으로 나누지 않는다.
+// V2026.12.02_1: '반'은 1일 연차 기준의 정확히 절반. 저장된 반차시간을 다시 반으로 나누지 않는다.
 function halfLeaveHoursAt(e,date){
  const cond=workConditionForDate(e||{},date),decision=leaveUseHoursDecision(e,date,{work_code:'반',scheduled_hours:0});
  const fullTimeFixed=Number(cond.leave_weekly_hours||0)>=40 && Number(cond.leave_day_hours||0)>0 && !conditionRuleForDate(cond,date);
@@ -11921,14 +11921,29 @@ function printEmploymentCertificate(id){
  </div>`;
  window.print();
 }
+// V2026.12.02_1: 사직서 날짜는 출력 전 별도 지정한다. 직원관리 퇴사정보를 변경하지 않는다.
 function printResignation(id){
+ let e=findEmployeeAny(id);if(!e)return;
+ const saved=e.resign_date||'';
+ modal(`<h2>사직서 출력 날짜 선택</h2>
+   <p class="help" style="margin:0 0 15px">출력할 날짜를 직접 지정합니다. 여기서 날짜를 입력해도 직원관리의 퇴사일이나 재직 상태는 변경되지 않습니다.</p>
+   <div class="formgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+     <div class="field"><label for="resignPrintLastDate">마지막 근무일</label><input id="resignPrintLastDate" type="date" value="${esc(saved)}" required></div>
+     <div class="field"><label for="resignPrintIssueDate">사직서 작성일</label><input id="resignPrintIssueDate" type="date" value="${isoToday()}" required></div>
+   </div>
+   <p class="help" style="margin-top:12px">날짜를 인쇄한 후 직원에게 서명받고, 최종 서명본을 PDF로 보관하세요. 퇴사일이 확정되면 직원관리 탭에 별도로 등록합니다.</p>
+   <div class="modalActions"><button type="button" class="btn gray" onclick="closeModal()">취소</button><button type="button" class="btn" onclick="printResignationConfirmed(${Number(id)})">사직서 출력 / PDF</button></div>`);
+}
+function printResignationConfirmed(id){
+ const e=findEmployeeAny(id),s=currentStore();if(!e)return;
+ const last=$('resignPrintLastDate')?.value||'', issue=$('resignPrintIssueDate')?.value||'';
+ const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v+'T00:00:00').getFullYear()===Number(v.slice(0,4)) && new Date(v+'T00:00:00').getMonth()+1===Number(v.slice(5,7)) && new Date(v+'T00:00:00').getDate()===Number(v.slice(8,10));
+ if(!validDate(last)){alert('마지막 근무일을 정확하게 선택해 주세요.');$('resignPrintLastDate')?.focus();return;}
+ if(!validDate(issue)){alert('사직서 작성일을 정확하게 선택해 주세요.');$('resignPrintIssueDate')?.focus();return;}
+ closeModal();
  setPrintPageOrientation('portrait');
- let e=findEmployeeAny(id),s=currentStore();if(!e)return;
  const v=x=>esc(x||'');
- let last=e.resign_date||'';
- let lastText=last
-   ?`<span class="docResignLastDate">${fmtDateKo(last)}</span>`
-   :`<span class="docResignLastDate"><span class="docUnderline"></span>년 <span class="docUnderline" style="min-width:10mm"></span>월 <span class="docUnderline" style="min-width:10mm"></span>일</span>`;
+ const lastText=`<span class="docResignLastDate">${fmtDateKo(last)}</span>`;
  $('printArea').innerHTML=`<div class="docPaper">
    <div class="docTitle">사 직 서</div>
 
@@ -11952,6 +11967,7 @@ function printResignation(id){
          <div class="docResignLine">귀사에서 사직하고자 하오니 수락하여 주시기 바랍니다.</div>
        </div>
      </div>
+     <div class="docIssueDate">작성일 ${fmtDateKo(issue)}</div>
      <div class="docSignature"><span class="sigLabel">제출자</span><span class="sigName">${v(e.name)}</span><span class="sigMark">(서명 또는 인)</span></div>
      <div class="docCompanyName">${v(s.name)}</div>
    </div>
@@ -17076,7 +17092,7 @@ const v27_5PriorSwitchStore=switchStore;
 switchStore=async function(...args){const ret=await v27_5PriorSwitchStore(...args);syncCommerceWorkspaceNavigation();return ret};
 // A previously chosen 88 menu remains inside 88, not the unrelated labor/time screens.
 document.addEventListener('DOMContentLoaded',()=>{syncCommerceWorkspaceNavigation()});
-/* 2026.11.30_1 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
+/* 2026.12.02_1 메가팜스365 급여표 연동: 원본 XLSM 보호 / 충돌 확인 / 지급완료 기록 */
 let payrollBridge={file:null,buffer:null,zip:null,ws:null,sheetPath:'',sheetXml:null,stylesXml:null,
   timeline:[],nameRows:new Map(),duplicateNames:new Set(),cells:new Map(),entries:[],payRecords:[],incRecords:[],
   workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:null,storagePath:'',storageRevision:'',history:[],pendingReasons:[],saving:false};
