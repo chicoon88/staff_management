@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.02_3</title>
-<meta name="dashboard-build-version" content="2026.12.02_3">
+<title>직원관리 대시보드 2026.12.03_1</title>
+<meta name="dashboard-build-version" content="2026.12.03_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2090,7 +2090,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.02_3</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.03_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2181,7 +2181,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.02_3</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.03_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -6844,28 +6844,54 @@ function employeeInlineTime(e,field){
 
 
 
+/* 2026.12.03_1: 직원관리 비고의 중첩 가로 스크롤 제거 + 넓은 편집 팝업. */
 function autoGrowEmployeeNote(el){
  if(!el)return;
- const lines=String(el.value||'').replace(/\r\n?/g,'\n').split('\n').length;
- const height=Math.max(27,lines*17+9);
- el.style.setProperty('--employee-note-height',height+'px');
- el.title=el.value||'';
+ // textarea는 화면 표시용 미리보기이며, 열폭 변경 시에도 자동 줄바꿈 높이를 재측정한다.
+ el.style.setProperty('--employee-note-height','27px');
+ const natural=Math.max(27,el.scrollHeight+2);
+ el.style.setProperty('--employee-note-height',Math.min(124,natural)+'px');
+ el.title='클릭하여 비고 전체 내용 수정';
 }
-function collapseEmployeeNote(el){
- // Enter-created new lines stay visible even after editing ends or data reloads.
- autoGrowEmployeeNote(el);
-}
+function collapseEmployeeNote(el){autoGrowEmployeeNote(el)}
 
 async function saveEmployeeNote(id,value){
- let e=allEmployees().find(x=>x.id===id);if(!e)return;
- // 기존 스키마에 별도 note 컬럼이 없으므로 role/department 등과 분리된
- // employees.memo 컬럼이 있는 경우 사용. 없으면 저장 오류를 보여줌.
- let q=await sb.from('employees').update({memo:value||null}).eq('id',id);
- if(q.error){
-   alert('비고 저장 오류:\n'+q.error.message+'\n\n현재 employees 테이블에 memo 컬럼이 없다면 SQL로 memo 컬럼을 1회 추가해야 합니다.');
-   return;
+ let e=allEmployees().find(x=>Number(x.id)===Number(id));
+ if(!e)return false;
+ try{
+  const q=await sb.from('employees').update({memo:value||null}).eq('id',id).select('memo').maybeSingle();
+  if(q.error)throw q.error;
+  if(!q.data||String(q.data.memo||'')!==String(value||''))throw new Error('변경된 비고가 서버에서 확인되지 않았습니다. 수정 권한을 확인해 주세요.');
+  e.memo=value||'';
+  return true;
+ }catch(err){
+  alert('비고 저장 실패: '+(err?.message||String(err))+'\n입력한 내용은 편집창에 남아 있습니다.');
+  return false;
  }
- e.memo=value||'';
+}
+function openEmployeeNoteEditor(id){
+ const e=allEmployees().find(x=>Number(x.id)===Number(id));
+ if(!e)return;
+ const previous=String(e.memo||'');
+ modal(`<h2>${esc(e.name)} · 비고 수정</h2>
+  <div class="help" style="margin-bottom:10px">기존 내용을 전체 확인하고 수정할 수 있습니다. 저장을 눌러야 서버에 반영되며 취소하면 변경되지 않습니다.</div>
+  <textarea id="employeeNoteFullEditor" class="employeeNoteFullEditor" rows="12" wrap="soft" spellcheck="false" aria-label="${esc(e.name)} 비고 내용">${esc(previous)}</textarea>
+  <div class="help" id="employeeNoteEditorStatus" aria-live="polite" style="margin-top:7px">가로 스크롤 없이 자동 줄바꿈으로 표시됩니다.</div>
+  <div class="modalActions"><button class="btn gray" type="button" onclick="closeModal()">취소</button><button id="employeeNoteEditorSave" class="btn" type="button" onclick="saveEmployeeNoteEditor(${Number(id)})">저장</button></div>`);
+ const box=$('modalBox');if(box)box.classList.add('employeeNoteExpandedModal');
+ const area=$('employeeNoteFullEditor');if(area){area.dataset.previous=previous;requestAnimationFrame(()=>{area.focus();area.setSelectionRange(area.value.length,area.value.length);area.scrollTop=0;});}
+}
+async function saveEmployeeNoteEditor(id){
+ const input=$('employeeNoteFullEditor'),btn=$('employeeNoteEditorSave'),status=$('employeeNoteEditorStatus');
+ if(!input||!btn)return;
+ const value=input.value;
+ btn.disabled=true;btn.textContent='저장 중…';if(status)status.textContent='서버에 저장하고 있습니다.';
+ const ok=await saveEmployeeNote(id,value);
+ if(!ok){btn.disabled=false;btn.textContent='저장';if(status)status.textContent='저장되지 않았습니다. 내용을 확인한 뒤 다시 저장해 주세요.';return}
+ document.querySelectorAll('#employeeBody textarea.empNoteInput').forEach(el=>{
+  if(Number(el.dataset.employeeId)===Number(id)){el.value=value;autoGrowEmployeeNote(el)}
+ });
+ closeModal();
 }
 
 let employeeDragId=null;
@@ -7265,10 +7291,12 @@ function renderEmployees(){
    <td>${employeeView==='active'?`<b data-leave-balance="${e.id}">${ls.balance}h</b><br><button class="btn gray small" onclick="adjustLeave(${e.id})">잔여확정</button>${ls.confirmedDate?`<br><small class="help" title="${esc(ls.confirmedDate)} 잔여 ${ls.confirmedBalance}h 확정, 이후 발생·사용분 누적">${esc(ls.confirmedDate.slice(5))} 확정</small>`:``}`:'-'}</td>
 
    <!-- 급여 지급규칙 대신 비고 -->
-   <td class="empInlineCell"><textarea class="empInline empNoteInput" draggable="false" wrap="off" ondragstart="event.preventDefault()" ondrop="event.preventDefault()" placeholder="비고 입력" rows="1"
-       onfocus="autoGrowEmployeeNote(this)"
-       oninput="autoGrowEmployeeNote(this)"
-       onblur="collapseEmployeeNote(this);saveEmployeeNote(${e.id},this.value)">${esc(e.memo||'')}</textarea></td>
+   <td class="empInlineCell"><div class="empNoteEditorCell">
+      <textarea class="empInline empNoteInput" data-employee-id="${e.id}" readonly draggable="false" wrap="soft" ondragstart="event.preventDefault()" ondrop="event.preventDefault()" placeholder="클릭하여 비고 입력" rows="1" title="비고 전체 내용 수정"
+       onclick="openEmployeeNoteEditor(${e.id})"
+       onfocus="openEmployeeNoteEditor(${e.id})">${esc(e.memo||'')}</textarea>
+      <button type="button" class="empNoteOpenBtn" onclick="openEmployeeNoteEditor(${e.id})" title="비고를 넓은 창에서 편집">수정</button>
+     </div></td>
 
    <td><select onchange="setPrintColor(${e.id},this.value)" style="padding:5px 7px" title="재직·퇴사자 모두 과거 스케줄 출력색 수정 가능">${colors}</select><span style="display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;margin-left:4px;background:${employeeColor(e)};border:1px solid #bbb"></span></td>
 
@@ -17544,4 +17572,26 @@ async function pbDownload(){
 }
 
 </script>
+
+<style id="employeeNoteUX20261203_1">
+/* 좁은 직원관리 표는 미리보기만, 실제 편집은 표 바깥의 큰 팝업에서 수행한다. */
+#employeesPage #employeeBody .empNoteEditorCell{display:flex;align-items:flex-start;gap:4px;min-width:0;width:100%;}
+#employeesPage #employeeBody .empNoteEditorCell textarea.empNoteInput,
+#employeesPage #employeeBody .empNoteEditorCell textarea.empNoteInput:focus{
+ box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;width:0!important;min-width:0!important;
+ min-height:27px!important;height:var(--employee-note-height,27px)!important;max-height:124px!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+ overflow-x:hidden!important;overflow-y:hidden!important;resize:none!important;text-overflow:clip!important;
+ padding:4px 5px!important;line-height:17px!important;cursor:pointer!important;background:#fff!important;
+}
+#employeesPage #employeeBody .empNoteOpenBtn{flex:none;min-width:34px;border:1px solid #ccd7e8;border-radius:6px;background:#f4f7ff;color:#2253b3;font-size:10px;font-weight:800;line-height:18px;padding:3px 5px;cursor:pointer;}
+#employeesPage #employeeBody .empNoteOpenBtn:hover{background:#e7efff}
+#modalBox.employeeNoteExpandedModal{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;}
+#modalBox.employeeNoteExpandedModal .employeeNoteFullEditor{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:245px;height:min(52vh,420px);padding:12px 14px;
+ white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden;overflow-y:auto;
+ font-size:14px;line-height:1.65;resize:vertical;border:1px solid #bfc9d9;border-radius:10px;background:#fff;color:#172033;}
+#modalBox.employeeNoteExpandedModal .employeeNoteFullEditor:focus{outline:2px solid #315efb;outline-offset:1px;}
+#modalBox.employeeNoteExpandedModal .modalActions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){#modalBox.employeeNoteExpandedModal .employeeNoteFullEditor{min-height:210px;height:42vh;}}
+</style>
 </body></html>
