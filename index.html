@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.03_2</title>
-<meta name="dashboard-build-version" content="2026.12.03_2">
+<title>직원관리 대시보드 2026.12.03_3</title>
+<meta name="dashboard-build-version" content="2026.12.03_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -1904,6 +1904,34 @@ body.commerceStoreMode .commerceOnlyNav:not(.hidden){display:flex}
 .auditMobileTableHint{display:none;color:#64748b;font-weight:600;font-size:11px;margin-top:8px}
 @media(max-width:900px){.auditMobileTableHint{display:block}}
 @media(max-width:650px){.auditMonthLabel{font-size:11px}.auditMonthButton{width:34px;height:36px;flex-shrink:0}.auditHelpDisclosure>summary{font-size:13px}#employeesPage .btn.small,#schedulePage .btn.small{min-height:33px}}
+
+/* 2026-12-03_3: 기존 계약서 목록에서 버튼 높이·폭·위치를 통일 */
+.contractVaultList .contractDocRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,510px);align-items:center;gap:16px;padding:12px 13px;min-width:0}
+.contractDocInfo{min-width:0;overflow-wrap:anywhere}
+.contractDocInfo .contractDocMeta{margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.contractDocSide{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.contractDocDate{text-align:right;font-size:12px;color:#526070;font-weight:750;font-variant-numeric:tabular-nums;min-height:18px}
+.contractDocActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.contractDocActions .btn{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:7px 4px;line-height:1.35;white-space:nowrap;display:flex;justify-content:center;align-items:center;text-align:center;font-size:11px}
+.contractDocActions .btn[disabled]{opacity:.5;cursor:not-allowed}
+.contractDocAnalysis{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.contractDocAnalysis .btn{min-width:116px;min-height:30px;font-size:11px}
+.contractDocAnalysisNote{font-size:11px;color:#667085;line-height:1.35}
+.contractAnalysisDock{position:fixed;bottom:18px;right:20px;width:min(360px,calc(100vw - 32px));z-index:49;border:1px solid #aabbd3;border-radius:13px;background:#fff;box-shadow:0 10px 28px rgba(16,24,40,.2);padding:12px 14px;display:none}
+.contractAnalysisDock.on{display:block}
+.contractAnalysisDockHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900;margin-bottom:7px}
+.contractAnalysisDockList{max-height:200px;overflow-y:auto;display:grid;gap:8px}
+.contractAnalysisDockJob{display:flex;align-items:center;justify-content:space-between;gap:9px;border-top:1px solid #edf0f5;padding-top:7px;font-size:12px}
+.contractAnalysisDockJobInfo{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.contractAnalysisDockJob .btn{padding:5px 8px;white-space:nowrap;flex:none;font-size:11px}
+.contractStoredReview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.contractStoredReview .field{min-width:0}
+.contractStoredReview .field label{font-size:12px;display:block;margin-bottom:6px}
+.contractStoredReview .field input{width:100%;box-sizing:border-box}
+.contractStoredReview .full{grid-column:1/-1}
+@media(max-width:1120px){.contractVaultList .contractDocRow{grid-template-columns:minmax(0,1fr) minmax(0,440px)}.contractDocActions .btn{font-size:10px}}
+@media(max-width:780px){.contractVaultList .contractDocRow{grid-template-columns:minmax(0,1fr)}.contractDocDate{text-align:left}.contractDocActions{grid-template-columns:repeat(2,minmax(0,1fr))}.contractDocActions .btn{min-height:38px;font-size:12px}.contractDocAnalysis{justify-content:flex-start}}
+
 </style>
 
 <style id="laborPrivateAccess20261126_21CSS">
@@ -2090,7 +2118,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.03_2</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.03_3</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2181,7 +2209,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.03_2</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.03_3</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -6844,7 +6872,7 @@ function employeeInlineTime(e,field){
 
 
 
-// 2026.12.03_2: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
+// 2026.12.03_3: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
 // 긴 한 줄도 가로 스크롤 없이 줄바꿈하고, 편집 중에만 필요한 만큼 높이를 늘린다.
 function autoGrowEmployeeNote(el){
  if(!el)return;
@@ -11142,7 +11170,7 @@ async function loadContractTesseract(){
  if(!contractTesseractPromise)contractTesseractPromise=new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>resolve(window.Tesseract);sc.onerror=()=>reject(new Error('문자인식 모듈을 불러오지 못했습니다.'));document.head.appendChild(sc)});
  return contractTesseractPromise;
 }
-function setContractAutoReadStatus(msg,kind=''){let el=$('contractAutoReadStatus');if(!el)return;el.textContent=msg||'';el.className='contractAutoReadStatus '+kind}
+function setContractAutoReadStatus(msg,kind=''){if(contractStoredAnalysisCurrent){contractStoredAnalysisProgress(msg);return;}let el=$('contractAutoReadStatus');if(!el)return;el.textContent=msg||'';el.className='contractAutoReadStatus '+kind}
 function normalizeContractPersonName(v){
  return String(v||'').normalize('NFKC').replace(/[^가-힣A-Za-z0-9]/g,'').toLocaleLowerCase('ko-KR');
 }
@@ -12072,21 +12100,135 @@ async function refreshFinalManualDataV7(employeeId,{syncLeave=true}={}){
 
 /* 문서목록: 기존 '계약기간' 버튼을 '계약정보 수정'으로 확장하고 근로조건 수정 진입점도 함께 둔다. */
 async function loadEmployeeDocuments(employeeId,type){
- let host=$('contractDocList');if(!host)return;
- let q=await sb.from('employee_documents').select('*').eq('employee_id',employeeId).eq('document_type',type)
- .order('document_date',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+ const host=$('contractDocList');if(!host)return;
+ const q=await sb.from('employee_documents').select('*').eq('employee_id',employeeId).eq('document_type',type)
+   .order('document_date',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
  if(q.error){host.innerHTML=`<div class="contractEmpty">문서 목록 조회 오류<br>${esc(q.error.message)}</div>`;return}
- let rows=q.data||[];
+ const rows=q.data||[];
  host.innerHTML=rows.length?rows.map(d=>{
-   let period=type==='work_contract'&&(d.contract_start_date||d.contract_end_date||d.contract_is_indefinite)?`<div class="contractDocMeta"><b>계약기간</b> ${d.contract_start_date||'?'} ~ ${d.contract_is_indefinite?'기간의 정함 없음':d.contract_end_date||'종료일 미입력'}</div>`:'';
-   let editButtons=type==='work_contract'?`<button class="btn gray small" onclick="editEmployeeDocumentPeriod(${d.id},${employeeId},'${type}')">계약정보 수정</button><button class="btn gray small" onclick="openContractWorkConditionEditorV7(${d.id},${employeeId})">근로조건 수정</button>`:'';
-   return `<div class="contractDocRow"><div><div class="contractDocName">${esc(d.title||d.file_name)}</div>
-    <div class="contractDocMeta">${esc(d.file_name)} · ${d.created_at?new Date(d.created_at).toLocaleString('ko-KR'):'-'}</div>${period}</div>
-    <div>${d.document_date||'-'}</div>${editButtons}<button class="btn green small" onclick="downloadEmployeeDocument(${d.id})">원본 다운로드</button>
-    <button class="btn red small" onclick="deleteEmployeeDocument(${d.id},${employeeId},'${type}')">삭제</button></div>`;
+   const period=type==='work_contract'&&(d.contract_start_date||d.contract_end_date||d.contract_is_indefinite)
+     ?`<div class="contractDocMeta"><b>계약기간</b> ${esc(d.contract_start_date||'?')} ~ ${d.contract_is_indefinite?'기간의 정함 없음':esc(d.contract_end_date||'종료일 미입력')}</div>`:'';
+   const work=type==='work_contract';
+   const actions=work?`<button class="btn gray small" onclick="editEmployeeDocumentPeriod(${d.id},${employeeId},'${type}')">계약정보 수정</button><button class="btn gray small" onclick="openContractWorkConditionEditorV7(${d.id},${employeeId})">근로조건 수정</button>`:'';
+   const task=work?contractStoredAnalysisJobs.get(Number(d.id)):null;
+   const taskText=task?.status==='running'?'분석 중':task?.status==='queued'?'대기 중':task?.status==='done'?'결과 확인':task?.status==='error'?'재시도':'정밀분석';
+   const analysis=work?`<div class="contractDocAnalysis"><span class="contractDocAnalysisNote">${task?.status==='error'?'분석 실패 · 다시 시도할 수 있습니다':task?.status==='running'?esc(task.progress||'계약서 분석 중 · 다른 업무 가능'):task?.status==='done'?'분석 결과는 확인 후에만 저장됩니다':'기존 PDF 정밀분석 · 원본 유지'}</span><button class="btn gray small" onclick="${task?.status==='done'?'openStoredContractAnalysisResult('+d.id+')':'queueStoredWorkContractAnalysis('+d.id+','+employeeId+')'}" ${task&&['running','queued'].includes(task.status)?'disabled':''}>${taskText}</button></div>`:'';
+   return `<div class="contractDocRow"><div class="contractDocInfo"><div class="contractDocName">${esc(d.title||d.file_name)}</div>
+       <div class="contractDocMeta">${esc(d.file_name)} · ${d.created_at?new Date(d.created_at).toLocaleString('ko-KR'):'-'}</div>${period}</div>
+     <div class="contractDocSide"><div class="contractDocDate">${esc(d.document_date||'-')}</div>
+       <div class="contractDocActions">${actions}<button class="btn green small" onclick="downloadEmployeeDocument(${d.id})">원본 다운로드</button><button class="btn red small" onclick="deleteEmployeeDocument(${d.id},${employeeId},'${type}')">삭제</button></div>
+       ${analysis}</div></div>`;
  }).join(''):`<div class="contractEmpty">저장된 ${employeeDocTypeLabel(type)}가 없습니다.</div>`;
 }
 
+
+/* 저장된 근로계약서: 화면 전환 중에도 현재 탭에서 실행하는 OCR 큐. 서버 자동 수정 없음. */
+const contractStoredAnalysisJobs=new Map();
+let contractStoredAnalysisCurrent=null,contractStoredAnalysisBusy=false;
+function contractStoredAnalysisDock(){
+ let host=document.getElementById('contractAnalysisDock');
+ if(!host){host=document.createElement('div');host.id='contractAnalysisDock';host.className='contractAnalysisDock';document.body.appendChild(host)}
+ return host;
+}
+function contractStoredAnalysisProgress(msg){
+ if(!contractStoredAnalysisCurrent)return;
+ contractStoredAnalysisCurrent.progress=String(msg||'계약서 분석 중');renderStoredContractAnalysisDock();
+}
+function renderStoredContractAnalysisDock(){
+ const host=contractStoredAnalysisDock(),jobs=[...contractStoredAnalysisJobs.values()].filter(j=>['queued','running','done','error'].includes(j.status));
+ if(!jobs.length){host.classList.remove('on');host.innerHTML='';return}
+ host.classList.add('on');
+ host.innerHTML=`<div class="contractAnalysisDockHead"><span>근로계약서 정밀분석 (${jobs.length}건)</span><button type="button" class="btn gray small" onclick="clearCompletedStoredContractAnalyses()">완료 항목 정리</button></div><div class="contractAnalysisDockList">${jobs.slice(-6).reverse().map(j=>`<div class="contractAnalysisDockJob"><div class="contractAnalysisDockJobInfo"><b>${esc(j.employeeName||j.fileName||'근로계약서')}</b><br>${j.status==='done'?'분석 완료 · 확인 후 반영':j.status==='error'?'분석 실패: '+esc(j.error||'오류'):j.status==='queued'?'분석 대기 중':esc(j.progress||'분석 중')}</div>${j.status==='done'?`<button class="btn gray small" onclick="openStoredContractAnalysisResult(${j.documentId})">결과 확인</button>`:j.status==='error'?`<button class="btn gray small" onclick="queueStoredWorkContractAnalysis(${j.documentId},${j.employeeId})">재시도</button>`:''}</div>`).join('')}</div><div class="help" style="font-size:10px;margin-top:7px">다른 탭 작업 가능 · 이 브라우저 탭을 닫거나 새로고침하면 진행 중인 분석은 중단됩니다.</div>`;
+}
+function clearCompletedStoredContractAnalyses(){
+ for(const [id,j] of contractStoredAnalysisJobs)if(['done','error'].includes(j.status))contractStoredAnalysisJobs.delete(id);
+ renderStoredContractAnalysisDock();
+}
+async function queueStoredWorkContractAnalysis(documentId,employeeId){
+ if(!canEditModule('employees'))return alert('근로계약서 분석은 직원관리 수정 권한이 필요합니다.');
+ documentId=Number(documentId);employeeId=Number(employeeId);
+ const old=contractStoredAnalysisJobs.get(documentId);
+ if(old?.status==='done')return openStoredContractAnalysisResult(documentId);
+ if(old&&['queued','running'].includes(old.status))return;
+ const draftFile=$('contractDocFile')?.files?.length||0;
+ const hasDraft=!!(draftFile||$('contractDocDate')?.value||$('contractStartDate')?.value||$('contractEndDate')?.value||$('contractDocTitle')?.value);
+ if(hasDraft&&!confirm('새 계약서 등록창에 작성 중인 정보가 있습니다. 분석을 시작하면 현재 창이 닫힙니다. 계속할까요?'))return;
+ const e=findEmployeeAny(employeeId),j={documentId,employeeId,employeeName:e?.name||'',storeId:storeId(),status:'queued',progress:'대기 중',fileName:'',result:null,error:''};
+ contractStoredAnalysisJobs.set(documentId,j);
+ renderStoredContractAnalysisDock();
+ // 별도 대기 창은 띄우지 않는다. 사용자에게 다른 대시보드 업무를 돌려준다.
+ if($('contractDocList')){const host=$('contractDocList');const modalBox=host.closest('.modal');if(modalBox&&getComputedStyle(modalBox).display!=='none')closeModal()}
+ setTimeout(runNextStoredContractAnalysis,20);
+}
+async function runNextStoredContractAnalysis(){
+ if(contractStoredAnalysisBusy)return;
+ const j=[...contractStoredAnalysisJobs.values()].find(x=>x.status==='queued');if(!j)return;
+ contractStoredAnalysisBusy=true;contractStoredAnalysisCurrent=j;j.status='running';j.progress='서버 원본 다운로드 중';renderStoredContractAnalysisDock();
+ try{
+  const q=await sb.from('employee_documents').select('*').eq('id',j.documentId).eq('employee_id',j.employeeId).eq('store_id',j.storeId).eq('document_type','work_contract').single();
+  if(q.error||!q.data)throw Error(q.error?.message||'근로계약서 정보를 찾을 수 없습니다.');
+  j.doc=q.data;j.fileName=String(j.doc.file_name||'근로계약서.pdf');
+  const dl=await sb.storage.from(EMPLOYEE_DOC_BUCKET).download(j.doc.storage_path);
+  if(dl.error||!dl.data)throw Error(dl.error?.message||'저장된 PDF 파일을 내려받을 수 없습니다.');
+  j.progress='PDF 문자·근로시간 표 분석 중';renderStoredContractAnalysisDock();
+  const file=new File([dl.data],j.fileName,{type:'application/pdf'});
+  // 기존 OCR 함수(PDF.js/Tesseract Web Worker)를 그대로 활용하며, 사용자가 다른 화면으로 이동해도 결과를 유지한다.
+  await new Promise(resolve=>setTimeout(resolve,0));
+  j.result=await readContractDataFromPdf(file,j.employeeName);
+  j.status='done';j.progress='분석 완료';
+ }catch(err){j.status='error';j.error=String(err?.message||err);console.warn('저장된 근로계약서 정밀분석 오류',err)}
+ finally{contractStoredAnalysisCurrent=null;contractStoredAnalysisBusy=false;renderStoredContractAnalysisDock();setTimeout(runNextStoredContractAnalysis,40)}
+}
+function openStoredContractAnalysisResult(documentId){
+ const j=contractStoredAnalysisJobs.get(Number(documentId));if(!j||j.status!=='done')return alert('정밀분석 결과가 아직 준비되지 않았습니다.');
+ const d=j.doc||{},r=j.result||{},p=r.period||{},t=r.terms||null,n=r.nameCheck||null;
+ const dateVal=(v)=>String(v||'').replace(/[^0-9]/g,'').slice(0,8);
+ const start=dateVal(d.contract_start_date||p.start),end=dateVal(d.contract_end_date||p.end),indefinite=!!(d.contract_is_indefinite||(!d.contract_start_date&&!d.contract_end_date&&p.indefinite));
+ modal(`<div class="row"><div><h2 style="margin:0">${esc(j.employeeName)} · 저장된 근로계약서 정밀분석</h2><div class="help" style="margin-top:5px">${esc(j.fileName)} · PDF 원본은 수정하지 않습니다.</div></div><button class="btn gray" onclick="closeModal()">닫기</button></div>
+ <div class="infoBox" style="margin-top:12px"><b>분석 결과는 자동 반영되지 않습니다.</b> 아래 값을 직접 확인·수정한 뒤 저장하세요. 값이 기존에 등록되어 있다면 기존 값을 먼저 표시했습니다.<br><span class="help">분석 인식값: ${esc(p.start||'시작일 미확인')} ~ ${esc(p.indefinite?'기간의 정함 없음':p.end||'종료일 미확인')} · ${esc(t?contractTermsSummary(t):'근로조건 인식값 없음')} · ${esc(r.method||'방식 미확인')}</span></div>
+ <div class="contractStoredReview"><div class="field"><label>계약 시작일</label><input id="storedContractStart" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" value="${esc(start)}"></div>
+ <div class="field"><label>계약 종료일</label><input id="storedContractEnd" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" value="${esc(end)}" ${indefinite?'disabled':''}></div>
+ <label class="full" style="display:flex;gap:8px;align-items:center;font-size:12px"><input id="storedContractIndefinite" type="checkbox" ${indefinite?'checked':''} onchange="document.getElementById('storedContractEnd').disabled=this.checked">기간의 정함 없음 (무기계약)</label>
+ ${t?'<div class="full"><div id="contractTermsReview" class="contractTermsReview"></div></div>':'<div class="full help">이번 PDF에서는 근무요일·근로시간을 충분히 추출하지 못했습니다. 계약정보만 저장하거나 기존 근로조건 수정 기능을 이용하세요.</div>'}
+ <label class="full" style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" id="storedContractApplyWorkTerms" ${t?'':'disabled'}>근로조건 변경 화면도 열어, 분석한 근로시간을 직접 검토한 후 별도로 저장</label>
+ <div class="full help">기존 계약기간과 다른 값이 입력되면 해당 문서의 계약정보만 수정됩니다. 근무조건·스케줄은 별도 저장 전까지 변경하지 않습니다.</div>
+ </div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" id="storedContractSaveBtn" onclick="saveStoredContractAnalysisResult(${j.documentId})">확인한 정보 저장</button></div>`);
+ if(t)showContractTermsReview(t,n);
+}
+async function saveStoredContractAnalysisResult(documentId){
+ const j=contractStoredAnalysisJobs.get(Number(documentId));if(!j||j.status!=='done')return;
+ if(!canEditModule('employees'))return alert('직원관리 수정 권한이 필요합니다.');
+ if(Number(j.storeId)!==Number(storeId()))return alert('분석을 시작한 약국을 다시 선택한 뒤 저장하세요.');
+ const startRaw=String($('storedContractStart')?.value||'').trim(),endRaw=String($('storedContractEnd')?.value||'').trim();
+ const start=startRaw?normalizeCompactDateInput(startRaw):null,indefinite=!!$('storedContractIndefinite')?.checked,end=indefinite?null:(endRaw?normalizeCompactDateInput(endRaw):null);
+ if(startRaw&&!start)return alert('계약 시작일은 YYYYMMDD 8자리로 입력하세요.');
+ if(!indefinite&&endRaw&&!end)return alert('계약 종료일은 YYYYMMDD 8자리로 입력하세요.');
+ if(start&&end&&end<start)return alert('계약 종료일이 시작일보다 빠릅니다.');
+ if(indefinite&&!employeeDocumentIndefiniteColumnAvailable){await loadEmployeeDocumentStatus(storeId());if(!employeeDocumentIndefiniteColumnAvailable)return alert('기간의 정함 없음을 저장할 수 있는 데이터베이스 항목을 먼저 확인해야 합니다.');}
+ if(j.result?.nameCheck?.status==='mismatch')return alert('분석한 파일의 직원명이 불일치합니다. 이 결과는 자동 반영할 수 없습니다. 먼저 원본을 확인해 주세요.');
+ if(j.result?.nameCheck?.status!=='matched'&&j.result?.nameCheck?.expected&&$('contractNameManualConfirm')&&!$('contractNameManualConfirm').checked)return alert('파일명 직원 확인을 체크한 뒤 저장하세요.');
+ const docBefore=j.doc||{},different=String(start||'')!==String(docBefore.contract_start_date||'')||String(end||'')!==String(docBefore.contract_end_date||'')||indefinite!==!!docBefore.contract_is_indefinite;
+ const applyTerms=!!$('storedContractApplyWorkTerms')?.checked,terms=applyTerms?collectContractTermsReview():null;
+ if(different&&!confirm('기존 계약정보와 다른 값이 있습니다. 확인한 값으로 이 문서의 계약기간을 수정하시겠습니까?'))return;
+ const btn=$('storedContractSaveBtn');if(btn){btn.disabled=true;btn.textContent='저장 중...'}
+ try{
+  const fresh=await sb.from('employee_documents').select('id,contract_start_date,contract_end_date,contract_is_indefinite').eq('id',j.documentId).eq('employee_id',j.employeeId).eq('store_id',j.storeId).single();
+  if(fresh.error||!fresh.data)throw Error(fresh.error?.message||'문서가 삭제되었거나 접근할 수 없습니다.');
+  if(['contract_start_date','contract_end_date','contract_is_indefinite'].some(k=>String(fresh.data[k]??'')!==String(docBefore[k]??'')))throw Error('분석하는 동안 다른 사용자가 계약정보를 변경했습니다. 현재 값을 다시 확인하고 분석을 재실행하세요.');
+  if(different){const patch={contract_start_date:start,contract_end_date:end};if(employeeDocumentIndefiniteColumnAvailable)patch.contract_is_indefinite=indefinite;
+   const u=await sb.from('employee_documents').update(patch).eq('id',j.documentId).eq('employee_id',j.employeeId).eq('store_id',j.storeId).select('id').single();if(u.error)throw u.error;}
+  if(different){await loadEmployeeDocumentStatus(storeId());if($('employeesPage')?.classList.contains('active'))renderEmployees();}
+  j.doc={...j.doc,contract_start_date:start,contract_end_date:end,contract_is_indefinite:indefinite};
+  if(applyTerms&&terms){
+    await loadEmployeeWorkConditions(storeId());
+    const noteParts=['저장된 근로계약서 정밀분석 · 확인 후 수기 반영'];if(terms.note)noteParts.push(terms.note);
+    const preset={work_type:terms.work_type||'custom',daily_hours:Number(terms.daily_hours||0)||8,default_start_time:terms.default_start_time||null,default_end_time:terms.default_end_time||null,break_minutes:Number(terms.break_minutes||0),work_days:terms.work_days||[],day_rules:normalizeContractDayRules(terms.day_rules),leave_weekly_hours:Number(terms.weekly_hours||0)||Number(terms.daily_hours||0)*(terms.work_days?.length||0),leave_monthly_hours:Number(terms.daily_hours||0)||8,leave_day_hours:Number(terms.daily_hours||0)||8,note:noteParts.join(' · ')};
+    return openWorkConditionHistory(j.employeeId,start||isoToday(),'근로계약 갱신에 따른 근무조건 변경',preset);
+  }
+  closeModal();alert(different?'검토한 계약정보를 저장했습니다. 기존 PDF 원본은 유지됩니다.':'기존 계약정보를 유지했습니다.');
+ }catch(err){console.error('정밀분석 확인값 저장 오류',err);alert('분석 확인값 저장 오류: '+String(err?.message||err));}
+ finally{if(btn){btn.disabled=false;btn.textContent='확인한 정보 저장'}}
+}
 /* 기존 함수명 유지: 다른 화면에서 호출해도 새 편집창이 열린다. */
 async function editEmployeeDocumentPeriod(documentId,employeeId,type){
  if(type!=='work_contract')return;
@@ -17556,7 +17698,7 @@ async function pbDownload(){
 
 </script>
 
-<style id="employeeNoteInlineFix20261203_2">
+<style id="employeeNoteInlineFix20261203_3">
 /* 기존 표 안의 textarea 유지: 좁은 비고 칸에서 가로 스크롤만 막는다. */
 #employeesPage #employeeBody textarea.empNoteInput,
 #employeesPage #employeeBody textarea.empNoteInput:focus{
