@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.03_3</title>
-<meta name="dashboard-build-version" content="2026.12.03_3">
+<title>직원관리 대시보드 2026.12.03_4</title>
+<meta name="dashboard-build-version" content="2026.12.03_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2055,6 +2055,30 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 @media(max-width:1000px){.commerceMenuChoices{grid-template-columns:repeat(2,minmax(145px,1fr))}}
 @media(max-width:600px){.commerceMenuChoices{grid-template-columns:1fr}.workspaceSwitchers{display:none!important}.workspaceDivider{display:none!important}}
 </style>
+
+<style id="contractRenewalPopup20261203_4">
+/* 재계약 알림은 관리자 메모 팝업(화면 오른쪽 위)과 독립적으로 오른쪽 아래에 배치. */
+.contractRenewalTopBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #ead4a9;border-radius:9px;padding:7px 11px;background:#fff7e8;color:#80510b;font-weight:850;cursor:pointer;white-space:nowrap;font-size:12px}
+.contractRenewalTopBtn:hover,.contractRenewalTopBtn:focus-visible{background:#ffefd0}
+.contractRenewalTopCount{display:none;place-items:center;min-width:19px;height:19px;border-radius:99px;background:#c74725;color:white;font-size:11px;font-weight:900;padding:0 4px}
+.contractRenewalPopup{position:fixed;right:18px;bottom:18px;z-index:1190;width:min(396px,calc(100vw - 24px));max-height:min(70vh,560px);display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #ebdcbf;border-radius:13px;box-shadow:0 11px 33px rgba(19,32,52,.19),0 2px 9px rgba(19,32,52,.09);color:#2b3644;animation:storeMemoPopupAppear .22s ease-out}
+.contractRenewalPopup .crTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;background:#fff8eb;border-bottom:1px solid #f1e4cd;font-size:13px;font-weight:850;color:#70450c}
+.contractRenewalPopup .crCount{display:inline-flex;align-items:center;background:#b9432a;color:#fff;padding:3px 9px;border-radius:99px;white-space:nowrap;font-size:11px}
+.contractRenewalPopup .crHelp{font-size:11px;color:#667085;line-height:1.5;margin:10px 13px 7px}
+.contractRenewalPopup .crList{padding:0 11px 7px;overflow-y:auto;min-height:0}
+.contractRenewalPopup .crItem{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;padding:9px 11px;border:1px solid #e8edf3;border-radius:9px;background:#fbfcfd;cursor:pointer;font:inherit}
+.contractRenewalPopup .crItem:hover,.contractRenewalPopup .crItem:focus-visible{background:#f2f6fd;border-color:#b4ceef}
+.contractRenewalPopup .crItemTitle{font-size:12.5px;font-weight:850;color:#263a50;overflow-wrap:anywhere}
+.contractRenewalPopup .crItemSub{font-size:11px;color:#667085;margin-top:3px;overflow-wrap:anywhere}
+.contractRenewalPopup .crDday{flex-shrink:0;font-size:11.5px;font-weight:900;color:#99590e;background:#fff0da;padding:4px 7px;border-radius:7px;white-space:nowrap}
+.contractRenewalPopup .crDday.overdue{color:#b42318;background:#ffeaeb}
+.contractRenewalPopup .crActions{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:6px;padding:10px 12px;border-top:1px solid #edf0f4;background:#fff}
+.contractRenewalPopup .crActions button{border:1px solid #dae2eb;border-radius:8px;background:#fff;padding:8px 3px;cursor:pointer;color:#475467;font-size:11.5px;font-weight:850}
+.contractRenewalPopup .crActions button.primary{background:#eff5ff;border-color:#d1e0fd;color:#1d57a2}
+.contractRenewalPopup .crActions button:hover{filter:brightness(.975)}
+#employeeBody tr.contractRenewalFocus{outline:3px solid #e3a84b;outline-offset:-3px;background:#fff3d8!important}
+@media(max-width:680px){.contractRenewalPopup{right:10px;left:10px;bottom:10px;width:auto;max-height:56vh}.contractRenewalTopBtn{padding:6px 7px;font-size:11px}}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2062,9 +2086,10 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="app" class="app hidden">
-<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div></header>
+<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div></header>
 <div id="storeMemoNotice" class="storeMemoNotice" style="display:none" role="status" aria-live="polite"></div>
 <div id="storeMemoAlertPopup" class="storeMemoAlertPopup" role="alertdialog" aria-label="미확인 메모 알림" aria-live="polite" style="display:none"></div>
+<div id="contractRenewalPopup" class="contractRenewalPopup" role="region" aria-label="재계약 예정자 알림" aria-live="polite"></div>
 <div class="mobileNav">
 <button class="nav workspaceMobile" type="button" data-workspace="pharmacy" onclick="openPharmacyWorkspace()">약국 업무</button>
 <button class="nav workspaceMobile" type="button" data-workspace="commerce" onclick="openCommerceWorkspace()">88커머스</button>
@@ -2118,7 +2143,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.03_3</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.03_4</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2209,7 +2234,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.03_3</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.03_4</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2655,6 +2680,7 @@ function modal(content){
  box.className='modal';
  box.innerHTML=content;
   if($('storeMemoAlertPopup')?.style.display==='block'){ $('storeMemoAlertPopup').style.display='none'; if(typeof storeMemoPopupPending!=='undefined')storeMemoPopupPending=true; }
+  if($('contractRenewalPopup')?.style.display==='flex'){ $('contractRenewalPopup').style.display='none'; contractRenewalPopupPending=true; }
  wrap.style.display='grid';
  document.body.style.overflow='hidden';
 
@@ -2667,6 +2693,7 @@ function closeModal(){
  wrap.style.display='none';
  document.body.style.overflow='';
  if(typeof storeMemoShowPendingPopup==='function')storeMemoShowPendingPopup();
+ if(typeof contractRenewalShowPending==='function')contractRenewalShowPending();
 }
 $('monthSelect').value=new Date().toISOString().slice(0,7);
 let employees=[],schedules=[],payroll=[],stores=[],holidays=[],manualHolidays=[],autoHolidays=[],selectedEmployees=new Set(),leaveLedger=[],leaveAttendanceSchedules=[],scheduleSaveQueue=new Map(),scheduleSaveTimer=null,scheduleFlushPromise=null,scheduleLeaveSyncTimer=null,employeeImportRows=[],paymentRegister=[],incentiveRegister=[],retiredEmployees=[],employeeView='active',employeeActiveSort='manual',refreshToken=0,payrollReloadToken=0,employeeDeleteSelection=new Set(),scheduleView='monthly',employeeResidentBackfillDoneStores=new Set(),employeeSensitiveColumnsMissingDetected=false,employeeDocumentStatusMap=new Map(),employeeDocumentStatusReadyStoreId=null,employeeDocumentPeriodColumnsAvailable=true,employeeDocumentIndefiniteColumnAvailable=true,employeeWorkConditions=[],employeeWorkConditionTableAvailable=null,currentSessionUser=null,currentAppUser=null,currentPermissions=new Map(),currentStoreAccess=new Set(),permissionSystemAvailable=null,adminUsers=[],adminUserStoreAccess=[],adminUserPermissions=[],auditLogs=[],accessLogs=[],accessSessions=[],accessSessionTableAvailable=null,accessHeartbeatTimer=null,accessSessionRefreshTimer=null,currentAccessToken='',ipAddressLabels=new Map(),scheduleMonthLocks=[],scheduleLockTableAvailable=null,adminTaskRefreshToken=0,hoursView='summary',attendanceSchemaAvailable=null,attendanceActiveImport=null,attendanceRecords=[],attendanceReviews=[],attendanceReviewHistory=[],attendanceListMode='pending',attendanceSelected=new Set(),attendancePendingManualParse=null,attendanceSettings={late_minutes:10,early_leave_minutes:10,late_out_minutes:60},scheduleOutputMode='all',scheduleOutputSelected=new Set(),pendingContractExtraction=null,scheduleEmployeeOrderMap=new Map(),scheduleEmployeeOrderTableAvailable=null,scheduleDragEmployeeId=null,scheduleDragPosition='before';
@@ -3556,14 +3583,14 @@ async function signIn(){
   $('loginMsg').textContent='';openApp();
  }catch(err){$('loginMsg').textContent=err?.message||String(err)}
 }
-async function signOut(){stopStoreMemoMonitor();stopAccessSessionTracking();await closeAccessSession('logout');await logAccessEvent('logout',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.removeItem('staff_access_logged');sessionStorage.removeItem('staff_access_session_id');sessionStorage.removeItem('staff_access_session_db_started');await sb.auth.signOut();location.reload()}
+async function signOut(){stopStoreMemoMonitor();stopContractRenewalMonitor();stopAccessSessionTracking();await closeAccessSession('logout');await logAccessEvent('logout',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.removeItem('staff_access_logged');sessionStorage.removeItem('staff_access_session_id');sessionStorage.removeItem('staff_access_session_db_started');await sb.auth.signOut();location.reload()}
 async function boot(){let {data}=await sb.auth.getSession();if(data.session)openApp()}
 async function openApp(){
  try{
   let ok=await loadCurrentAccessContext();if(!ok)return;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');applyPermissionUI();setHoursView(hoursSavedView(),false);await loadStores();if(isAppAdmin()&&permissionSystemAvailable===true){try{await loadAdminAccountDirectory()}catch(err){console.warn(err)}}selectInitialPermittedPage();applyPermissionUI();await refreshAll();
   if(sessionStorage.getItem('staff_access_logged')!=='1'){ensureAccessSessionId();await logAccessEvent('login',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.setItem('staff_access_logged','1')}
-  await startAccessSessionTracking();startStoreMemoMonitor();
+  await startAccessSessionTracking();startStoreMemoMonitor();startContractRenewalMonitor();
  }catch(err){console.error(err);$('loginMsg').textContent=err?.message||String(err)}
 }
 [$('loginEmail'),$('loginPassword')].forEach(el=>el&&el.addEventListener('keydown',e=>{if(e.key==='Enter')signIn()}));
@@ -6872,7 +6899,7 @@ function employeeInlineTime(e,field){
 
 
 
-// 2026.12.03_3: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
+// 2026.12.03_4: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
 // 긴 한 줄도 가로 스크롤 없이 줄바꿈하고, 편집 중에만 필요한 만큼 높이를 늘린다.
 function autoGrowEmployeeNote(el){
  if(!el)return;
@@ -7248,6 +7275,7 @@ async function loadEmployeeDocumentStatus(sid=storeId()){
  });
  employeeDocumentStatusMap=map;
  employeeDocumentStatusReadyStoreId=sid;
+ if(typeof scheduleContractRenewalRefresh==='function')scheduleContractRenewalRefresh();
  return {updated:true};
 }
 
@@ -12470,6 +12498,132 @@ async function addWorkCondition(employeeId){
 
 /* ===== /V7 수기 최종수정 우선 ===== */
 
+
+
+/* ===== 2026.12.03_4 재계약 예정자 팝업 =====
+   근로계약서 문서 종료일 기준: D-30 ~ 기한경과. 관리자만 열람.
+   별도 수정/확인 DB를 만들지 않고, 기존 직원/문서 데이터를 읽기 전용으로 조회한다.
+   닫기·알림 보기 조작은 계약을 갱신하거나 담당자 메모를 읽음 처리하지 않는다.
+*/
+let contractRenewalItems=[],contractRenewalMonitorTimer=null,contractRenewalChangeTimer=null,contractRenewalLoading=false,contractRenewalSessionLater=false,contractRenewalDismissDay='',contractRenewalPopupPending=false;
+const CONTRACT_RENEWAL_DAYS=30;
+function contractRenewalMuteKey(){return 'staff_renewal_mute_v1_'+(currentSessionUser?.id||'')+'_'+isoToday()}
+function contractRenewalMutedToday(){try{return localStorage.getItem(contractRenewalMuteKey())==='1'}catch(_){return false}}
+function contractRenewalStatus(diff){return diff<0?'D+'+Math.abs(diff):diff===0?'D-DAY':'D-'+diff}
+function contractRenewalHide(){const el=$('contractRenewalPopup');if(el)el.style.display='none';contractRenewalPopupPending=false}
+function contractRenewalLater(){contractRenewalSessionLater=true;contractRenewalDismissDay=isoToday();contractRenewalHide()}
+function contractRenewalMuteToday(){try{localStorage.setItem(contractRenewalMuteKey(),'1')}catch(_){ }contractRenewalSessionLater=true;contractRenewalDismissDay=isoToday();contractRenewalHide()}
+function contractRenewalBadge(){
+ const b=$('contractRenewalTopBtn'),n=$('contractRenewalTopCount');
+ if(!b||!n)return;
+ b.style.display=isAppAdmin()?'inline-flex':'none';
+ const count=contractRenewalItems.length;
+ n.textContent=count>99?'99+':String(count);n.style.display=count?'inline-grid':'none';
+ b.setAttribute('aria-label',count?'재계약 확인 필요 '+count+'명':'재계약 알림 확인');
+}
+function contractRenewalRender(force=false){
+ const el=$('contractRenewalPopup');
+ if(!el||!currentSessionUser||!isAppAdmin()||!contractRenewalItems.length){contractRenewalHide();return}
+ if(contractRenewalSessionLater&&contractRenewalDismissDay!==isoToday())contractRenewalSessionLater=false;
+ if(!force&&(contractRenewalSessionLater||contractRenewalMutedToday()))return;
+ // 기존 입력용 모달을 가리지 않는다. 모달이 닫히면 대기중 알림을 다시 표시한다.
+ if(typeof storeMemoPopupModalActive==='function'&&storeMemoPopupModalActive()){contractRenewalPopupPending=true;return}
+ contractRenewalPopupPending=false;
+ const overdue=contractRenewalItems.filter(x=>x.diff<0).length,items=contractRenewalItems.slice(0,12);
+ el.innerHTML=`<div class="crTitle"><span>⏱ 근로계약 재계약 알림</span><span class="crCount">확인 필요 ${contractRenewalItems.length}명</span></div>
+ <div class="crHelp">계약 종료 30일 이내 또는 기간 경과한 직원입니다.${overdue?` · <b style="color:#b42318">기한 경과 ${overdue}명</b>`:''}<br>직원을 클릭하면 해당 매장의 직원관리로 이동합니다.</div>
+ <div class="crList">${items.map(x=>`<button type="button" class="crItem" onclick="openContractRenewalEmployee(${x.storeId},${x.employeeId})"><span><div class="crItemTitle">${esc(x.name)} <span style="font-size:11px;color:#98a2b3;font-weight:600">· ${esc(x.storeName)}</span></div><div class="crItemSub">계약 종료일 ${esc(x.end)}</div></span><span class="crDday ${x.diff<0?'overdue':''}">${esc(contractRenewalStatus(x.diff))}</span></button>`).join('')}${contractRenewalItems.length>12?`<div class="crHelp" style="margin:5px 0 8px">외 ${contractRenewalItems.length-12}명 · 상단 재계약 버튼에서 확인</div>`:''}</div>
+ <div class="crActions"><button type="button" onclick="contractRenewalLater()">나중에</button><button type="button" onclick="contractRenewalMuteToday()">오늘 닫기</button><button type="button" class="primary" onclick="openContractRenewalEmployee(${items[0].storeId},${items[0].employeeId})">직원관리 이동</button></div>`;
+ el.style.display='flex';
+}
+function contractRenewalShowPending(){if(contractRenewalPopupPending)contractRenewalRender()}
+// '나중에': 이 로그인 세션 동안만 닫기 / '오늘 닫기': 다음날 다시 알림 / 수동 버튼은 언제든 열림.
+async function openContractRenewalPopupManually(){
+ if(!isAppAdmin())return;
+ await refreshContractRenewalAlerts({manual:true});
+ if(!contractRenewalItems.length)alert('현재 30일 이내 재계약 예정자 또는 기한 경과자가 없습니다.');
+}
+async function openContractRenewalEmployee(sid,eid){
+ if(!isAppAdmin()||!canViewModule('employees'))return;
+ contractRenewalLater();
+ try{
+  sid=Number(sid);eid=Number(eid);
+  if(Number(storeId())!==sid){
+   const pick=$('storeSelect'),opt=[...pick.options].find(o=>Number(o.value)===sid);
+   if(!opt)throw new Error('해당 업장을 선택할 수 없습니다.');
+   opt.disabled=false;opt.hidden=false;pick.value=String(sid);
+   await switchStore();
+   if(Number(storeId())!==sid)throw new Error('업장 변경이 완료되지 않았습니다.');
+  }
+  const nav=document.querySelector('.side .nav[data-page="employees"]')||document.querySelector('.mobileNav .nav[data-page="employees"]');
+  if(typeof nav?.onclick==='function')await nav.onclick();
+  else throw new Error('직원관리 화면을 열 수 없습니다.');
+  const row=document.querySelector('#employeeBody tr[data-emp-id="'+eid+'"]');
+  if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.classList.add('contractRenewalFocus');setTimeout(()=>row.classList.remove('contractRenewalFocus'),3500)}
+ }catch(err){console.warn('재계약 대상 직원관리 이동 실패',err);alert('직원관리 이동 오류: '+(err?.message||err))}
+}
+async function contractRenewalFetchAll(table,cols,apply){
+ const all=[];
+ // 과거 계약서가 1000건을 넘더라도 최신 계약 판정을 누락하지 않도록 페이지 단위 조회.
+ for(let from=0;from<10000;from+=700){
+  let q=sb.from(table).select(cols).order('id',{ascending:true}).range(from,from+699);
+  q=apply(q);
+  const out=await q;if(out.error)throw out.error;
+  all.push(...(out.data||[]));if((out.data||[]).length<700)break;
+ }
+ return all;
+}
+async function refreshContractRenewalAlerts({manual=false}={}){
+ if(!currentSessionUser||!isAppAdmin()||contractRenewalLoading)return;
+ contractRenewalLoading=true;
+ try{
+  const allowed=stores.filter(x=>!commerceStoreIds.has(Number(x.id)));
+  const ids=allowed.map(x=>Number(x.id));
+  if(!ids.length){contractRenewalItems=[];contractRenewalBadge();contractRenewalHide();return}
+  const [people,docs]=await Promise.all([
+   contractRenewalFetchAll('employees','id,store_id,name,active,resign_date,document_warning_exclusions',q=>q.in('store_id',ids).eq('active',true)),
+   contractRenewalFetchAll('employee_documents','id,store_id,employee_id,document_date,contract_start_date,contract_end_date,contract_is_indefinite,created_at',q=>q.in('store_id',ids).eq('document_type','work_contract'))
+  ]);
+  const byEmployee=new Map();
+  docs.forEach(d=>{
+   const key=Number(d.employee_id);if(!Number.isFinite(key))return;
+   const rank=String(d.contract_start_date||d.document_date||d.created_at||'').slice(0,10);
+   const old=byEmployee.get(key);
+   if(!old||rank>old.rank||(rank===old.rank&&Number(d.id)>Number(old.doc.id)))byEmployee.set(key,{rank,doc:d});
+  });
+  const today=isoToday(),storeNames=new Map(allowed.map(x=>[Number(x.id),String(x.name||'업장')]));
+  contractRenewalItems=people.flatMap(e=>{
+   // 퇴사 예정자는 재계약 대상으로 알리지 않는다.
+   if(e.resign_date)return [];
+   const exceptions=Array.isArray(e.document_warning_exclusions)?e.document_warning_exclusions:[];
+   if(exceptions.includes('work_contract'))return [];
+   const doc=byEmployee.get(Number(e.id))?.doc;
+   if(!doc||doc.contract_is_indefinite===true||!doc.contract_end_date)return [];
+   const end=String(doc.contract_end_date).slice(0,10),diff=dayDiffIso(today,end);
+   if(diff==null||diff>CONTRACT_RENEWAL_DAYS)return [];
+   return [{employeeId:Number(e.id),storeId:Number(e.store_id),name:String(e.name||'직원'),storeName:storeNames.get(Number(e.store_id))||'약국',end,diff}];
+  }).sort((a,b)=>a.diff-b.diff||a.storeId-b.storeId||a.name.localeCompare(b.name,'ko'));
+  contractRenewalBadge();
+  if(!contractRenewalItems.length){contractRenewalHide();return}
+  if(manual)contractRenewalRender(true);
+  else if($('contractRenewalPopup')?.style.display==='flex')contractRenewalRender();
+  else contractRenewalRender(false);
+ }catch(err){console.warn('재계약 예정자 알림 조회 실패',err);if(manual)alert('재계약 알림 조회 오류: '+(err?.message||err))}
+ finally{contractRenewalLoading=false}
+}
+function scheduleContractRenewalRefresh(){
+ if(!currentSessionUser||!isAppAdmin())return;
+ clearTimeout(contractRenewalChangeTimer);contractRenewalChangeTimer=setTimeout(()=>refreshContractRenewalAlerts(),900);
+}
+function startContractRenewalMonitor(){
+ stopContractRenewalMonitor();contractRenewalSessionLater=false;contractRenewalDismissDay='';contractRenewalItems=[];
+ contractRenewalBadge();if(!currentSessionUser||!isAppAdmin())return;
+ refreshContractRenewalAlerts();
+ contractRenewalMonitorTimer=setInterval(()=>{if(!document.hidden)refreshContractRenewalAlerts()},180000);
+}
+function stopContractRenewalMonitor(){if(contractRenewalMonitorTimer){clearInterval(contractRenewalMonitorTimer);contractRenewalMonitorTimer=null}clearTimeout(contractRenewalChangeTimer);contractRenewalChangeTimer=null;contractRenewalHide();contractRenewalItems=[];contractRenewalBadge()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSessionUser&&isAppAdmin())refreshContractRenewalAlerts()});
+/* ===== /2026.12.03_4 ===== */
 
 /* ===== V9.1.30 업장별 특이사항 메모: UI + Supabase RLS ===== */
 let storeMemoRows=[],storeMemoMonitorTimer=null,storeMemoFirstScan=true,storeMemoKnownIds=new Set(),storeMemoPolling=false,storeMemoToastTimer=null;
@@ -17698,7 +17852,7 @@ async function pbDownload(){
 
 </script>
 
-<style id="employeeNoteInlineFix20261203_3">
+<style id="employeeNoteInlineFix20261203_4">
 /* 기존 표 안의 textarea 유지: 좁은 비고 칸에서 가로 스크롤만 막는다. */
 #employeesPage #employeeBody textarea.empNoteInput,
 #employeesPage #employeeBody textarea.empNoteInput:focus{
