@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.07_16</title>
-<meta name="dashboard-build-version" content="2026.12.07_16">
+<title>직원관리 대시보드 2026.12.08_1</title>
+<meta name="dashboard-build-version" content="2026.12.08_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_16</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.08_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2173,10 +2173,10 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
   <div class="commerceAutoIntro">
-   <div><span class="commerceAutoTag">9단계 · PC 확장 연결 오류 수정</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
+   <div><span class="commerceAutoTag">9단계 · PC 확장 연결 오류 수정</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.90.13 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
    <button type="button" class="btn gray" onclick="commerceAutoRefresh()">서버 연결 확인</button>
   </div>
-  <div class="commerceAutoSafety" role="status"><b>기존 PREPARE V0.89 로직은 보존</b> · 현재 PC에 설치한 연결판 확장으로 카페24 수집·포장·인쇄·로젠을 실행합니다. 최초 기준본 등록 및 공통 서버 연결 전에는 다중 PC 실행을 금지합니다.</div>
+  <div class="commerceAutoSafety" role="status"><b>PREPARE 실행 로직은 확장 내부에서 보존</b> · 현재 PC에 설치한 연결판 확장으로 카페24 수집·포장·인쇄·로젠을 실행합니다. 최초 기준본 등록 및 공통 서버 연결 전에는 다중 PC 실행을 금지합니다.</div>
   <div class="commerceAutoStats" aria-live="polite">
    <div class="commerceAutoStat"><span>현재 88커머스 사업장</span><strong id="commerceAutoStore">확인 전</strong><small>기존 대시보드</small></div>
    <div class="commerceAutoStat"><span>매출관리 상품</span><strong id="commerceAutoProducts">확인 전</strong><small>자동화 실물재고와 별개</small></div>
@@ -2187,7 +2187,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
     <div class="commerceAutoCardHead"><h3>PC 크롬 확장 자동 실행 · 공통 서버 동기화</h3><span class="commerceAutoTag">현재 PC · 기존 PREPARE 로직 보존</span></div>
-    <p class="help">지금 PC에 설치된 파란 PREPARE 확장(V0.90 연결판)을 대시보드에서 실행합니다. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
+    <p class="help">지금 PC에 설치된 파란 PREPARE 확장(V0.90.13 기준)을 대시보드에서 실행합니다. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
     <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">파란 PREPARE 확장 ID (기존 PC 확인됨)
      <input id="commerceBridgeExtensionId" autocomplete="off" placeholder="chrome://extensions 에서 ID 32자리 복사" spellcheck="false" maxlength="32"></label>
     <div class="commerceAutoActionRow commerceBridgeActions">
@@ -2199,7 +2199,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
      <button type="button" class="btn gray" onclick="commerceBridgeCheckProgress()">실행 상태 새로고침</button>
     </div>
     <p class="help" style="margin:6px 0 10px">물건을 아직 챙기지 않았다면 챙김 완료 버튼을 누르지 마세요. 물품 챙김 완료 기록과 배송지 최종 실재고 확정은 별개입니다. 주문수집·인쇄·로젠 전송만 시험하는 동안 두 버튼 모두 누르지 마세요. 이전 출력만 있는 주문은 실제 미준비 여부를 확인한 뒤 다음 집계에 다시 포함합니다.</p>
-    <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">연결 주소: https://staffmanagement-iota.vercel.app/ · PREPARE ID 자동 입력됨. 연결되지 않으면 9버전 연결 복구파일을 실행하세요.</p>
+    <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">연결 주소: https://staffmanagement-iota.vercel.app/ · PREPARE ID 자동 입력됨. 연결되지 않으면 먼저 ‘이 PC 확장 확인’으로 버전과 연결 상태를 점검하세요.</p>
     <p id="commerceBridgeServer" role="status" class="help">공통 서버 상태 조회 전</p>
     <pre id="commerceBridgeProgress" class="commerceBridgeProgress" role="status">확장 연결 대기</pre>
     <p class="commerceAutoWarning"><b>최초 1회:</b> 기존 자동화 PC에서 PREPARE 작업창의 ‘이 PC 자료를 공통 기준본으로 최초 등록’을 누르세요. 그 후 다른 PC에서 ‘공통 서버 연결’을 누르면 동일한 상품설정·실재고·확정이력을 받습니다. <b>다른 PC 작업이 끝나면 작업창의 ‘작업 종료 · 잠금 넘기기’로 잠금을 해제하세요.</b></p>
@@ -2254,7 +2254,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   </div>
   <div class="card commerceAutoCard commerceAutoBackupCard">
    <div class="commerceAutoCardHead"><h3>PREPARE 로컬 백업 검사</h3><span class="commerceAutoTag">서버에 전송하지 않음</span></div>
-   <p class="help">파란색 PREPARE V0.89의 <b>설정 및 백업 → 전체 작업자료 백업</b>에서 내보낸 JSON만 검사합니다. 검사는 현재 브라우저 안에서만 이루어지며, 실제 재고·상품설정·주문을 저장하거나 변경하지 않습니다. 개인정보가 포함될 수 있으므로 원본 파일을 공개 공유하지 마세요.</p>
+   <p class="help">파란색 PREPARE의 <b>설정 및 백업 → 전체 작업자료 백업</b>에서 내보낸 JSON만 검사합니다. 검사는 현재 브라우저 안에서만 이루어지며, 실제 재고·상품설정·주문을 저장하거나 변경하지 않습니다. 개인정보가 포함될 수 있으므로 원본 파일을 공개 공유하지 마세요.</p>
    <div class="commerceAutoActionRow"><input id="commerceAutoBackupInput" type="file" accept=".json,application/json" hidden onchange="commerceAutoInspectBackup(this.files?.[0]);this.value=''"/><button type="button" class="btn" onclick="commerceAutoChooseBackup()">PREPARE 백업 JSON 검사</button><span id="commerceAutoBackupState" class="help" role="status" aria-live="polite">아직 검사한 백업이 없습니다.</span></div>
    <div id="commerceAutoBackupResult" class="commerceAutoBackupResult hidden" aria-live="polite"></div>
    <p class="help"><b>주의:</b> 이 JSON에 초록색 SHIPPING의 <code>shippingLinkJournal</code> 전체와 실제 PDF 파일은 포함되지 않습니다. 별도 백업 및 중복 전송 검증이 필요합니다.</p>
@@ -2294,7 +2294,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   </div>
   <div class="card commerceAutoCard commerceAutoCompareCard" id="commerceAutoCompareCard">
     <div class="commerceAutoCardHead"><h3>4단계 · 현재 PC 백업 ↔ 서버 기준본 비교</h3><span class="commerceAutoTag">읽기 전용 · 재고 미변경</span></div>
-    <p class="help">파란색 PREPARE V0.89에서 새로 내보낸 전체 백업 JSON을 선택하면 <b>서버에 이미 보관한 기준본</b>과 변경된 주문·상품설정·실재고·확정 작업이력을 비교합니다. 특정 날짜가 아니라 모든 작업회차에 동일하게 적용됩니다.</p>
+    <p class="help">파란색 PREPARE에서 새로 내보낸 전체 백업 JSON을 선택하면 <b>서버에 이미 보관한 기준본</b>과 변경된 주문·상품설정·실재고·확정 작업이력을 비교합니다. 특정 날짜가 아니라 모든 작업회차에 동일하게 적용됩니다.</p>
     <div class="commerceAutoActionRow">
       <input type="file" id="commerceAutoCompareFile" accept=".json,application/json" hidden onchange="commerceAutoCompareSelectFile(this.files?.[0]);this.value=''">
       <button type="button" class="btn" onclick="commerceAutoCompareChoose()">최신 PREPARE 백업과 비교</button>
@@ -2381,7 +2381,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_16</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.08_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -18094,7 +18094,7 @@ async function commerceAutoInspectBackup(file){
   const sourceText=await file.text();
   const obj=JSON.parse(sourceText);
   const data=obj?.records;
-  if(obj?.format!=='88_prepare_full_export_v1'||!data||Array.isArray(data)||typeof data!=='object')throw Error('PREPARE V0.89 전체 작업자료 백업 형식이 아닙니다.');
+  if(obj?.format!=='88_prepare_full_export_v1'||!data||Array.isArray(data)||typeof data!=='object')throw Error('PREPARE 전체 작업자료 백업 형식이 아닙니다.');
   const keys=Object.keys(data),inv=data.prepInventoryV1;
   const isRecordMap=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(inv!==undefined&&(!isRecordMap(inv)|| (inv.stocks!==undefined&&!isRecordMap(inv.stocks))||(inv.history!==undefined&&!Array.isArray(inv.history))))throw Error('재고/작업이력 구성이 잘못됐습니다. 기존 파일을 수정하지 마세요.');
@@ -18404,7 +18404,7 @@ function commerceAutoCompareExport(){
 
 
 
-/* 2026.12.07_16 — server-hosted Chrome, no local agent or extension. */
+/* 2026.12.08_1 — server-hosted Chrome, no local agent or extension. */
 let commerceAutoCloudEndpoint='',commerceAutoCloudTimer=null,commerceAutoCloudImageUrl='',commerceAutoCloudFrameBusy=false;
 const commerceAutoCloud$=id=>document.getElementById(id);
 const commerceAutoCloudMessage=(s)=>{const el=commerceAutoCloud$('commerceAutoCloudState');if(el)el.textContent=s;};
@@ -18530,7 +18530,7 @@ async function commerceAutoCloudKey(key){
  try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'key',text:key}});await commerceAutoCloudRefreshScreen();}
  catch(e){commerceAutoCloudMessage('키 입력 실패: '+(e.message||e));}
 }
-/* 2026.12.07_16 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
+/* 2026.12.08_1 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
 const COMMERCE_BRIDGE_ID_KEY='88CommercePrepExtensionIdV8';
 const COMMERCE_BRIDGE_KNOWN_ID='gggnjcgakjfjeefloakphfafgapadgae';
 let commerceBridgePolling=null;
@@ -18552,7 +18552,7 @@ async function commerceBridgeSend(action,extra={},authenticate=true){
   });}catch(e){clearTimeout(timer);reject(e);}
  });
 }
-function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el&&!el.value){try{el.value=COMMERCE_BRIDGE_KNOWN_ID;}catch{}}
+function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el&&!el.value){let saved='';try{saved=String(localStorage.getItem(COMMERCE_BRIDGE_ID_KEY)||'').trim().toLowerCase();}catch{}el.value=/^[a-p]{32}$/.test(saved)?saved:COMMERCE_BRIDGE_KNOWN_ID;}
  void commerceBridgeServerStatus();}
 async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');if(!el)return;
  if(!isAppAdmin()){el.textContent='최고관리자만 연결 가능합니다.';return;}
@@ -18561,7 +18561,8 @@ async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');i
  }catch(e){el.textContent='서버 상태 확인 실패: '+(e.message||e);}
 }
 async function commerceBridgePing(){try{
- const r=await commerceBridgeSend('ping',{},false);commerceBridgeNotice('이 PC 파란색 PREPARE 확장 연결 확인 · 버전 '+r.version);
+ const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가');
+ commerceBridgeNotice(/^0\.90\.13(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 기준 V0.90.13과 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.13(?:$|[+.-])/.test(v));
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
  const id=commerceBridgeExtId();const r=await commerceBridgeSend('connect');localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);
