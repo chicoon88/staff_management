@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.07_3</title>
-<meta name="dashboard-build-version" content="2026.12.07_3">
+<title>직원관리 대시보드 2026.12.07_4</title>
+<meta name="dashboard-build-version" content="2026.12.07_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_3</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_4</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2173,7 +2173,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
   <div class="commerceAutoIntro">
-   <div><span class="commerceAutoTag">3단계 · 서버 보관자료 검증</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
+   <div><span class="commerceAutoTag">4단계 · 최신 백업 차이 검증</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
    <button type="button" class="btn gray" onclick="commerceAutoRefresh()">서버 연결 확인</button>
   </div>
   <div class="commerceAutoSafety" role="status">현재 상태: <b>서버 원본 보관 기능 연결 · 원격 실행 미연결</b> · 이 화면에서 주문등록, 재고차감, 로젠 전송은 실행되지 않습니다. PC 실행 도우미와 서버 잠금 검증 후 활성화됩니다.</div>
@@ -2237,6 +2237,23 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
    </div>
    <div class="commerceAutoReviewTableWrap" id="commerceAutoReviewRows"><p class="help">백업 자료 대기 중입니다.</p></div>
    <p class="commerceAutoWarning"><b>분리 보관:</b> 여기의 재고는 백업 시점의 PC 기록입니다. 실시간 서버 재고가 아닙니다. 재고 확정·주문 등록·로젠 송장 전송은 이 화면에서 일어나지 않습니다. 12/7 복구 계산안은 미확정 초안으로 취급합니다.</p>
+  </div>
+  <div class="card commerceAutoCard commerceAutoCompareCard" id="commerceAutoCompareCard">
+    <div class="commerceAutoCardHead"><h3>4단계 · 현재 PC 백업 ↔ 서버 기준본 비교</h3><span class="commerceAutoTag">읽기 전용 · 재고 미변경</span></div>
+    <p class="help">파란색 PREPARE V0.89에서 새로 내보낸 전체 백업 JSON을 선택하면 <b>서버에 이미 보관한 기준본</b>과 변경된 주문·상품설정·실재고·확정 작업이력을 비교합니다. 특정 날짜가 아니라 모든 작업회차에 동일하게 적용됩니다.</p>
+    <div class="commerceAutoActionRow">
+      <input type="file" id="commerceAutoCompareFile" accept=".json,application/json" hidden onchange="commerceAutoCompareSelectFile(this.files?.[0]);this.value=''">
+      <button type="button" class="btn" onclick="commerceAutoCompareChoose()">최신 PREPARE 백업과 비교</button>
+      <button type="button" id="commerceAutoCompareExport" class="btn gray" onclick="commerceAutoCompareExport()" disabled>개인정보 없는 비교결과 저장</button>
+    </div>
+    <p class="help" id="commerceAutoCompareStatus" role="status" aria-live="polite">검증할 서버 백업이 위 3단계에 선택되어 있어야 합니다. 최신 PC 파일은 서버에 저장하거나 운영 재고에 반영하지 않습니다.</p>
+    <div class="commerceAutoCompareSummary" id="commerceAutoCompareSummary" aria-live="polite"></div>
+    <div class="commerceAutoCompareFilters" id="commerceAutoCompareFilters" hidden>
+      <label for="commerceAutoCompareCategory">변경 항목 <select id="commerceAutoCompareCategory" onchange="commerceAutoCompareRender()"><option value="all">전체</option><option value="order">주문</option><option value="inventory">실재고</option><option value="rule">포장규칙·상품설정</option><option value="history">작업확정 이력</option></select></label>
+      <label for="commerceAutoCompareSearch">검색 <input id="commerceAutoCompareSearch" type="search" oninput="commerceAutoCompareRender()" placeholder="상품·옵션·주문번호"></label>
+    </div>
+    <div class="commerceAutoCompareRows" id="commerceAutoCompareRows"><p class="help">기준본과 현재 PC 백업을 비교하면 상세 변경내역이 표시됩니다.</p></div>
+    <p class="commerceAutoWarning"><b>중요:</b> 여기에 표시되는 ‘신규 주문’은 <b>기준 백업에 없던 후보</b>입니다. 로젠 실등록 및 카페24 주문을 직접 대조하기 전 신규 전송하거나 재고를 차감하면 안 됩니다. 초록 SHIPPING 기록은 별도 저장소이므로 이 백업에 포함되지 않습니다.</p>
   </div>
   <div class="card commerceAutoCard">
    <h3>다음 연결 순서</h3>
@@ -2310,7 +2327,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_3</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_4</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -6975,7 +6992,7 @@ function employeeInlineTime(e,field){
 
 
 
-// 2026.12.07_3: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
+// 2026.12.07_4: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
 // 긴 한 줄도 가로 스크롤 없이 줄바꿈하고, 편집 중에만 필요한 만큼 높이를 늘린다.
 function autoGrowEmployeeNote(el){
  if(!el)return;
@@ -12576,7 +12593,7 @@ async function addWorkCondition(employeeId){
 
 
 
-/* ===== 2026.12.07_3 재계약 예정자 팝업 =====
+/* ===== 2026.12.07_4 재계약 예정자 팝업 =====
    근로계약서 문서 종료일 기준: D-30 ~ 기한경과. 관리자만 열람.
    별도 수정/확인 DB를 만들지 않고, 기존 직원/문서 데이터를 읽기 전용으로 조회한다.
    닫기·알림 보기 조작은 계약을 갱신하거나 담당자 메모를 읽음 처리하지 않는다.
@@ -12699,7 +12716,7 @@ function startContractRenewalMonitor(){
 }
 function stopContractRenewalMonitor(){if(contractRenewalMonitorTimer){clearInterval(contractRenewalMonitorTimer);contractRenewalMonitorTimer=null}clearTimeout(contractRenewalChangeTimer);contractRenewalChangeTimer=null;contractRenewalHide();contractRenewalItems=[];contractRenewalBadge()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSessionUser&&isAppAdmin())refreshContractRenewalAlerts()});
-/* ===== /2026.12.07_3 ===== */
+/* ===== /2026.12.07_4 ===== */
 
 /* ===== V9.1.30 업장별 특이사항 메모: UI + Supabase RLS ===== */
 let storeMemoRows=[],storeMemoMonitorTimer=null,storeMemoFirstScan=true,storeMemoKnownIds=new Set(),storeMemoPolling=false,storeMemoToastTimer=null;
@@ -17927,7 +17944,7 @@ async function pbDownload(){
 }
 
 
-/* 2026.12.07_3 · 88커머스 자동화 관리 1단계
+/* 2026.12.07_4 · 88커머스 자동화 관리 1단계
    기존 대시보드/확장/운영 DB 미변경. 조회 및 로컬 백업 검증만 수행. */
 function openCommerceAutoCenter(){
  if(!isCommerceStore()||!canViewModule('commerce')||!commerceMenuPresent('automation'))return;
@@ -18010,7 +18027,7 @@ async function commerceAutoInspectBackup(file){
 }
 
 
-/* 2026.12.07_3 · 전용 DB에 원본 백업만 보관한다. 실제 재고/자동화 실행 절대 미변경. */
+/* 2026.12.07_4 · 전용 DB에 원본 백업만 보관한다. 실제 재고/자동화 실행 절대 미변경. */
 let commerceAutoPendingBackup=null;
 async function commerceAutoLoadStaged(){
  const list=$('commerceAutoStagedList'),stat=$('commerceAutoStagedCount');
@@ -18057,7 +18074,7 @@ async function commerceAutoUploadStaging(){
 }
 
 
-/* 2026.12.07_3 — 백업 확인만. 기존 매출/직원/실재고 및 SHIPPING 데이터 변경 금지. */
+/* 2026.12.07_4 — 백업 확인만. 기존 매출/직원/실재고 및 SHIPPING 데이터 변경 금지. */
 let commerceAutoReviewData=null,commerceAutoReviewTab='rules',commerceAutoReviewRequestSeq=0,commerceAutoReviewBackups=[];
 function commerceAutoSetReviewBackups(backups){
  const sel=$('commerceAutoReviewBackup');if(!sel)return;
@@ -18162,6 +18179,131 @@ function commerceAutoRenderReview(){
  }
 }
 
+
+/* 2026.12.07_4 - independent snapshot comparison. No Supabase writes or extension calls. */
+let commerceAutoDiff=null;
+function commerceAutoCompareChoose(){
+ if(!isCommerceStore()||!isAppAdmin()){alert('최고관리자만 주문·재고 원본을 검사할 수 있습니다.');return;}
+ if(!commerceAutoReviewData?.backupId){alert('먼저 3단계에서 서버에 보관된 기준 백업을 조회해주세요.');return;}
+ $('commerceAutoCompareFile')?.click();
+}
+function commerceAutoObjectMap(value){return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}
+function commerceAutoStableJson(value){
+ const norm=v=>v&&typeof v==='object'?(Array.isArray(v)?v.map(norm):Object.fromEntries(Object.keys(v).sort().map(k=>[k,norm(v[k])]))):v;
+ return JSON.stringify(norm(value));
+}
+function commerceAutoHistoryMap(rec){
+ const m=new Map(), bad=[];
+ const hist=rec?.prepInventoryV1?.history;
+ if(!Array.isArray(hist))return {map:m,bad:['작업회차 배열 없음'],runCount:0};
+ for(let i=0;i<hist.length;i++){
+  const r=hist[i];const orders=commerceAutoObjectMap(r?.orders);
+  for(const [orderNo,signature] of Object.entries(orders)){
+   if(!/^\d{8}-\d{7}$/.test(orderNo)){bad.push(`회차 ${i+1}: 주문번호 형식 확인`);continue;}
+   const str=String(signature||'');
+   if(m.has(orderNo)&&m.get(orderNo).signature!==str)bad.push(`동일 주문 상이한 서명: ${orderNo}`);
+   m.set(orderNo,{signature:str,runKey:String(r?.base||'')});
+  }
+ }
+ return {map:m,bad,runCount:hist.length};
+}
+function commerceAutoReviewedOrders(rec){
+ const rows=rec?.prepLatestReview?.rows;
+ if(!Array.isArray(rows))return {valid:false,map:new Map()};
+ const m=new Map();
+ for(const row of rows.slice(1)){
+  if(!Array.isArray(row)||row.length<8)continue;
+  const order=String(row[2]||'').trim();if(!/^\d{8}-\d{7}$/.test(order))continue;
+  const part=JSON.stringify([String(row[0]||''),String(row[4]||''),String(row[7]||'')]);
+  if(!m.has(order))m.set(order,[]);m.get(order).push(part);
+ }
+ for(const [key,list] of m)m.set(key,list.sort().join('|'));
+ return {valid:true,map:m};
+}
+function commerceAutoBuildDiff(reference,current,baselineName,currentName){
+ const rr=commerceAutoObjectMap(reference.records),cr=commerceAutoObjectMap(current.records);
+ const findings=[], add=(category,type,key,before,after,level='info')=>findings.push({category,type,key,before,after,level});
+ const categories=[['rule','포장규칙','packRules'],['rule','상품 준비설정','prepItemSettings']];
+ for(const [category,label,name] of categories){
+  const a=commerceAutoObjectMap(rr[name]),b=commerceAutoObjectMap(cr[name]);
+  for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+   if(!(key in a))add(category,label+' 추가',key,'없음','설정 추가');
+   else if(!(key in b))add(category,label+' 누락',key,'기준본 존재','최신 백업 미포함','danger');
+   else if(commerceAutoStableJson(a[key])!==commerceAutoStableJson(b[key]))add(category,label+' 변경',key,JSON.stringify(a[key]).slice(0,130),JSON.stringify(b[key]).slice(0,130));
+  }
+ }
+ const stocksA=commerceAutoObjectMap(rr?.prepInventoryV1?.stocks),stocksB=commerceAutoObjectMap(cr?.prepInventoryV1?.stocks);
+ for(const key of new Set([...Object.keys(stocksA),...Object.keys(stocksB)])){
+  const a=stocksA[key],b=stocksB[key];if(!a)add('inventory','실재고 항목 추가',key,'없음',String(b?.qty??'미확인')+' '+String(b?.unit||''));
+  else if(!b)add('inventory','실재고 항목 누락',key,String(a?.qty??'미확인')+' '+String(a?.unit||''),'최신 백업 미포함','danger');
+  else if(String(a.qty??'')!==String(b.qty??'')||String(a.unit??'')!==String(b.unit??'')||String(a.boxCount??'')!==String(b.boxCount??''))add('inventory','실재고·단위 변경',key,`${a.qty??'미확인'} ${a.unit||''} (묶음 ${a.boxCount??'-'})`,`${b.qty??'미확인'} ${b.unit||''} (묶음 ${b.boxCount??'-'})`);
+ }
+ const aH=commerceAutoHistoryMap(rr),bH=commerceAutoHistoryMap(cr);
+ for(const [id,rec] of aH.map){
+  const next=bH.map.get(id);
+  if(!next)add('history','과거 확정 주문 누락',id,rec.runKey,'현재 백업에 없음','danger');
+  else if(next.signature!==rec.signature)add('history','확정 주문 서명 변경',id,rec.signature.slice(0,110),next.signature.slice(0,110),'danger');
+ }
+ for(const [id,rec] of bH.map)if(!aH.map.has(id))add('history','새 확정 이력',id,'이전 백업 미포함',rec.runKey,'warning');
+ if(bH.runCount<aH.runCount)add('history','작업회차 수 감소','전체 회차',String(aH.runCount),String(bH.runCount),'danger');
+ const aReview=commerceAutoReviewedOrders(rr),bReview=commerceAutoReviewedOrders(cr);
+ let newOrders=0, changedOrders=0, removedOrders=0, sameOrders=0;
+ if(bReview.valid){
+  for(const [id,sig] of bReview.map){
+   if(!aReview.map.has(id)){newOrders++;add('order','기준본 이후 검토 주문 후보',id,'기준 최신 검토에 없음','현재 검토에 존재',bH.map.has(id)?'warning':'info');}
+   else if(sig!==aReview.map.get(id)){changedOrders++;add('order','검토 주문 옵션·수량 변경',id,'상품행/수량 이전 서명','상품행/수량 변경됨','warning');}
+   else sameOrders++;
+  }
+  if(aReview.valid)for(const id of aReview.map.keys())if(!bReview.map.has(id)){removedOrders++;add('order','기준 검토 주문이 최신에서 제외',id,'기준 최신 검토에 존재','현재 검토에 없음','warning');}
+ } else add('order','현재 검토 주문 배열 없음','prepLatestReview.rows','기준 자료 확인','최신 백업 조회 불가','warning');
+ const overlap=[...bReview.map.keys()].filter(id=>bH.map.has(id)).length;
+ return {referenceName:baselineName,currentName,referenceCreated:reference.createdAt||'',currentCreated:current.createdAt||'',findings,
+  summary:{newOrders,changedOrders,removedOrders,sameOrders,latestTotal:bReview.map.size,latestReviewedInConfirmed:overlap,oldConfirmedOrders:aH.map.size,currentConfirmedOrders:bH.map.size,oldRuns:aH.runCount,currentRuns:bH.runCount,stockChanged:findings.filter(f=>f.category==='inventory').length,ruleChanged:findings.filter(f=>f.category==='rule').length,historyAlerts:findings.filter(f=>f.category==='history'&&f.level==='danger').length},
+  warnings:[...aH.bad,...bH.bad]};
+}
+async function commerceAutoCompareSelectFile(file){
+ const st=$('commerceAutoCompareStatus'),summary=$('commerceAutoCompareSummary'),rows=$('commerceAutoCompareRows'),exp=$('commerceAutoCompareExport');
+ if(!file||!st||!isAppAdmin()||!commerceAutoReviewData?.backupId)return;
+ commerceAutoDiff=null;exp.disabled=true;summary.replaceChildren();rows.textContent='비교 준비 중…';
+ if(!/\.json$/i.test(file.name)||file.size>60*1024*1024){st.textContent='60MB 이하의 PREPARE 전체 백업 JSON만 검사합니다.';return;}
+ const id=commerceAutoReviewData.backupId;
+ st.textContent='기준 백업과 현재 PC 자료를 브라우저에서 비교 중… 서버 및 운영 재고는 변경하지 않습니다.';
+ try{
+  const current=JSON.parse(await file.text());
+  if(current?.format!=='88_prepare_full_export_v1'||!current.records||!current.records.packRules||!current.records.prepItemSettings||!current.records.prepInventoryV1?.stocks||!Array.isArray(current.records.prepInventoryV1.history))throw Error('필수 자료가 없는 PREPARE 전체 백업입니다.');
+  const a=await sb.from('commerce_auto_backups').select('id,file_name,raw_json').eq('store_id',3).eq('id',id).maybeSingle();
+  if(a.error)throw a.error;
+  if(!a.data?.raw_json)throw Error('선택한 서버 기준 원본을 찾을 수 없습니다.');
+  if(commerceAutoReviewData?.backupId!==id)throw Error('비교 중 기준 백업 선택이 변경되었습니다. 다시 시작하세요.');
+  const result=commerceAutoBuildDiff(a.data.raw_json,current,a.data.file_name,file.name);
+  commerceAutoDiff=result;exp.disabled=false;$('commerceAutoCompareFilters').hidden=false;
+  const stats=[['기준 대비 추가 주문 후보',result.summary.newOrders],['옵션·수량 변경 주문',result.summary.changedOrders],['검토 목록에서 사라진 주문',result.summary.removedOrders],['현재 검토에 기존 확정 포함',result.summary.latestReviewedInConfirmed],['실재고·단위 변화',result.summary.stockChanged],['상품설정 변화',result.summary.ruleChanged],['과거 확정 이력 위험',result.summary.historyAlerts],['현재 확정 작업회차',result.summary.currentRuns]];
+  stats.forEach(([name,count])=>{const box=document.createElement('div');box.className='commerceAutoReviewMetric';const small=document.createElement('small'),large=document.createElement('strong');small.textContent=name;large.textContent=String(count)+'건';if(name.includes('회차'))large.textContent=String(count)+'회';box.append(small,large);summary.append(box)});
+  st.textContent=`비교 완료 · 기준 ${result.referenceName} / 현재 ${result.currentName} · ${result.findings.length}개 변경 항목 · 실재고/주문/로젠에 자동 반영 없음`;
+  commerceAutoCompareRender();
+ }catch(e){st.textContent='비교 실패: '+(e.message||e);rows.textContent='오류 발생 · 백업 원본과 관리자 권한을 확인하세요.';}
+}
+function commerceAutoCompareRender(){
+ const box=$('commerceAutoCompareRows');if(!box)return;box.replaceChildren();if(!commerceAutoDiff){box.textContent='비교할 파일을 선택하세요.';return;}
+ const cat=$('commerceAutoCompareCategory')?.value||'all',q=String($('commerceAutoCompareSearch')?.value||'').trim().toLocaleLowerCase('ko-KR');
+ const entries=commerceAutoDiff.findings.filter(f=>(cat==='all'||f.category===cat)&&(!q||[f.key,f.type,f.before,f.after].join(' ').toLocaleLowerCase('ko-KR').includes(q)));
+ const caption=document.createElement('p');caption.className='commerceAutoReviewCount';caption.textContent=`변경 항목 총 ${commerceAutoDiff.findings.length}개 중 ${entries.length}개 표시 · 배송지/수령인 미표시`;box.append(caption);
+ if(!entries.length){const p=document.createElement('p');p.className='help';p.textContent='현재 조건에 표시할 변경항목이 없습니다.';box.append(p);return;}
+ const fragment=document.createDocumentFragment();
+ for(const f of entries.slice(0,1000)){
+  const el=document.createElement('div');el.className='commerceAutoCompareRow'+(f.level==='danger'?' danger':'');
+  const top=document.createElement('div');top.className='commerceAutoCompareTop';const title=document.createElement('b');title.textContent=f.type;const key=document.createElement('span');key.textContent=f.key;top.append(title,key);
+  const detail=document.createElement('div');detail.className='commerceAutoCompareDetail';detail.textContent=`기준: ${f.before||'없음'} → 현재: ${f.after||'없음'}`;
+  el.append(top,detail);fragment.append(el);
+ }
+ box.append(fragment);
+}
+function commerceAutoCompareExport(){
+ if(!commerceAutoDiff)return;
+ const data=JSON.stringify({format:'88_commerce_auto_diff_v1',createdAt:new Date().toISOString(),reference:commerceAutoDiff.referenceName,current:commerceAutoDiff.currentName,summary:commerceAutoDiff.summary,findings:commerceAutoDiff.findings},null,2);
+ const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='88_PREPARE_DIFF_'+new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
 </script>
 
 <style id="employeeNoteInlineFix20261203_4">
@@ -18237,4 +18379,19 @@ function commerceAutoRenderReview(){
 .commerceAutoReviewEmpty{padding:20px 12px;color:#667085;font-size:12px}
 @media(max-width:700px){.commerceAutoReviewStats{grid-template-columns:repeat(2,minmax(0,1fr))}.commerceAutoReviewAlerts{grid-template-columns:1fr}.commerceAutoReviewMetric{padding:11px}.commerceAutoReviewRow{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:6px 9px;padding:10px}.commerceAutoReviewRow.header{display:none}.commerceAutoReviewRow .commerceAutoReviewCell:nth-child(1){grid-column:1;grid-row:1}.commerceAutoReviewRow .commerceAutoReviewCell:nth-child(2){grid-column:2;grid-row:1}.commerceAutoReviewRow .commerceAutoReviewCell:nth-child(3){grid-column:1;grid-row:2}.commerceAutoReviewRow .commerceAutoReviewCell:nth-child(4){grid-column:2;grid-row:2}.commerceAutoReviewSearchLabel{flex-wrap:wrap}.commerceAutoReviewSearchLabel input{width:100%;min-width:0}}
 </style>
+<style id="commerceAutoCompare20261207_4">
+.commerceAutoCompareSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:11px 0}
+.commerceAutoCompareFilters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:13px 0}
+.commerceAutoCompareFilters label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;color:#667085}
+.commerceAutoCompareFilters input,.commerceAutoCompareFilters select{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;max-width:100%;font-size:12px}
+.commerceAutoCompareRows{background:#fff;border:1px solid #dfe5ee;border-radius:11px;max-height:460px;overflow:auto}
+.commerceAutoCompareRow{border-top:1px solid #e7ebf2;padding:10px 13px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.commerceAutoCompareRow.danger{border-left:3px solid #d92d20;background:#fff9f8}
+.commerceAutoCompareTop{display:flex;gap:6px 12px;align-items:flex-start;flex-wrap:wrap}
+.commerceAutoCompareTop b{color:#243b70}.commerceAutoCompareTop span{font-weight:750;min-width:0;max-width:100%;word-break:break-word}
+.commerceAutoCompareDetail{color:#667085;margin-top:4px;word-break:break-word}
+@media(max-width:900px){.commerceAutoCompareSummary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.commerceAutoCompareFilters{flex-direction:column;align-items:stretch}.commerceAutoCompareFilters label{flex-wrap:wrap}.commerceAutoCompareFilters label input,.commerceAutoCompareFilters label select{flex:1;min-width:0}}
+</style>
+
 </body></html>
