@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.07_1</title>
-<meta name="dashboard-build-version" content="2026.12.07_1">
+<title>직원관리 대시보드 2026.12.07_2</title>
+<meta name="dashboard-build-version" content="2026.12.07_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_1</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_2</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2173,15 +2173,15 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
   <div class="commerceAutoIntro">
-   <div><span class="commerceAutoTag">1단계 · 연결 준비 및 자료 검증</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
+   <div><span class="commerceAutoTag">2단계 · 서버 원본보관 및 검증</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
    <button type="button" class="btn gray" onclick="commerceAutoRefresh()">서버 연결 확인</button>
   </div>
-  <div class="commerceAutoSafety" role="status">현재 상태: <b>원격 실행 미연결</b> · 이 화면에서 주문등록, 재고차감, 로젠 전송은 실행되지 않습니다. PC 실행 도우미와 서버 잠금 검증 후 활성화됩니다.</div>
+  <div class="commerceAutoSafety" role="status">현재 상태: <b>서버 원본 보관 기능 연결 · 원격 실행 미연결</b> · 이 화면에서 주문등록, 재고차감, 로젠 전송은 실행되지 않습니다. PC 실행 도우미와 서버 잠금 검증 후 활성화됩니다.</div>
   <div class="commerceAutoStats" aria-live="polite">
    <div class="commerceAutoStat"><span>현재 88커머스 사업장</span><strong id="commerceAutoStore">확인 전</strong><small>기존 대시보드</small></div>
    <div class="commerceAutoStat"><span>매출관리 상품</span><strong id="commerceAutoProducts">확인 전</strong><small>자동화 실물재고와 별개</small></div>
    <div class="commerceAutoStat"><span>매출관리 상품매핑</span><strong id="commerceAutoMappings">확인 전</strong><small>포장규칙 아님</small></div>
-   <div class="commerceAutoStat"><span>자동화 공통 데이터</span><strong>이관 전</strong><small>현재 Chrome 로컬 저장</small></div>
+   <div class="commerceAutoStat"><span>자동화 원본 백업</span><strong id="commerceAutoStagedCount">조회 중</strong><small>서버 검증 보관 · 실재고 미반영</small></div>
   </div>
   <p id="commerceAutoServerState" class="help" role="status" aria-live="polite">기존 Supabase 사업장과 상품 테이블을 읽기 전용으로 점검합니다.</p>
   <div class="commerceAutoGrid">
@@ -2189,7 +2189,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     <div class="commerceAutoCardHead"><h3>전체·추가 실행</h3><span class="commerceAutoTag muted">현재 사용 불가</span></div>
     <p class="help">실행 PC가 등록되고 중복 방지 잠금·실행 명령 처리까지 검증되면 휴대폰과 다른 PC에서 요청할 수 있습니다.</p>
     <div class="commerceAutoActionRow"><button type="button" class="btn" disabled title="실행 도우미와 서버 명령 큐 연결 후 활성화">전체 실행 · 연결 전</button><button type="button" class="btn gray" disabled title="실행 도우미와 서버 명령 큐 연결 후 활성화">추가 실행 · 연결 전</button></div>
-    <div class="commerceAutoMini"><span>실행 PC</span><b>미등록</b></div><div class="commerceAutoMini"><span>작업 상태·진행률</span><b>수신 전</b></div><div class="commerceAutoMini"><span>중복 등록·차감 잠금</span><b>서버 구축 전</b></div>
+    <div class="commerceAutoMini"><span>실행 PC</span><b>미등록</b></div><div class="commerceAutoMini"><span>작업 상태·진행률</span><b>수신 전</b></div><div class="commerceAutoMini"><span>중복 등록·차감 잠금</span><b>운영 전 검증 필요</b></div>
    </div>
    <div class="card commerceAutoCard">
     <div class="commerceAutoCardHead"><h3>날짜별 출력·배송 조회</h3><span class="commerceAutoTag muted">현재 사용 불가</span></div>
@@ -2204,6 +2204,14 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
    <div class="commerceAutoActionRow"><input id="commerceAutoBackupInput" type="file" accept=".json,application/json" hidden onchange="commerceAutoInspectBackup(this.files?.[0]);this.value=''"/><button type="button" class="btn" onclick="commerceAutoChooseBackup()">PREPARE 백업 JSON 검사</button><span id="commerceAutoBackupState" class="help" role="status" aria-live="polite">아직 검사한 백업이 없습니다.</span></div>
    <div id="commerceAutoBackupResult" class="commerceAutoBackupResult hidden" aria-live="polite"></div>
    <p class="help"><b>주의:</b> 이 JSON에 초록색 SHIPPING의 <code>shippingLinkJournal</code> 전체와 실제 PDF 파일은 포함되지 않습니다. 별도 백업 및 중복 전송 검증이 필요합니다.</p>
+  </div>
+  <div class="card commerceAutoCard" id="commerceAutoStagingCard">
+   <div class="commerceAutoCardHead"><h3>2단계 · 백업 서버 보관 및 비교</h3><span class="commerceAutoTag">원본만 보관 · 재고 미변경</span></div>
+   <p class="help">최고관리자만 사용합니다. 먼저 위에서 <b>PREPARE 백업 JSON 검사</b>를 완료하세요. 아래 버튼은 검사했던 <b>같은 파일</b>을 Supabase의 88커머스 자동화 전용 보관 테이블에 저장합니다. 기존 매출관리·직원관리·확장프로그램과 실제 재고는 변경하지 않습니다.</p>
+   <div class="commerceAutoActionRow"><button type="button" id="commerceAutoStageBtn" class="btn" onclick="commerceAutoUploadStaging()" disabled>검사한 JSON 서버 보관</button><button type="button" class="btn gray" onclick="commerceAutoLoadStaged()">서버 보관목록 새로고침</button></div>
+   <p id="commerceAutoStageStatus" class="help" role="status" aria-live="polite">먼저 JSON 파일을 검사해주세요. 서버에는 주문 고객정보가 저장되므로 관리자 전용입니다.</p>
+   <div id="commerceAutoStagedList" class="commerceAutoBackupResult">서버 보관목록 조회 전</div>
+   <p class="commerceAutoWarning"><b>주의:</b> 보관 성공은 재고 동기화·준비 확정·주문 등록이 아닙니다. 운영 PC에서 백업을 다시 만들었다면 새 파일을 검사·보관하고 차이를 검증해야 합니다.</p>
   </div>
   <div class="card commerceAutoCard">
    <h3>다음 연결 순서</h3>
@@ -2277,7 +2285,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_1</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_2</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -6942,7 +6950,7 @@ function employeeInlineTime(e,field){
 
 
 
-// 2026.12.07_1: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
+// 2026.12.07_2: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
 // 긴 한 줄도 가로 스크롤 없이 줄바꿈하고, 편집 중에만 필요한 만큼 높이를 늘린다.
 function autoGrowEmployeeNote(el){
  if(!el)return;
@@ -12543,7 +12551,7 @@ async function addWorkCondition(employeeId){
 
 
 
-/* ===== 2026.12.07_1 재계약 예정자 팝업 =====
+/* ===== 2026.12.07_2 재계약 예정자 팝업 =====
    근로계약서 문서 종료일 기준: D-30 ~ 기한경과. 관리자만 열람.
    별도 수정/확인 DB를 만들지 않고, 기존 직원/문서 데이터를 읽기 전용으로 조회한다.
    닫기·알림 보기 조작은 계약을 갱신하거나 담당자 메모를 읽음 처리하지 않는다.
@@ -12666,7 +12674,7 @@ function startContractRenewalMonitor(){
 }
 function stopContractRenewalMonitor(){if(contractRenewalMonitorTimer){clearInterval(contractRenewalMonitorTimer);contractRenewalMonitorTimer=null}clearTimeout(contractRenewalChangeTimer);contractRenewalChangeTimer=null;contractRenewalHide();contractRenewalItems=[];contractRenewalBadge()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSessionUser&&isAppAdmin())refreshContractRenewalAlerts()});
-/* ===== /2026.12.07_1 ===== */
+/* ===== /2026.12.07_2 ===== */
 
 /* ===== V9.1.30 업장별 특이사항 메모: UI + Supabase RLS ===== */
 let storeMemoRows=[],storeMemoMonitorTimer=null,storeMemoFirstScan=true,storeMemoKnownIds=new Set(),storeMemoPolling=false,storeMemoToastTimer=null;
@@ -17894,7 +17902,7 @@ async function pbDownload(){
 }
 
 
-/* 2026.12.07_1 · 88커머스 자동화 관리 1단계
+/* 2026.12.07_2 · 88커머스 자동화 관리 1단계
    기존 대시보드/확장/운영 DB 미변경. 조회 및 로컬 백업 검증만 수행. */
 function openCommerceAutoCenter(){
  if(!isCommerceStore()||!canViewModule('commerce')||!commerceMenuPresent('automation'))return;
@@ -17905,7 +17913,7 @@ function openCommerceAutoCenter(){
  document.querySelectorAll('.commerceNavBtn,.commerceHomeshopBtn,.commerceMenuConfigBtn,.commerceAutoNavBtn').forEach(n=>n.classList.remove('active'));
  document.querySelectorAll('.commerceAutoNavBtn').forEach(n=>n.classList.add('active'));
  const d=$('commerceAutoWorkDate');if(d&&!d.value)d.value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
- syncCommerceWorkspaceNavigation();commerceAutoRefresh();
+ syncCommerceWorkspaceNavigation();commerceAutoRefresh();commerceAutoLoadStaged();
 }
 async function commerceAutoRefresh(){
  const status=$('commerceAutoServerState');if(!status||!isCommerceStore()||!canViewModule('commerce'))return;
@@ -17937,13 +17945,14 @@ function commerceAutoChooseBackup(){
 async function commerceAutoInspectBackup(file){
  const status=$('commerceAutoBackupState'),box=$('commerceAutoBackupResult');
  if(!status||!box||!file)return;
- box.classList.add('hidden');box.replaceChildren();
+ box.classList.add('hidden');box.replaceChildren();commerceAutoPendingBackup=null;const stageBtn=$('commerceAutoStageBtn');if(stageBtn)stageBtn.disabled=true;
  if(!isCommerceStore()||!isAppAdmin()){status.textContent='관리자 권한이 필요합니다.';return;}
  if(!/\.json$/i.test(file.name)){status.textContent='PREPARE 전체 백업 JSON 파일만 검사합니다.';return;}
  if(file.size>60*1024*1024){status.textContent='60MB 초과 백업은 브라우저에서 검사하지 않습니다. 별도 안전 이관 절차가 필요합니다.';return;}
  status.textContent='파일 형식 및 백업 구성 검사 중…';
  try{
-  const obj=JSON.parse(await file.text());
+  const sourceText=await file.text();
+  const obj=JSON.parse(sourceText);
   const data=obj?.records;
   if(obj?.format!=='88_prepare_full_export_v1'||!data||Array.isArray(data)||typeof data!=='object')throw Error('PREPARE V0.89 전체 작업자료 백업 형식이 아닙니다.');
   const keys=Object.keys(data),inv=data.prepInventoryV1;
@@ -17970,8 +17979,55 @@ async function commerceAutoInspectBackup(file){
   const note=document.createElement('p');note.className='commerceAutoBackupNote';note.textContent='이 수치는 백업 내부 구조의 개수이며, 데이터 정확성·중복 주문 방지·서버 이관 완료를 의미하지 않습니다. SHIPPING 전송 저널과 PDF 원본은 별도 확인이 필요합니다.';box.append(note);
   if(warnings.length){const w=document.createElement('p');w.className='commerceAutoWarning';w.textContent='확인 필요: '+warnings.join(' ');box.append(w)}
   box.classList.remove('hidden');
-  status.textContent='백업 구조 검사 완료 · 서버 전송/저장 없음';
+  commerceAutoPendingBackup={object:obj,rawText:sourceText,fileName:file.name,size:file.size};if(stageBtn)stageBtn.disabled=false;
+  status.textContent='백업 구조 검사 완료 · 서버 전송 전 (아래 버튼에서 선택적으로 보관 가능)';
  }catch(err){status.textContent='백업 검사 실패: '+(err?.message||String(err));}
+}
+
+
+/* 2026.12.07_2 · 전용 DB에 원본 백업만 보관한다. 실제 재고/자동화 실행 절대 미변경. */
+let commerceAutoPendingBackup=null;
+async function commerceAutoLoadStaged(){
+ const list=$('commerceAutoStagedList'),stat=$('commerceAutoStagedCount');
+ if(!list||!stat||!isCommerceStore())return;
+ list.textContent='서버 보관목록을 확인하는 중…';stat.textContent='확인 중';
+ if(!isAppAdmin()){list.textContent='최고관리자만 백업 목록을 조회할 수 있습니다.';stat.textContent='관리자 전용';return;}
+ try{
+  const r=await sb.from('commerce_auto_backups').select('id,file_name,source_created_at,imported_at,import_status,record_counts,sha256').eq('store_id',3).order('imported_at',{ascending:false}).limit(20);
+  if(r.error)throw r.error;
+  stat.textContent=`${r.data.length}건${r.data.length===20?' 이상':''}`;
+  list.replaceChildren();
+  if(!r.data.length){list.textContent='아직 서버에 보관한 PREPARE 백업이 없습니다.';return;}
+  r.data.forEach(b=>{
+   const el=document.createElement('div');el.className='commerceAutoStageRow';
+   const title=document.createElement('b');title.textContent=b.file_name||'파일명 없음';
+   const meta=document.createElement('small');const c=b.record_counts||{};
+   const time=b.imported_at?new Date(b.imported_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'시간 없음';
+   meta.textContent=`보관 ${time} · 상태 ${b.import_status||'staged'} · 규칙 ${c.pack_rules??'?'} · 설정 ${c.item_settings??'?'} · 재고 ${c.stocks??'?'} · 회차 ${c.runs??'?'} · 회차주문 ${c.run_orders??'?'}`;
+   el.append(title,meta);list.append(el);
+  });
+ }catch(e){stat.textContent='조회 실패';list.textContent='서버 보관목록 조회 실패: '+(e.message||e);}
+}
+async function commerceAutoUploadStaging(){
+ const pending=commerceAutoPendingBackup,btn=$('commerceAutoStageBtn'),st=$('commerceAutoStageStatus');
+ if(!st||!btn||!pending)return alert('먼저 PREPARE 전체 백업 JSON을 검사하세요.');
+ if(!isCommerceStore()||!isAppAdmin())return alert('88커머스 최고관리자만 원본 백업을 보관할 수 있습니다.');
+ if(!window.crypto?.subtle)return alert('안전한 HTTPS 환경에서만 보관할 수 있습니다.');
+ const confirmed=confirm('검사한 PREPARE 백업 JSON을 최고관리자 전용 Supabase 보관영역에 저장합니다.\n주문 수령인·주소·연락처를 포함할 수 있습니다.\n\n실제 재고 차감, 주문 등록, 로젠 전송은 전혀 실행되지 않습니다.\n원본 파일을 서버에 보관하시겠습니까?');
+ if(!confirmed)return;
+ btn.disabled=true;st.textContent='JSON 해시 확인 및 서버 보관 중… 작업 중 페이지를 닫지 마세요.';
+ try{
+  const bytes=new TextEncoder().encode(pending.rawText);
+  const dig=await crypto.subtle.digest('SHA-256',bytes);
+  const hash=[...new Uint8Array(dig)].map(v=>v.toString(16).padStart(2,'0')).join('');
+  const res=await sb.rpc('commerce_auto_register_prepare_backup',{p_store_id:3,p_file_name:pending.fileName,p_sha256:hash,p_document:pending.object});
+  if(res.error)throw res.error;
+  const result=res.data||{};
+  if(!result.backup_id)throw Error('등록 결과에 백업 ID가 없습니다. 서버 목록에서 확인하세요.');
+  st.textContent=(result.already_exists?'이미 등록된 동일 원본입니다. 재등록하지 않았습니다.':'원본 보관 완료 · 자동화 데이터는 운영 반영되지 않았습니다.')+' 백업 ID '+result.backup_id;
+  await commerceAutoLoadStaged();
+ }catch(e){console.error('PREPARE 백업 보관 오류',e);st.textContent='보관 실패: '+(e.message||e)+'. 기존 원본에는 변경 없음';}
+ finally{btn.disabled=false;}
 }
 
 </script>
@@ -18023,4 +18079,5 @@ async function commerceAutoInspectBackup(file){
 @media(max-width:900px){.commerceAutoStats{grid-template-columns:repeat(2,minmax(0,1fr))}.commerceAutoGrid{grid-template-columns:1fr}}
 @media(max-width:540px){.commerceAutoIntro h2{font-size:19px}.commerceAutoStats{gap:7px}.commerceAutoStat{padding:11px}.commerceAutoStat strong{font-size:17px}.commerceAutoActionRow .btn{flex:1 1 auto}.commerceAutoDateLabel{align-items:flex-start;flex-wrap:wrap}}
 </style>
+<style id="commerceAutoStage20261207_2">.commerceAutoStageRow{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #e4e9f1;padding:11px 2px;overflow-wrap:anywhere}.commerceAutoStageRow small{font-size:11px;color:#667085;line-height:1.6}#commerceAutoStagedList{max-height:310px;overflow:auto}#commerceAutoStageBtn:disabled{opacity:.5;cursor:not-allowed}</style>
 </body></html>
