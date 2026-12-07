@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.07_4</title>
-<meta name="dashboard-build-version" content="2026.12.07_4">
+<title>직원관리 대시보드 2026.12.07_8</title>
+<meta name="dashboard-build-version" content="2026.12.07_8">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_4</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.07_8</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2173,10 +2173,10 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
   <div class="commerceAutoIntro">
-   <div><span class="commerceAutoTag">4단계 · 최신 백업 차이 검증</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
+   <div><span class="commerceAutoTag">8단계 · PC 확장 실행 및 서버 공통화</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.89 · SHIPPING V0.46 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
    <button type="button" class="btn gray" onclick="commerceAutoRefresh()">서버 연결 확인</button>
   </div>
-  <div class="commerceAutoSafety" role="status">현재 상태: <b>서버 원본 보관 기능 연결 · 원격 실행 미연결</b> · 이 화면에서 주문등록, 재고차감, 로젠 전송은 실행되지 않습니다. PC 실행 도우미와 서버 잠금 검증 후 활성화됩니다.</div>
+  <div class="commerceAutoSafety" role="status"><b>기존 PREPARE V0.89 로직은 보존</b> · 현재 PC에 설치한 연결판 확장으로 카페24 수집·포장·인쇄·로젠을 실행합니다. 최초 기준본 등록 및 공통 서버 연결 전에는 다중 PC 실행을 금지합니다.</div>
   <div class="commerceAutoStats" aria-live="polite">
    <div class="commerceAutoStat"><span>현재 88커머스 사업장</span><strong id="commerceAutoStore">확인 전</strong><small>기존 대시보드</small></div>
    <div class="commerceAutoStat"><span>매출관리 상품</span><strong id="commerceAutoProducts">확인 전</strong><small>자동화 실물재고와 별개</small></div>
@@ -2185,11 +2185,63 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   </div>
   <p id="commerceAutoServerState" class="help" role="status" aria-live="polite">기존 Supabase 사업장과 상품 테이블을 읽기 전용으로 점검합니다.</p>
   <div class="commerceAutoGrid">
-   <div class="card commerceAutoCard">
-    <div class="commerceAutoCardHead"><h3>전체·추가 실행</h3><span class="commerceAutoTag muted">현재 사용 불가</span></div>
-    <p class="help">실행 PC가 등록되고 중복 방지 잠금·실행 명령 처리까지 검증되면 휴대폰과 다른 PC에서 요청할 수 있습니다.</p>
-    <div class="commerceAutoActionRow"><button type="button" class="btn" disabled title="실행 도우미와 서버 명령 큐 연결 후 활성화">전체 실행 · 연결 전</button><button type="button" class="btn gray" disabled title="실행 도우미와 서버 명령 큐 연결 후 활성화">추가 실행 · 연결 전</button></div>
-    <div class="commerceAutoMini"><span>실행 PC</span><b>미등록</b></div><div class="commerceAutoMini"><span>작업 상태·진행률</span><b>수신 전</b></div><div class="commerceAutoMini"><span>중복 등록·차감 잠금</span><b>운영 전 검증 필요</b></div>
+   <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
+    <div class="commerceAutoCardHead"><h3>PC 크롬 확장 자동 실행 · 공통 서버 동기화</h3><span class="commerceAutoTag">현재 PC · 기존 PREPARE 로직 보존</span></div>
+    <p class="help">지금 PC에 설치된 파란 PREPARE 확장(V0.90 연결판)을 대시보드에서 실행합니다. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
+    <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">이 PC의 파란 PREPARE 확장 ID
+     <input id="commerceBridgeExtensionId" autocomplete="off" placeholder="chrome://extensions 에서 ID 32자리 복사" spellcheck="false" maxlength="32"></label>
+    <div class="commerceAutoActionRow commerceBridgeActions">
+     <button type="button" class="btn gray" onclick="commerceBridgePing()">이 PC 확장 확인</button>
+     <button type="button" class="btn gray" onclick="commerceBridgeConnect()">공통 서버 연결 · 작업창 열기</button>
+     <button type="button" class="btn" onclick="commerceBridgeLaunch('all')">전체 자동 실행</button>
+     <button type="button" class="btn" onclick="commerceBridgeLaunch('additional')">추가 주문 자동 실행</button>
+     <button type="button" class="btn gray" onclick="commerceBridgeCheckProgress()">실행 상태 새로고침</button>
+    </div>
+    <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">먼저 이 PC에 연결판 PREPARE를 설치하고, ‘이 PC 확장 확인’을 누르세요.</p>
+    <p id="commerceBridgeServer" role="status" class="help">공통 서버 상태 조회 전</p>
+    <pre id="commerceBridgeProgress" class="commerceBridgeProgress" role="status">확장 연결 대기</pre>
+    <p class="commerceAutoWarning"><b>최초 1회:</b> 기존 자동화 PC에서 PREPARE 작업창의 ‘이 PC 자료를 공통 기준본으로 최초 등록’을 누르세요. 그 후 다른 PC에서 ‘공통 서버 연결’을 누르면 동일한 상품설정·실재고·확정이력을 받습니다. <b>다른 PC 작업이 끝나면 작업창의 ‘작업 종료 · 잠금 넘기기’로 잠금을 해제하세요.</b></p>
+    <p class="help">현재 연결 검증은 최고관리자 계정 기준입니다. 각 PC에서 크롬 확장 및 기존 Windows 자동인쇄 연결을 최초 한 번 설치해야 합니다. 다운로드 파일 경로·카페24/로젠 로그인은 PC별입니다.</p>
+    <button class="btn gray" type="button" onclick="$('commerceAutomationView').classList.toggle('commerceBridgeShowArchive')">이전 백업·대조 자료 표시 / 접기</button>
+   </div>
+   <div class="card commerceAutoCard" id="commerceAutoCloudCard">
+    <div class="commerceAutoCardHead"><h3>웹 대시보드 직접 실행 · 서버 Chrome</h3><span class="commerceAutoTag">확장·PC 프로그램 불필요</span></div>
+    <p class="help">대시보드에서 서버 Chrome 화면을 열어 카페24 로그인 후 <b>배송준비중 주문번호 수집</b>과 <b>기존 88커머스 ZIP 엑셀 요청·대조</b>를 실행합니다. 모든 PC에서 같은 서버 작업을 확인할 수 있습니다. <b>서버 Chrome은 PC 로컬 Chrome과 별개입니다.</b></p>
+    <label class="commerceAutoCloudLabel" for="commerceAutoCloudOrigin">서버 자동화 주소
+     <input id="commerceAutoCloudOrigin" type="url" inputmode="url" placeholder="https://commerce88-browser.example.com" autocomplete="url" spellcheck="false">
+    </label>
+    <div class="commerceAutoActionRow commerceAutoCloudButtons">
+     <button type="button" class="btn gray" onclick="commerceAutoCloudSaveOrigin()">서버 주소 저장</button>
+     <button type="button" class="btn gray" onclick="commerceAutoCloudConnect()">서버 연결 확인</button>
+     <button type="button" class="btn" onclick="commerceAutoCloudOpen()">카페24 Chrome 열기</button>
+     <button type="button" class="btn" onclick="commerceAutoCloudRun('collect')">카페24 주문수집 실행</button>
+    </div>
+    <div class="commerceAutoCloudSubgrid">
+     <label class="commerceAutoCloudLabel">카페24 Excel ZIP 암호 (서버에 저장 안 함)
+      <input id="commerceAutoCloudZipPassword" type="password" placeholder="기존 확장의 ZIP 암호를 입력" autocomplete="off" spellcheck="false">
+     </label>
+     <button type="button" class="btn gray" onclick="commerceAutoCloudRun('zip')">88커머스 ZIP/CSV/XLSX 검증 실행</button>
+     <button type="button" class="btn gray" id="commerceAutoCloudDownloadBtn" onclick="commerceAutoCloudDownloadXlsx()" disabled>검증 XLSX 내려받기</button>
+    </div>
+    <p id="commerceAutoCloudState" class="commerceAutoPcFeedback" role="status" aria-live="polite">서버 자동화 주소를 연결하면 이 화면에서 Chrome을 열어 작업을 시험할 수 있습니다. PC 실행기나 크롬 확장은 필요 없습니다.</p>
+    <div class="commerceAutoMini"><span>서버 상태</span><b id="commerceAutoCloudHealth">연결 전</b></div>
+    <div class="commerceAutoMini"><span>자동화 진행</span><b id="commerceAutoCloudStep">미실행</b></div>
+    <div class="commerceAutoMini"><span>카페24 배송준비중 주문</span><b id="commerceAutoCloudCount">-</b></div>
+    <div class="commerceAutoMini"><span>기준 확정 이력에 없는 주문</span><b id="commerceAutoCloudCandidates">-</b></div>
+    <div class="commerceAutoMini"><span>생성된 대조용 XLSX</span><b id="commerceAutoCloudXlsx">-</b></div>
+    <div class="commerceAutoCloudViewer">
+     <div class="commerceAutoCloudViewHeader"><strong>서버 Chrome 화면 · 1280×800</strong><button type="button" class="btn gray" onclick="commerceAutoCloudRefreshScreen()">화면 새로고침</button></div>
+     <div class="commerceAutoCloudImageFrame"><img id="commerceAutoCloudScreen" alt="로그인 및 카페24 작업을 확인하는 서버 Chrome 화면. 클릭으로 조작할 수 있습니다." onclick="commerceAutoCloudScreenClick(event)"><div id="commerceAutoCloudNoScreen">서버를 연결하고 ‘카페24 Chrome 열기’를 누르면 화면이 표시됩니다.</div></div>
+     <div class="commerceAutoCloudInputRow">
+      <input id="commerceAutoCloudText" type="password" placeholder="로그인 아이디/비밀번호 등 입력할 문자 (저장 안 함)" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn gray" onclick="commerceAutoCloudInputText()">선택 칸에 입력</button>
+      <button type="button" class="btn gray" onclick="commerceAutoCloudKey('Tab')">Tab</button>
+      <button type="button" class="btn gray" onclick="commerceAutoCloudKey('Enter')">Enter</button>
+      <button type="button" class="btn gray" onclick="commerceAutoCloudKey('Backspace')">⌫</button>
+     </div>
+     <p class="help">서버 Chrome 화면을 클릭한 뒤 입력란에 내용을 적고 ‘선택 칸에 입력’을 누르세요. 로그인 정보는 저장하지 않으며, 서버 로그인 세션은 지정된 서버 디스크에 보관됩니다. <b>브라우저 화면에는 개인정보가 표시될 수 있으므로 최고관리자에게만 공개됩니다.</b></p>
+    </div>
+    <p class="commerceAutoWarning">현재 실행 검증 범위: <b>카페24 주문수집·ZIP 대조</b>. 포장규칙 자동계산·기존 Windows 실물 자동인쇄·로젠 서버전송은 아직 연결하지 않았습니다. 기준 이력에 없는 주문은 ‘전송 가능 주문’이 아닙니다.</p>
    </div>
    <div class="card commerceAutoCard">
     <div class="commerceAutoCardHead"><h3>날짜별 출력·배송 조회</h3><span class="commerceAutoTag muted">현재 사용 불가</span></div>
@@ -2327,7 +2379,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_4</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.07_8</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -6992,7 +7044,7 @@ function employeeInlineTime(e,field){
 
 
 
-// 2026.12.07_4: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
+// 2026.12.07_6: 직원관리 비고는 기존처럼 표 안에서 직접 수정한다.
 // 긴 한 줄도 가로 스크롤 없이 줄바꿈하고, 편집 중에만 필요한 만큼 높이를 늘린다.
 function autoGrowEmployeeNote(el){
  if(!el)return;
@@ -12593,7 +12645,7 @@ async function addWorkCondition(employeeId){
 
 
 
-/* ===== 2026.12.07_4 재계약 예정자 팝업 =====
+/* ===== 2026.12.07_6 재계약 예정자 팝업 =====
    근로계약서 문서 종료일 기준: D-30 ~ 기한경과. 관리자만 열람.
    별도 수정/확인 DB를 만들지 않고, 기존 직원/문서 데이터를 읽기 전용으로 조회한다.
    닫기·알림 보기 조작은 계약을 갱신하거나 담당자 메모를 읽음 처리하지 않는다.
@@ -12716,7 +12768,7 @@ function startContractRenewalMonitor(){
 }
 function stopContractRenewalMonitor(){if(contractRenewalMonitorTimer){clearInterval(contractRenewalMonitorTimer);contractRenewalMonitorTimer=null}clearTimeout(contractRenewalChangeTimer);contractRenewalChangeTimer=null;contractRenewalHide();contractRenewalItems=[];contractRenewalBadge()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSessionUser&&isAppAdmin())refreshContractRenewalAlerts()});
-/* ===== /2026.12.07_4 ===== */
+/* ===== /2026.12.07_6 ===== */
 
 /* ===== V9.1.30 업장별 특이사항 메모: UI + Supabase RLS ===== */
 let storeMemoRows=[],storeMemoMonitorTimer=null,storeMemoFirstScan=true,storeMemoKnownIds=new Set(),storeMemoPolling=false,storeMemoToastTimer=null;
@@ -17944,7 +17996,51 @@ async function pbDownload(){
 }
 
 
-/* 2026.12.07_4 · 88커머스 자동화 관리 1단계
+/* 2026.12.07_6 — Windows native worker on loopback, NO Chrome extension. */
+const COMMERCE_AUTO_PC_ORIGIN='http://127.0.0.1:18888';
+const COMMERCE_AUTO_PC_KEY_NAME='88commerce_pc_local_key_v1';
+let commerceAutoPcPollTimer=null;
+function commerceAutoPcStartPolling(){if(commerceAutoPcPollTimer)clearInterval(commerceAutoPcPollTimer);let elapsed=0;commerceAutoPcPollTimer=setInterval(()=>{elapsed++;if(elapsed>180){clearInterval(commerceAutoPcPollTimer);commerceAutoPcPollTimer=null;return;}commerceAutoPcCall('status',true);},2500);}
+function commerceAutoPcAuthorized(){return isCommerceStore()&&canViewModule('commerce')&&isAppAdmin();}
+function commerceAutoPcSaveKey(){
+ const feedback=document.getElementById('commerceAutoPcStatus');if(!feedback)return;
+ if(!commerceAutoPcAuthorized()){feedback.textContent='88커머스 최고관리자만 사용할 수 있습니다.';return;}
+ const key=(document.getElementById('commerceAutoPcKey')?.value||'').trim();
+ if(key.length<32){feedback.textContent='최초설정.cmd에 표시된 PC 연결키를 정확하게 입력하세요.';return;}
+ try{localStorage.setItem(COMMERCE_AUTO_PC_KEY_NAME,key);}catch(e){feedback.textContent='연결키 저장 실패: '+e.message;return;}
+ feedback.textContent='연결키 저장 완료. PC 실행기 검정창을 켠 후 PC 연결 확인을 누르세요.';
+}
+async function commerceAutoPcCall(action,silent=false){
+ const feedback=document.getElementById('commerceAutoPcStatus');if(!feedback)return;
+ if(!commerceAutoPcAuthorized()){feedback.textContent='88커머스 최고관리자만 사용할 수 있습니다.';return;}
+ const key=localStorage.getItem(COMMERCE_AUTO_PC_KEY_NAME)||'';
+ if(key.length<32){feedback.textContent='PC 연결키를 먼저 입력하고 저장하세요.';return;}
+ const running=['additional','collect'].includes(action);
+ if(running){const label=action==='collect'?'카페24 주문번호 조회':'카페24 ZIP 수집·추가 후보 대조';
+  if(!confirm(label+'을 실행하시겠습니까?\nChrome 자동 실행 후 원본 주문번호를 대조합니다.\n이 버전은 로젠에 주문을 전송하거나 재고를 변경하지 않습니다.'))return;}
+ const headers={'X-88-PC-Key':key};
+ if(running)headers['Content-Type']='application/json';
+ if(!silent)feedback.textContent='현재 PC에 '+(running?'Chrome 실행을 요청하는 중…':'상태를 조회하는 중…');
+ try{
+  const path=running?'/run':action==='health'?'/health':'/status';
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),9000);
+  let resp;
+  try{resp=await fetch(COMMERCE_AUTO_PC_ORIGIN+path,{method:running?'POST':'GET',headers,...(running?{body:JSON.stringify({mode:action})}:{}),signal:controller.signal,cache:'no-store',mode:'cors'});}finally{clearTimeout(timeout);}
+  const data=await resp.json();
+  if(!resp.ok||!data.ok)throw Error(data.message||'PC 연결 또는 실행 실패');
+  if(action==='health'){document.getElementById('commerceAutoPcHealth').textContent='연결됨 · 확장 불필요';feedback.textContent='PC 독립 실행기에 연결됐습니다. 카페24 주문번호 조회부터 실행하세요.';return;}
+  if(running){feedback.textContent='PC 실행 명령 전달 완료. Chrome 화면에서 로그인이 필요하면 직접 로그인하세요. 상태가 자동 갱신됩니다.';commerceAutoPcStartPolling();return;}
+  document.getElementById('commerceAutoPcStep').textContent=data.step||data.status||'-';
+  document.getElementById('commerceAutoPcCount').textContent=data.list_count??'-';
+  document.getElementById('commerceAutoPcCandidates').textContent=data.candidate_count??'-';
+  document.getElementById('commerceAutoPcXlsx').textContent=data.download_file||'-';
+  feedback.textContent=(data.status==='error'?'오류: '+(data.error||'확인 필요')+' / ':'')+(data.message||data.step||'상태 조회 완료')+' ['+(data.status||'')+']';
+  if(data.status==='done'||data.status==='error'){if(commerceAutoPcPollTimer)clearInterval(commerceAutoPcPollTimer);commerceAutoPcPollTimer=null;}
+ }catch(e){
+  feedback.textContent='PC 연결 실패: '+String(e.message||e)+'. 02_PC실행기_켜기.cmd 창이 열려 있는지, 대시보드 주소와 연결키가 맞는지, Chrome의 로컬 네트워크 접근이 허용됐는지 확인하세요.';
+ }
+}
+/* 2026.12.07_6 · 88커머스 자동화 관리 1단계
    기존 대시보드/확장/운영 DB 미변경. 조회 및 로컬 백업 검증만 수행. */
 function openCommerceAutoCenter(){
  if(!isCommerceStore()||!canViewModule('commerce')||!commerceMenuPresent('automation'))return;
@@ -17955,7 +18051,7 @@ function openCommerceAutoCenter(){
  document.querySelectorAll('.commerceNavBtn,.commerceHomeshopBtn,.commerceMenuConfigBtn,.commerceAutoNavBtn').forEach(n=>n.classList.remove('active'));
  document.querySelectorAll('.commerceAutoNavBtn').forEach(n=>n.classList.add('active'));
  const d=$('commerceAutoWorkDate');if(d&&!d.value)d.value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
- syncCommerceWorkspaceNavigation();commerceAutoRefresh();commerceAutoLoadStaged();
+ syncCommerceWorkspaceNavigation();commerceAutoRefresh();commerceAutoLoadStaged();commerceBridgeLoad();
 }
 async function commerceAutoRefresh(){
  const status=$('commerceAutoServerState');if(!status||!isCommerceStore()||!canViewModule('commerce'))return;
@@ -18027,7 +18123,7 @@ async function commerceAutoInspectBackup(file){
 }
 
 
-/* 2026.12.07_4 · 전용 DB에 원본 백업만 보관한다. 실제 재고/자동화 실행 절대 미변경. */
+/* 2026.12.07_6 · 전용 DB에 원본 백업만 보관한다. 실제 재고/자동화 실행 절대 미변경. */
 let commerceAutoPendingBackup=null;
 async function commerceAutoLoadStaged(){
  const list=$('commerceAutoStagedList'),stat=$('commerceAutoStagedCount');
@@ -18074,7 +18170,7 @@ async function commerceAutoUploadStaging(){
 }
 
 
-/* 2026.12.07_4 — 백업 확인만. 기존 매출/직원/실재고 및 SHIPPING 데이터 변경 금지. */
+/* 2026.12.07_6 — 백업 확인만. 기존 매출/직원/실재고 및 SHIPPING 데이터 변경 금지. */
 let commerceAutoReviewData=null,commerceAutoReviewTab='rules',commerceAutoReviewRequestSeq=0,commerceAutoReviewBackups=[];
 function commerceAutoSetReviewBackups(backups){
  const sel=$('commerceAutoReviewBackup');if(!sel)return;
@@ -18180,7 +18276,7 @@ function commerceAutoRenderReview(){
 }
 
 
-/* 2026.12.07_4 - independent snapshot comparison. No Supabase writes or extension calls. */
+/* 2026.12.07_6 - independent snapshot comparison. No Supabase writes or extension calls. */
 let commerceAutoDiff=null;
 function commerceAutoCompareChoose(){
  if(!isCommerceStore()||!isAppAdmin()){alert('최고관리자만 주문·재고 원본을 검사할 수 있습니다.');return;}
@@ -18304,6 +18400,188 @@ function commerceAutoCompareExport(){
  const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='88_PREPARE_DIFF_'+new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 
+
+
+/* 2026.12.07_8 — server-hosted Chrome, no local agent or extension. */
+let commerceAutoCloudEndpoint='',commerceAutoCloudTimer=null,commerceAutoCloudImageUrl='',commerceAutoCloudFrameBusy=false;
+const commerceAutoCloud$=id=>document.getElementById(id);
+const commerceAutoCloudMessage=(s)=>{const el=commerceAutoCloud$('commerceAutoCloudState');if(el)el.textContent=s;};
+function commerceAutoCloudAuthorized(){return isCommerceStore()&&isAppAdmin()&&canViewModule('commerce')}
+function commerceAutoCloudValidateUrl(raw){
+ const s=String(raw||'').trim().replace(/\/+$/,'');
+ try{const u=new URL(s);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash||/^(localhost|127\.|10\.|192\.168\.|172\.)/i.test(u.hostname))throw Error('주소');return u.origin;}catch{throw Error('서버 주소는 공개 HTTPS 주소만 허용합니다. 예: https://your-browser.onrender.com');}
+}
+async function commerceAutoCloudLoadOrigin(){
+ if(!commerceAutoCloudAuthorized())return;
+ try{const r=await sb.from('commerce_auto_browser_config').select('endpoint_origin').eq('store_id',3).maybeSingle();if(r.error)throw r.error;
+ commerceAutoCloudEndpoint=r.data?.endpoint_origin||'';
+ commerceAutoCloud$('commerceAutoCloudOrigin').value=commerceAutoCloudEndpoint;
+ if(commerceAutoCloudEndpoint)commerceAutoCloudMessage('공유 서버 주소를 불러왔습니다. 서버 연결 확인을 누르세요.');
+ else commerceAutoCloudMessage('서버 주소가 아직 없습니다. 서버 자동화 배포 후 주소를 한 번 저장하세요.');
+ }catch(e){commerceAutoCloudMessage('서버 주소 불러오기 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudSaveOrigin(){
+ if(!commerceAutoCloudAuthorized())return commerceAutoCloudMessage('최고관리자만 설정할 수 있습니다.');
+ try{const origin=commerceAutoCloudValidateUrl(commerceAutoCloud$('commerceAutoCloudOrigin').value);
+  if(!confirm('이 서버는 로그인 토큰으로 카페24 자동화 요청을 받습니다. 직접 배포하고 신뢰하는 서버가 맞습니까?\n'+origin))return;
+  const session=(await sb.auth.getSession()).data?.session;if(!session?.user)throw Error('로그인 세션을 확인하세요.');
+  const r=await sb.from('commerce_auto_browser_config').upsert({store_id:3,endpoint_origin:origin,updated_at:new Date().toISOString(),updated_by:session.user.id},{onConflict:'store_id'});
+  if(r.error)throw r.error;commerceAutoCloudEndpoint=origin;
+  commerceAutoCloudMessage('서버 주소를 저장했습니다. 다른 PC에서도 공통 주소를 불러옵니다. 연결 확인을 누르세요.');
+ }catch(e){commerceAutoCloudMessage('서버 주소 저장 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudFetch(path,options={}){
+ if(!commerceAutoCloudAuthorized())throw Error('최고관리자 계정으로 로그인하세요.');
+ const origin=commerceAutoCloudValidateUrl(commerceAutoCloudEndpoint);
+ const session=(await sb.auth.getSession()).data?.session;if(!session?.access_token)throw Error('대시보드 로그인 만료');
+ const headers={'Authorization':'Bearer '+session.access_token};
+ if(options.body)headers['Content-Type']='application/json';
+ const ctrl=new AbortController();const timeout=setTimeout(()=>ctrl.abort(),25000);
+ try{
+  const resp=await fetch(origin+path,{method:options.method||'GET',headers,...options.body?{body:JSON.stringify(options.body)}:{},signal:ctrl.signal,cache:'no-store',mode:'cors'});
+  if(options.image){if(!resp.ok)throw Error('서버 Chrome 이미지 응답 오류 ('+resp.status+')');return await resp.blob();}
+  const data=await resp.json().catch(()=>({error:'서버 응답을 읽을 수 없음'}));
+  if(!resp.ok||!data.ok)throw Error(typeof data.detail==='string'?data.detail:(data.error||'서버 오류 '+resp.status));
+  return data;
+ }finally{clearTimeout(timeout);}
+}
+async function commerceAutoCloudConnect(){
+ try{commerceAutoCloudMessage('서버 Chrome 연결 확인 중…');const info=await commerceAutoCloudFetch('/v1/health');
+  commerceAutoCloud$('commerceAutoCloudHealth').textContent=info.chrome_mode==='server'?'서버 Chrome 연결됨':'서버 응답 이상';
+  commerceAutoCloudMessage('연결 성공 · 확장프로그램/PC 프로그램 불필요. 카페24 Chrome 열기를 누르세요.');
+  commerceAutoCloudStartPolling();
+ }catch(e){commerceAutoCloud$('commerceAutoCloudHealth').textContent='연결 실패';commerceAutoCloudMessage('서버 연결 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudOpen(){
+ try{commerceAutoCloudMessage('서버 Chrome 실행 및 카페24 화면 열기…');await commerceAutoCloudFetch('/v1/open',{method:'POST'});
+  commerceAutoCloudMessage('서버 Chrome 화면이 아래 표시됩니다. 로그인이 필요하면 화면을 클릭해 로그인하세요.');
+  commerceAutoCloudStartPolling();await commerceAutoCloudRefreshScreen();
+ }catch(e){commerceAutoCloudMessage('서버 Chrome 열기 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudRun(mode){
+ try{
+  if(!commerceAutoCloudAuthorized())throw Error('최고관리자만 실행할 수 있습니다.');
+  if(!['collect','zip'].includes(mode))throw Error('허용되지 않는 작업');
+  const zipInput=commerceAutoCloud$('commerceAutoCloudZipPassword');const pw=zipInput?.value||'';
+  if(mode==='zip'&&!pw)throw Error('기존 카페24 엑셀 ZIP 암호를 입력하세요.');
+  if(!confirm((mode==='collect'?'카페24 배송준비중 주문번호를 수집하시겠습니까?':'88커머스 카페24 Excel 요청·ZIP을 1회 수집하시겠습니까?')+'\n이 버전은 로젠 등록·실물 인쇄·재고 차감을 하지 않습니다.'))return;
+  commerceAutoCloudMessage('서버에 주문수집 작업 요청 중…');
+  const r=await commerceAutoCloudFetch('/v1/run',{method:'POST',body:{mode,zip_password:mode==='zip'?pw:null}});
+  if(zipInput)zipInput.value='';
+  commerceAutoCloudMessage('작업 시작 · 서버 Chrome에서 실행 중입니다. 실행번호: '+r.job_id);
+  commerceAutoCloudStartPolling();
+ }catch(e){commerceAutoCloudMessage('주문수집 요청 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudDownloadXlsx(){
+ if(!commerceAutoCloudAuthorized()||!commerceAutoCloudEndpoint)return;
+ try{
+  const origin=commerceAutoCloudValidateUrl(commerceAutoCloudEndpoint),ses=(await sb.auth.getSession()).data?.session;
+  if(!ses?.access_token)throw Error('로그인이 만료되었습니다.');
+  const res=await fetch(origin+'/v1/export/xlsx',{headers:{Authorization:'Bearer '+ses.access_token},cache:'no-store'});
+  if(!res.ok)throw Error('다운로드 실패 ('+res.status+')');
+  const blob=await res.blob();if(blob.size<100)throw Error('검증 XLSX가 비어 있습니다.');
+  const name=commerceAutoCloud$('commerceAutoCloudXlsx')?.textContent||'commerce88_verified.xlsx';
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  commerceAutoCloudMessage('검증 XLSX 다운로드 요청 완료 · 로젠 서버전송은 수행하지 않았습니다.');
+ }catch(e){commerceAutoCloudMessage('XLSX 다운로드 실패: '+(e.message||e));}
+}
+function commerceAutoCloudStartPolling(){
+ if(commerceAutoCloudTimer)clearInterval(commerceAutoCloudTimer);
+ let ticks=0;commerceAutoCloudTimer=setInterval(async()=>{
+  if(++ticks>300){clearInterval(commerceAutoCloudTimer);commerceAutoCloudTimer=null;return;}
+  await commerceAutoCloudRefreshStatus(true);if(ticks%2===0)await commerceAutoCloudRefreshScreen();
+ },2000);
+}
+async function commerceAutoCloudRefreshStatus(silent=false){
+ if(!commerceAutoCloudEndpoint||!commerceAutoCloudAuthorized())return;
+ try{const s=await commerceAutoCloudFetch('/v1/status');
+  commerceAutoCloud$('commerceAutoCloudStep').textContent=s.step||s.status||'-';
+  commerceAutoCloud$('commerceAutoCloudCount').textContent=s.listed_count??'-';
+  commerceAutoCloud$('commerceAutoCloudCandidates').textContent=s.candidate_count??'-';
+  commerceAutoCloud$('commerceAutoCloudXlsx').textContent=s.xlsx_file||'-';
+  const dl=commerceAutoCloud$('commerceAutoCloudDownloadBtn');if(dl)dl.disabled=!(s.status==='done'&&s.xlsx_file);
+  if(!silent||['error','done','login'].includes(s.status))commerceAutoCloudMessage((s.error?'검증 실패: '+s.error+' · ':'')+(s.message||s.step||s.status));
+ }catch(e){if(!silent)commerceAutoCloudMessage('서버 진행상태 조회 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudRefreshScreen(){
+ if(commerceAutoCloudFrameBusy||!commerceAutoCloudEndpoint||!commerceAutoCloudAuthorized())return;
+ commerceAutoCloudFrameBusy=true;
+ try{const b=await commerceAutoCloudFetch('/v1/screen',{image:true}),u=URL.createObjectURL(b);
+  const img=commerceAutoCloud$('commerceAutoCloudScreen');img.src=u;img.style.display='block';commerceAutoCloud$('commerceAutoCloudNoScreen').hidden=true;
+  if(commerceAutoCloudImageUrl)URL.revokeObjectURL(commerceAutoCloudImageUrl);commerceAutoCloudImageUrl=u;
+ }catch(e){/* Avoid repeating transient screenshot failures. */}
+ finally{commerceAutoCloudFrameBusy=false;}
+}
+async function commerceAutoCloudScreenClick(event){
+ const r=event.currentTarget.getBoundingClientRect();
+ const x=Math.floor((event.clientX-r.left)/r.width*1280),y=Math.floor((event.clientY-r.top)/r.height*800);
+ try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'click',x,y}});await commerceAutoCloudRefreshScreen();}
+ catch(e){commerceAutoCloudMessage('Chrome 클릭 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudInputText(){
+ const el=commerceAutoCloud$('commerceAutoCloudText'),v=el?.value||'';
+ if(!v)return commerceAutoCloudMessage('입력할 문자가 없습니다.');
+ try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'type',text:v}});el.value='';await commerceAutoCloudRefreshScreen();}
+ catch(e){commerceAutoCloudMessage('화면 문자 입력 실패: '+(e.message||e));}
+}
+async function commerceAutoCloudKey(key){
+ try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'key',text:key}});await commerceAutoCloudRefreshScreen();}
+ catch(e){commerceAutoCloudMessage('키 입력 실패: '+(e.message||e));}
+}
+/* 2026.12.07_8 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
+const COMMERCE_BRIDGE_ID_KEY='88CommercePrepExtensionIdV8';
+let commerceBridgePolling=null;
+function commerceBridgeNotice(msg,error=false){const el=$('commerceBridgeMessage');if(el){el.textContent=msg;el.classList.toggle('bridgeError',!!error);}}
+function commerceBridgeExtId(){const id=String($('commerceBridgeExtensionId')?.value||'').trim().toLowerCase();
+ if(!/^[a-p]{32}$/.test(id))throw Error('크롬 확장 ID 32자리를 정확히 입력하세요 (chrome://extensions → 파란 PREPARE ID).');return id;}
+async function commerceBridgeSend(action,extra={},authenticate=true){
+ if(!isAppAdmin()||!isCommerceStore())throw Error('88커머스 최고관리자 계정만 연결할 수 있습니다.');
+ if(!window.chrome?.runtime?.sendMessage)throw Error('Chrome 확장 연결을 사용할 수 없습니다. Chrome에서 이 대시보드를 열고 확장을 확인하세요.');
+ const extensionId=commerceBridgeExtId();let auth;
+ if(authenticate){const {data,error}=await sb.auth.getSession();if(error||!data?.session?.access_token||!data.session.refresh_token)throw Error('대시보드 로그인 세션이 없습니다. 다시 로그인하세요.');
+  const s=data.session;auth={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at};}
+ return await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('확장 프로그램 응답 시간 초과. 확장 ID와 설정한 대시보드 주소를 확인하세요.')),15000);
+  try{chrome.runtime.sendMessage(extensionId,{bridge:'88-dashboard-v8',action,auth,...extra},result=>{
+   clearTimeout(timer);const msg=chrome.runtime.lastError?.message;if(msg)return reject(Error(msg));
+   if(!result?.ok)return reject(Error(result?.error||'확장 프로그램 응답 없음'));
+   resolve(result);
+  });}catch(e){clearTimeout(timer);reject(e);}
+ });
+}
+function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el&&!el.value){try{el.value=localStorage.getItem(COMMERCE_BRIDGE_ID_KEY)||'';}catch{}}
+ void commerceBridgeServerStatus();}
+async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');if(!el)return;
+ if(!isAppAdmin()){el.textContent='최고관리자만 연결 가능합니다.';return;}
+ try{const {data,error}=await sb.rpc('commerce_auto_bridge_status');if(error)throw error;
+  el.textContent=data.initialized?`서버 공통 기준본 v${data.revision} · ${data.busy?'다른 PC 포함 작업 잠금 중':'작업 잠금 없음'} · 최근 저장 ${data.updated_at?new Date(data.updated_at).toLocaleString('ko-KR'):'-'}`:'서버 공통 기준본 미등록 · 최초 최신 작업 PC에서 등록 필요';
+ }catch(e){el.textContent='서버 상태 확인 실패: '+(e.message||e);}
+}
+async function commerceBridgePing(){try{
+ const r=await commerceBridgeSend('ping',{},false);commerceBridgeNotice('이 PC 파란색 PREPARE 확장 연결 확인 · 버전 '+r.version);
+ }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
+async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
+ const id=commerceBridgeExtId();const r=await commerceBridgeSend('connect');localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);
+ commerceBridgeNotice(r.detail||'이 PC 연결 완료. 열린 PREPARE 작업창에서 공통 서버 연결 상태를 확인하세요.');
+ await commerceBridgeServerStatus();commerceBridgeStartPolling();
+ }catch(e){commerceBridgeNotice('연결 실패: '+e.message,true);}}
+async function commerceBridgeLaunch(mode){try{
+ if(!['all','additional'].includes(mode))throw Error('실행 종류 확인 필요');
+ if(!confirm((mode==='additional'?'추가 주문':'전체')+' 자동 실행을 이 PC의 PREPARE 확장에서 시작할까요? 기존 로젠 등록 여부를 조회하고 확인이 불확실하면 중단합니다.'))return;
+ commerceBridgeNotice('카페24·로젠 자동화 실행 요청을 이 PC로 전달 중…');
+ const r=await commerceBridgeSend('launch',{mode});commerceBridgeNotice(r.detail+' · 진행 중인 창을 닫지 마세요.');
+ commerceBridgeStartPolling();
+ }catch(e){commerceBridgeNotice('자동화 시작 실패: '+e.message,true);}}
+async function commerceBridgeOpen(){try{await commerceBridgeSend('open');commerceBridgeNotice('파란색 PREPARE 작업창을 열었습니다.');}catch(e){commerceBridgeNotice(e.message,true);}}
+async function commerceBridgeCheckProgress(){const el=$('commerceBridgeProgress');if(!el)return;
+ try{const x=await commerceBridgeSend('status',{},false);el.textContent=(x.active?'진행 중':'대기 또는 종료')+' · '+(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+' · '+(x.step||'')+'\n'+x.status;}
+ catch(e){el.textContent='이 PC 확장 상태 확인 불가: '+e.message;}
+}
+function commerceBridgeStartPolling(){if(commerceBridgePolling)clearInterval(commerceBridgePolling);
+ void commerceBridgeCheckProgress();commerceBridgePolling=setInterval(()=>{
+ if(!$('commerceAutomationView')||$('commerceAutomationView').classList.contains('hidden')){clearInterval(commerceBridgePolling);commerceBridgePolling=null;return;}
+ void commerceBridgeCheckProgress();},5000);}
+
 </script>
 
 <style id="employeeNoteInlineFix20261203_4">
@@ -18394,4 +18672,48 @@ function commerceAutoCompareExport(){
 @media(max-width:540px){.commerceAutoCompareFilters{flex-direction:column;align-items:stretch}.commerceAutoCompareFilters label{flex-wrap:wrap}.commerceAutoCompareFilters label input,.commerceAutoCompareFilters label select{flex:1;min-width:0}}
 </style>
 
-</body></html>
+<style id="commerceAutoPcIndependent20261207_6">
+#commerceAutoPcCard{min-width:0}.commerceAutoPcKeyLabel{display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#475467;font-size:12px;font-weight:800;margin:12px 0}
+#commerceAutoPcKey{flex:1;min-width:190px;max-width:460px;padding:10px;border:1px solid #ccd6e7;border-radius:9px;font-size:13px}
+.commerceAutoPcFeedback{background:#f4f8ff;border:1px solid #d4e4fc;border-radius:10px;color:#2a426c;font-size:12px;line-height:1.6;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+.commerceAutoPcButtons button{font-size:12px;min-height:40px;white-space:normal}
+@media(max-width:580px){.commerceAutoPcButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}.commerceAutoPcButtons button{min-width:0}}
+@media(max-width:420px){.commerceAutoPcButtons{grid-template-columns:1fr}}
+</style>
+
+<style id="commerceAutoCloud20261207_7">
+#commerceAutoCloudCard{min-width:0}
+.commerceAutoCloudLabel{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475467;font-weight:800;margin:10px 0;min-width:0;flex:1}
+.commerceAutoCloudLabel input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:12px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:white}
+.commerceAutoCloudButtons{gap:8px}.commerceAutoCloudButtons button{font-size:12px;min-height:37px;white-space:normal}
+.commerceAutoCloudSubgrid{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.commerceAutoCloudSubgrid button{margin-bottom:10px;min-height:38px;white-space:normal}
+.commerceAutoCloudViewer{margin-top:16px;border:1px solid #d9e1ed;border-radius:13px;overflow:hidden;min-width:0;background:#f8fafc}
+.commerceAutoCloudViewHeader{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;background:#eaf0f8;font-size:12px;color:#334155}
+.commerceAutoCloudImageFrame{position:relative;max-width:100%;aspect-ratio:1280/800;background:#151d2c;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#commerceAutoCloudScreen{display:none;max-width:100%;width:100%;height:100%;object-fit:fill;cursor:crosshair;user-select:none}
+#commerceAutoCloudNoScreen{padding:20px;color:white;font-size:12px;text-align:center}
+.commerceAutoCloudInputRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px}
+.commerceAutoCloudInputRow input{min-width:140px;flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:9px;font-size:12px}
+.commerceAutoCloudInputRow button{font-size:11px;min-height:36px}
+.commerceAutoCloudViewer>.help{padding:0 12px 9px}
+@media(max-width:700px){.commerceAutoCloudSubgrid{flex-direction:column;align-items:stretch}.commerceAutoCloudButtons button{flex:1 1 140px}.commerceAutoCloudInputRow input{flex-basis:100%}}
+</style>
+<style id="commerceBridge20261207_8">
+#commerceAutoCloudCard,#commerceAutoPcCard{display:none!important}
+#commerceAutomationView:not(.commerceBridgeShowArchive) .commerceAutoBackupCard,
+#commerceAutomationView:not(.commerceBridgeShowArchive) #commerceAutoStagingCard,
+#commerceAutomationView:not(.commerceBridgeShowArchive) .commerceAutoReviewCard,
+#commerceAutomationView:not(.commerceBridgeShowArchive) .commerceAutoCompareCard,
+#commerceAutomationView:not(.commerceBridgeShowArchive) #commerceAutoCloudCard + .commerceAutoCard {display:none!important}
+
+#commerceAutoExtensionCard{grid-column:1/-1;border-color:#c5dbcf}
+.commerceBridgeLabel{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:12px;font-weight:800;color:#48536a}
+#commerceBridgeExtensionId{width:100%;max-width:470px;min-width:0}
+.commerceBridgeActions{gap:7px;flex-wrap:wrap}
+.commerceBridgeActions .btn{min-height:40px;font-size:12px}
+.commerceBridgeProgress{font:12px/1.7 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;min-height:65px;border:1px solid #e0e6eb;border-radius:9px;padding:12px;background:#f5f9fb}
+#commerceBridgeMessage.bridgeError{background:#fff1ef;border-color:#f3c8c1;color:#a22c22}
+@media(max-width:600px){.commerceBridgeActions{display:grid;grid-template-columns:1fr 1fr}.commerceBridgeActions button{min-width:0;white-space:normal}}
+@media(max-width:375px){.commerceBridgeActions{grid-template-columns:1fr}}
+</style></body></html>
