@@ -22,7 +22,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-NAME = re.compile(r"^88_COMMERCE_UNIFIED_PREPARE(\d+)_SHIPPING(\d+)\.zip$")
+NAME = re.compile(r"^88_COMMERCE_UNIFIED_PREPARE(\d+)_SHIPPING(\d+)(?:_R(\d+))?\.zip$")
 BASE = "store_3/"
 BKT = "commerce-installers"
 
