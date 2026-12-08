@@ -18924,7 +18924,18 @@ async function commercePackageUpload(){
  if(uploadError && !/already exists|duplicate|conflict/i.test(uploadError.message||'')){
   return commercePackageMessage('ZIP 업로드 실패: '+uploadError.message,true);
  }
- // Release metadata is published only after the zip has been stored.
+ // Verify persisted bytes before publishing metadata: Storage can acknowledge upload
+ // yet subsequently return NoSuchKey for the object. Never advertise such a ZIP as latest.
+ commercePackageMessage('서버 저장 파일 재수신 및 SHA-256 최종 검증 중…');
+ try{
+  const {data:stored,error:readError}=await store.download(path);
+  if(readError)throw readError;
+  const actual=await commerceReleaseSha(await stored.arrayBuffer());
+  if(actual!==info.sha256)throw Error('저장 파일 SHA-256 불일치');
+ }catch(verifyError){
+  return commercePackageMessage('서버 저장 확인 실패: '+(verifyError?.message||String(verifyError))+' · ZIP 발행을 중단했습니다. 이 버전은 최신판으로 등록하지 않습니다.',true);
+ }
+ // Release metadata is published only after the stored ZIP is readable and verified.
  const {data,error}=await sb.rpc('commerce_installer_publish',{
   p_prepare_version:info.prepare,p_shipping_version:info.shipping,
   p_file_name:file.name,p_sha256:info.sha256,p_file_size:file.size
