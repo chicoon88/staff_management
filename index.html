@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.08_3</title>
-<meta name="dashboard-build-version" content="2026.12.08_3">
+<title>직원관리 대시보드 2026.12.08_4</title>
+<meta name="dashboard-build-version" content="2026.12.08_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.08_3</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.08_4</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2381,7 +2381,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.08_3</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.08_4</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2630,6 +2630,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div class="toolbar">
    <input type="file" id="payrollFile" accept=".xlsx,.xls,.xlsm" multiple style="display:none" onchange="importPayrollFiles(this.files);this.value=''">
    <button id="payrollBatchImportBtn" class="btn" onclick="$('payrollFile').click()">급여대장 여러개 불러오기</button>
+   <button id="payrollExcelDownloadBtn" type="button" class="btn gray" onclick="if(!payroll.length){alert('선택한 업장·월의 급여대장이 없습니다. 급여대장을 먼저 불러오세요.');return;}exportPayroll()" title="현재 선택한 업장·월의 노무사 급여자료를 일반 Excel(.xlsx)로 다운로드합니다. 아래 원본 XLSM 급여표 다운로드와는 별도입니다.">선택월 급여대장 엑셀 다운로드</button>
    <button id="payrollReapplyBtn" class="btn gray" onclick="reapplyStoredPayrollSource()" title="서버에 보관된 이 달 급여대장 원본을 최신 로직으로 다시 적용합니다.">⟳ 원본 새로고침</button>
    <span id="payrollLoadState" class="saveState">대기</span>
   </div>
@@ -18404,7 +18405,7 @@ function commerceAutoCompareExport(){
 
 
 
-/* 2026.12.08_3 — server-hosted Chrome, no local agent or extension. */
+/* 2026.12.08_4 — server-hosted Chrome, no local agent or extension. */
 let commerceAutoCloudEndpoint='',commerceAutoCloudTimer=null,commerceAutoCloudImageUrl='',commerceAutoCloudFrameBusy=false;
 const commerceAutoCloud$=id=>document.getElementById(id);
 const commerceAutoCloudMessage=(s)=>{const el=commerceAutoCloud$('commerceAutoCloudState');if(el)el.textContent=s;};
@@ -18530,7 +18531,7 @@ async function commerceAutoCloudKey(key){
  try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'key',text:key}});await commerceAutoCloudRefreshScreen();}
  catch(e){commerceAutoCloudMessage('키 입력 실패: '+(e.message||e));}
 }
-/* 2026.12.08_3 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
+/* 2026.12.08_4 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
 const COMMERCE_BRIDGE_ID_KEY='88CommercePrepExtensionIdV8';
 const COMMERCE_BRIDGE_KNOWN_ID='gggnjcgakjfjeefloakphfafgapadgae';
 let commerceBridgePolling=null;
