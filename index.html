@@ -18900,10 +18900,9 @@ async function commercePackageRefresh(){
  if(!isAppAdmin()||!isCommerceStore()){commercePackageMessage('88커머스 최고관리자만 조회할 수 있습니다.',true);return;}
  const latest=$('commerceLatestInstallerVersion'),note=$('commerceLatestInstallerInfo');
  if(latest)latest.textContent='서버 발행 내역 조회 중…';
- const [{data:released,error:releaseError},{data:archive,error:storageError}]=await Promise.all([
-  sb.from('commerce_installer_releases').select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at').eq('store_id',3).limit(100),
-  sb.storage.from(COMMERCE_PACKAGE_BUCKET).list('store_3',{limit:100,sortBy:{column:'created_at',order:'desc'}})
- ]);
+ const {data:released,error:releaseError}=await sb.from('commerce_installer_releases')
+  .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at')
+  .eq('store_id',3).limit(100);
  if(releaseError){if(latest)latest.textContent='발행 내역 조회 실패';return commercePackageMessage('최신 설치파일 조회 실패: '+releaseError.message,true);}
  const records=(released||[]).sort(commerceReleaseCompare);
  if(records.length){
@@ -18915,9 +18914,9 @@ async function commercePackageRefresh(){
   if(latest)latest.textContent='최신 설치파일 미등록';
   if(note)note.textContent='통합 설치 ZIP을 검증해 서버에 발행하면 이 버튼이 자동 활성화됩니다. 미등록 파일을 최신판으로 표시하지 않습니다.';
  }
- if(storageError)return commercePackageMessage('이전 버전 조회 실패: '+storageError.message,true);
- const archives=(archive||[]).filter(f=>f.name&&f.name.toLowerCase().endsWith('.zip'));
- commercePackageMessage('정식 발행 '+records.length+'개 · 저장된 ZIP '+archives.length+'개');
+ // The verified release catalog is authoritative; old Storage listings may be stale or inaccessible.
+ const archives=records.map(r=>({name:r.storage_path.split('/').pop(),created_at:r.published_at}));
+ commercePackageMessage('정식 발행 및 다운로드 가능 ZIP '+archives.length+'개');
  for(const f of archives){
   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:9px;background:white;border:1px solid #e2e8f0;border-radius:8px';
   const label=document.createElement('span');label.style.cssText='font-size:12px;overflow-wrap:anywhere;flex:1';
