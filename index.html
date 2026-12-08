@@ -2201,7 +2201,25 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     </div>
     <p class="help" style="margin:6px 0 10px">물건을 아직 챙기지 않았다면 챙김 완료 버튼을 누르지 마세요. 물품 챙김 완료 기록과 배송지 최종 실재고 확정은 별개입니다. 주문수집·인쇄·로젠 전송만 시험하는 동안 두 버튼 모두 누르지 마세요. 이전 출력만 있는 주문은 실제 미준비 여부를 확인한 뒤 다음 집계에 다시 포함합니다.</p>
     <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">연결 주소: https://staffmanagement-iota.vercel.app/ · PREPARE ID 자동 입력됨. 연결되지 않으면 먼저 ‘이 PC 확장 확인’으로 버전과 연결 상태를 점검하세요.</p>
-    <div id="commerceProjectJournal" style="border:1px solid #d7e2ef;border-radius:12px;padding:13px;margin:14px 0;background:#f8fbff">
+    <div id="commerceProjectMasterPanel" style="border:1px solid #b9d2e9;border-radius:12px;padding:13px;margin:14px 0;background:#f0f7ff">
+ <b>88 프로젝트 최신 작업 기준본 · 버전 보존</b>
+ <p class="help">평소에는 이 최신 기준본만 수정하세요. 저장하면 서버 개정번호가 증가하고 이전 내용은 자동 이력 보관됩니다. 오류·검증 세부내용은 아래 작업기록에 추가합니다.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <select id="commerceMasterKey" onchange="commerceMasterLoad()" style="min-width:190px;flex:1" aria-label="기준본 종류">
+   <option value="operating_rules">운영 원칙·변경 금지</option>
+   <option value="automation_status">자동화 최신 상태</option>
+   <option value="artifacts">보관 파일·코드 위치</option>
+   <option value="next_steps">남은 작업·검증 계획</option>
+  </select>
+  <button type="button" class="btn gray" onclick="commerceMasterLoad()">서버 최신 기준본 조회</button>
+  <button type="button" class="btn gray" onclick="commerceMasterHistory()">개정 이력 조회</button>
+ </div>
+ <input id="commerceMasterTitle" maxlength="200" placeholder="기준본 제목" style="width:100%;padding:8px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px">
+ <textarea id="commerceMasterBody" rows="10" maxlength="100000" placeholder="최신 확정 규칙, 현행 코드 및 남은 작업" style="width:100%;min-height:170px;padding:9px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+ <div class="commerceAutoActionRow"><button type="button" class="btn" onclick="commerceMasterSave()">최신 기준본 갱신 · 이전 버전 보존</button><span id="commerceMasterMessage" class="help">조회 전</span></div>
+ <div id="commerceMasterHistoryList" style="max-height:220px;overflow:auto"></div>
+</div>
+<div id="commerceProjectJournal" style="border:1px solid #d7e2ef;border-radius:12px;padding:13px;margin:14px 0;background:#f8fbff">
  <b>88 프로젝트 작업기록 · 새 채팅 인수인계</b>
  <p class="help">지시·수정·오류·검증을 서버에 누적 기록합니다. 기존 기록을 수정하거나 삭제하지 않고 새 기록으로 정정합니다. ChatGPT 대화 전체 자동 수집은 연결되지 않았으므로, 채팅의 확정 사항은 기록으로 등록해야 합니다.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:9px 0">
@@ -18638,6 +18656,50 @@ async function commerceAutoCloudKey(key){
 }
 
 
+
+// Versioned living handoff document. Updates use server optimistic revision and preserve prior versions.
+let commerceMasterRevision=0,commerceMasterLoadedKey='';
+function commerceMasterSay(msg,bad=false){const e=$('commerceMasterMessage');if(e){e.textContent=msg;e.style.color=bad?'#b42318':'#166534';}}
+async function commerceMasterLoad(){
+ if(!isAppAdmin()||!isCommerceStore())return commerceMasterSay('최고관리자 전용입니다.',true);
+ const key=$('commerceMasterKey')?.value;if(!key)return;
+ commerceMasterLoadedKey='';commerceMasterRevision=0;commerceMasterSay('서버 최신본 조회 중…');
+ const {data,error}=await sb.from('commerce_project_master').select('document_key,title,body,revision,updated_at').eq('store_id',3).eq('document_key',key).maybeSingle();
+ if(error)return commerceMasterSay('최신 기준본 조회 실패: '+error.message,true);
+ $('commerceMasterTitle').value=data?.title||'';
+ $('commerceMasterBody').value=data?.body||'';
+ commerceMasterRevision=data?.revision||0;commerceMasterLoadedKey=key;
+ commerceMasterSay('서버 기준본 '+(data?'v'+data.revision+' · '+new Date(data.updated_at).toLocaleString('ko-KR'):'미등록')+' · 저장 전 새 채팅이나 다른 PC에서 수정했는지 버전 검사');
+}
+async function commerceMasterSave(){
+ if(!isAppAdmin()||!isCommerceStore())return commerceMasterSay('최고관리자 전용입니다.',true);
+ const key=$('commerceMasterKey')?.value;
+ if(!key||key!==commerceMasterLoadedKey)return commerceMasterSay('먼저 서버 최신본을 조회해 주세요.',true);
+ const title=String($('commerceMasterTitle')?.value||'').trim(),body=String($('commerceMasterBody')?.value||'').trim();
+ if(title.length<2||!body)return commerceMasterSay('제목과 기준 내용을 입력하세요.',true);
+ commerceMasterSay('현재 버전 확인 및 서버 저장 중…');
+ const {data,error}=await sb.rpc('commerce_project_master_save',{p_key:key,p_title:title,p_body:body,p_expected_revision:commerceMasterRevision});
+ if(error)return commerceMasterSay('저장 중단: '+error.message+' · 서버 최신본을 조회하고 변경사항을 병합하세요.',true);
+ commerceMasterRevision=Number(data?.revision||commerceMasterRevision);
+ commerceMasterSay('서버 최신 기준본 v'+commerceMasterRevision+' 저장 완료 · 이전 버전 자동 보존');
+ await commerceMasterHistory();
+}
+async function commerceMasterHistory(){
+ if(!isAppAdmin()||!isCommerceStore())return;
+ const el=$('commerceMasterHistoryList');if(!el)return;
+ el.replaceChildren();const key=$('commerceMasterKey')?.value;
+ const {data,error}=await sb.from('commerce_project_master_history').select('revision,title,body,replaced_at')
+ .eq('store_id',3).eq('document_key',key).order('revision',{ascending:false}).limit(20);
+ if(error)return commerceMasterSay('기준본 이력 조회 실패: '+error.message,true);
+ for(const v of data||[]){
+  const d=document.createElement('details');d.style.cssText='margin:6px 0;padding:8px;background:#fff;border:1px solid #dbe3ed;border-radius:8px';
+  const h=document.createElement('summary');h.textContent='이전 기준본 v'+v.revision+' · '+new Date(v.replaced_at).toLocaleString('ko-KR');h.style.cursor='pointer';
+  const p=document.createElement('pre');p.textContent=v.title+'\n\n'+v.body;p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';
+  d.append(h,p);el.append(d);
+ }
+ if(!(data||[]).length)el.textContent='아직 개정 전 버전이 없습니다.';
+}
+
 // 88 Commerce: append-only project journal. Access is enforced by database RLS.
 let commerceJournalCache=[];
 function commerceJournalSay(t,error=false){const e=$('commerceJournalMessage');if(e){e.textContent=t;e.style.color=error?'#b42318':'#166534';}}
@@ -18689,7 +18751,12 @@ async function commerceJournalFullText(){
   if(error)throw error;
   records.push(...(data||[]));if((data||[]).length<1000)break;start+=1000;
  }
- return '# 88커머스 프로젝트 인수인계\n\n기준: Supabase 작업기록 + 버전별 ZIP 보관함. 원본 코드/첨부 파일은 별도로 확인할 것.\n\n'
+ const {data:masters,error:me}=await sb.from('commerce_project_master')
+    .select('document_key,title,body,revision,updated_at').eq('store_id',3).order('document_key',{ascending:true});
+ if(me)throw me;
+ const masterSection=(masters||[]).map(m=>'## '+m.title+' (기준본 v'+m.revision+')\\n최종 수정: '+m.updated_at+'\\n\\n'+m.body).join('\\n\\n---\\n\\n');
+ return '# 88커머스 프로젝트 인수인계\\n\\n[최신 작업 기준본 · 이전 개정본은 서버 history에 보관]\\n\\n'
+  +masterSection+'\\n\\n# 누적 작업기록\\n\\n'
   +records.map(r=>'## #'+r.id+' '+r.title+'\n- 작성: '+r.created_at+'\n- 유형: '+r.category+' / 상태: '+r.status+' / 출처: '+r.source+'\n- 버전: '+(r.related_version||'-')+'\n- 링크: '+(r.reference_url||'-')+'\n\n'+r.body+'\n').join('\n---\n\n');
 }
 async function commerceJournalExport(){try{
@@ -18776,7 +18843,7 @@ window.addEventListener('message',e=>{
 });
 function commerceBridgeDiscover(){if(location.origin==='https://staffmanagement-iota.vercel.app')window.postMessage({tag:COMMERCE_BRIDGE_DISCOVERY_TAG,type:'discover'},location.origin);}
 function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el&&!el.value){let saved='';try{saved=String(localStorage.getItem(COMMERCE_BRIDGE_ID_KEY)||'').trim().toLowerCase();}catch{}el.value=/^[a-p]{32}$/.test(saved)?saved:COMMERCE_BRIDGE_KNOWN_ID;}
- void commerceBridgeServerStatus();commerceBridgeDiscover();setTimeout(commerceBridgeDiscover,700);void commerceJournalLoad();}
+ void commerceBridgeServerStatus();commerceBridgeDiscover();setTimeout(commerceBridgeDiscover,700);void commerceJournalLoad();void commerceMasterLoad();}
 async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');if(!el)return;
  if(!isAppAdmin()){el.textContent='최고관리자만 연결 가능합니다.';return;}
  try{const {data,error}=await sb.rpc('commerce_auto_bridge_status');if(error)throw error;
