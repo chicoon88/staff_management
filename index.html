@@ -2173,7 +2173,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
   <div class="commerceAutoIntro">
-   <div><span class="commerceAutoTag">9단계 · PC 확장 연결 오류 수정</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.90.16~V0.90.20 · SHIPPING V0.46.2 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
+   <div><span class="commerceAutoTag">9단계 · PC 확장 연결 오류 수정</span><h2 id="commerceAutoTitle">88커머스 자동화 관리</h2><p>PREPARE V0.90.16~V0.90.21 · SHIPPING V0.46.3 기준으로 기존 실행 프로그램과 연결할 준비를 합니다. <b>기존 자동화는 이 화면에서 변경되지 않습니다.</b></p></div>
    <button type="button" class="btn gray" onclick="commerceAutoRefresh()">서버 연결 확인</button>
   </div>
   <div class="commerceAutoSafety" role="status"><b>PREPARE 실행 로직은 확장 내부에서 보존</b> · 현재 PC에 설치한 연결판 확장으로 카페24 수집·포장·인쇄·로젠을 실행합니다. 최초 기준본 등록 및 공통 서버 연결 전에는 다중 PC 실행을 금지합니다.</div>
@@ -2187,7 +2187,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
     <div class="commerceAutoCardHead"><h3>PC 크롬 확장 자동 실행 · 공통 서버 동기화</h3><span class="commerceAutoTag">현재 PC · 기존 PREPARE 로직 보존</span></div>
-    <p class="help">지금 PC에 설치된 파란 PREPARE 확장(V0.90.16~V0.90.20 지원)을 대시보드에서 실행합니다. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
+    <p class="help">지금 PC에 설치된 파란 PREPARE 확장(V0.90.16~V0.90.21 지원)을 대시보드에서 실행합니다. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
     <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">파란 PREPARE 확장 ID (PC별로 확인)
      <input id="commerceBridgeExtensionId" autocomplete="off" placeholder="chrome://extensions 에서 ID 32자리 복사" spellcheck="false" maxlength="32"></label>
     <div class="commerceAutoActionRow commerceBridgeActions">
@@ -18641,7 +18641,7 @@ async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');i
 }
 async function commerceBridgePing(){try{
  const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가');
- commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 지원 버전 V0.90.16~V0.90.20와 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20)(?:$|[+.-])/.test(v));
+ commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20|21)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 지원 버전 V0.90.16~V0.90.21과 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20|21)(?:$|[+.-])/.test(v));
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
  const id=commerceBridgeExtId();const r=await commerceBridgeSend('connect');localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);
