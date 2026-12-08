@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.08_4</title>
-<meta name="dashboard-build-version" content="2026.12.08_4">
+<title>직원관리 대시보드 2026.12.08_5</title>
+<meta name="dashboard-build-version" content="2026.12.08_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2145,7 +2145,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </div>
 
 <section id="commercePage" class="page">
- <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.08_4</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
+ <div class="commerceHero"><h1 class="title">88커머스 <span class="commerceBuildVersion" data-dashboard-version="true">버전 2026.12.08_5</span></h1><div class="sub">대시보드에서 직접 입력·수정하고 자동 계산하며, 카페24 반영과 원본 Excel 형식 다운로드까지 한곳에서 관리합니다.</div></div>
 
  <section id="commerceMenuSettings" class="card hidden" aria-labelledby="commerceMenuConfigTitle" style="margin:12px 0 16px">
  <div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h2 id="commerceMenuConfigTitle" style="margin:0 0 5px;font-size:18px">88커머스 표시 메뉴 설정</h2>
@@ -2381,7 +2381,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 </section>
 
 <section id="homePage" class="page active">
- <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.08_4</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
+ <div class="row"><div><div class="homeBuildTitle"><h1 class="title" id="homeTitle">현황</h1><span class="buildVersionBadge" id="homeBuildVersion" data-dashboard-version="true">버전 2026.12.08_5</span></div><div class="sub">업장과 월을 선택하면 모든 정보가 같이 바뀝니다.</div></div></div>
  <div class="cards">
   <div class="card"><div class="k">재직 직원</div><div class="v" id="kEmp">0명</div></div>
   <div class="card"><div class="k">이번 달 연차 발생</div><div class="v" id="kLeaveDue">0명</div></div>
@@ -2630,7 +2630,6 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div class="toolbar">
    <input type="file" id="payrollFile" accept=".xlsx,.xls,.xlsm" multiple style="display:none" onchange="importPayrollFiles(this.files);this.value=''">
    <button id="payrollBatchImportBtn" class="btn" onclick="$('payrollFile').click()">급여대장 여러개 불러오기</button>
-   <button id="payrollExcelDownloadBtn" type="button" class="btn gray" onclick="if(!payroll.length){alert('선택한 업장·월의 급여대장이 없습니다. 급여대장을 먼저 불러오세요.');return;}exportPayroll()" title="현재 선택한 업장·월의 노무사 급여자료를 일반 Excel(.xlsx)로 다운로드합니다. 아래 원본 XLSM 급여표 다운로드와는 별도입니다.">선택월 급여대장 엑셀 다운로드</button>
    <button id="payrollReapplyBtn" class="btn gray" onclick="reapplyStoredPayrollSource()" title="서버에 보관된 이 달 급여대장 원본을 최신 로직으로 다시 적용합니다.">⟳ 원본 새로고침</button>
    <span id="payrollLoadState" class="saveState">대기</span>
   </div>
@@ -2685,7 +2684,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
  <div class="card" id="payrollExcelBridge" style="margin-top:14px">
   <div class="row">
-   <div><h3 style="margin:0">메가팜스365 급여표 원본 연동 · 검증</h3><div class="help">최초 1회 원본을 등록하면 서버에 보관하고 다음 접속부터 자동으로 불러옵니다. 승인한 수정·송금완료는 웹에서 저장하며 변경 전 버전도 보관합니다. 원본의 매크로·수식·퇴사자 행 순서는 유지합니다.</div></div>
+   <div><h3 id="pbLedgerTitle" style="margin:0">약국 급여표 원본 연동 · 검증</h3><div class="help">선택한 약국별로 원본을 따로 등록합니다. 각 약국은 자체 서버 폴더에서 원본과 이전 버전을 관리하며, 원본 매크로·수식·퇴사자 행 순서는 유지합니다.</div></div>
    <div class="toolbar">
     <input type="file" id="pbFile" accept=".xlsm" style="display:none" onchange="pbRegisterMaster(this.files[0]);this.value=''">
     <button type="button" class="btn" onclick="$('pbFile').click()">최초 원본 등록 / 원본 교체</button>
@@ -17565,8 +17564,32 @@ const PB_NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 function pbMessage(t,error=false){let el=$('pbState');if(el){el.textContent=t;el.style.color=error?'#b42318':'#475467'}}
 function pbActionNotice(t,error=false){let el=$('pbActionNotice');if(!el)return;el.style.display=t?'block':'none';el.style.color=error?'#b42318':'#155724';el.style.background=error?'#fff5f4':'#f1fbf6';el.style.borderColor=error?'#f3b4ac':'#badbcc';el.textContent=t||'';}
 function pbPendingCount(){return payrollBridge.edits.size+payrollBridge.redMarks.size;}
-function pbSyncSaveButton(){let el=$('pbSaveServerBtn');if(el)el.disabled=!payrollBridge.file||!payrollBridge.storagePath||!pbPendingCount()||!!payrollBridge.saving;}
+function pbSyncSaveButton(){let el=$('pbSaveServerBtn');if(el)el.disabled=!payrollBridge.file||!payrollBridge.storagePath||!pbPendingCount()||!!payrollBridge.saving||Number(payrollBridge.baseStore)!==Number(storeId());}
 
+const PB_SUPPORTED_STORES=[1,2];
+function pbStoreName(){return String(stores.find(s=>Number(s.id)===Number(storeId()))?.name||'');}
+function pbSupported(){return PB_SUPPORTED_STORES.includes(Number(storeId()))&&pbStoreName().includes('약국');}
+function pbSwitch(){
+ if($('pbLedgerTitle'))$('pbLedgerTitle').textContent=(pbSupported()?pbStoreName():'약국')+' 급여표 원본 연동 · 검증';
+ if(payrollBridge.file&&Number(payrollBridge.baseStore)!==Number(storeId())){
+  if(payrollBridge.edits.size||payrollBridge.redMarks.size){
+   pbMessage('이전 약국의 미저장 변경이 있습니다. 이전 약국으로 돌아가 저장하세요.',true);
+   if($('pbExportBtn'))$('pbExportBtn').disabled=true;
+   if($('pbSaveServerBtn'))$('pbSaveServerBtn').disabled=true;
+   return false;
+  }
+  payrollBridge.file=null;payrollBridge.buffer=null;payrollBridge.storagePath='';payrollBridge.baseStore=null;
+  payrollBridge.edits.clear();payrollBridge.redMarks.clear();
+  if($('pbExportBtn'))$('pbExportBtn').disabled=true;
+  if($('pbSaveServerBtn'))$('pbSaveServerBtn').disabled=true;
+  if($('pbMonth'))$('pbMonth').innerHTML='<option value="">원본을 먼저 선택하세요</option>';
+  if($('pbServerRevision'))$('pbServerRevision').textContent='선택 업장 원본 확인 전';
+  if($('pbHistoryBox')){$('pbHistoryBox').style.display='none';$('pbHistoryBox').innerHTML='';}
+  if($('pbReviewBody'))$('pbReviewBody').innerHTML='<tr><td colspan="6">선택한 업장의 원본 급여표를 불러오세요.</td></tr>';
+ }
+ if($('pbFile'))$('pbFile').disabled=!pbSupported();
+ return pbSupported();
+}
 function pbName(s){return String(s||'').normalize('NFKC').replace(/\s+/g,'').trim()}
 function pbNumber(v){if(v===null||v===undefined||v==='')return null;let n=Number(String(v).replace(/,/g,''));return Number.isFinite(n)?n:null}
 function pbMoney(v){return v===null||v===undefined?'—':Math.round(Number(v)).toLocaleString('ko-KR')+'원'}
@@ -17604,8 +17627,10 @@ function pbTimeline(headers){
 }
 async function pbOpenFile(file,options={}){
  if(!file)return;if(!canViewModule('payroll'))return alert('급여관리 열람 권한이 없습니다.');
- let pharmacy=stores.find(x=>Number(x.id)===Number(storeId()));
- if(!String(pharmacy?.name||'').includes('메가팜스365'))return alert('메가팜스365약국을 선택한 후 급여표를 연동하세요. 다른 업장은 수정하지 않습니다.');
+ const selectedStore=Number(storeId());
+ if(!pbSupported())return alert('메가팜스365약국 또는 메가존365약국을 선택하세요.');
+ if(options.expectedStore!==undefined&&Number(options.expectedStore)!==selectedStore)return false;
+ if(payrollBridge.file&&Number(payrollBridge.baseStore)!==selectedStore&&(payrollBridge.edits.size||payrollBridge.redMarks.size))return alert('다른 약국의 미저장 변경이 있습니다.');
  payrollBridge.file=null;payrollBridge.edits.clear();payrollBridge.redMarks.clear();pbActionNotice('');if($('pbExportBtn'))$('pbExportBtn').disabled=true;if($('pbSaveServerBtn'))$('pbSaveServerBtn').disabled=true;
  if(!/\.xlsm$/i.test(file.name))return alert('원본 양식을 보존하기 위해 .xlsm 파일만 선택하세요.');
  try{
@@ -17625,6 +17650,7 @@ async function pbOpenFile(file,options={}){
   for(let row=6;row<=Math.min(1000,XLSX.utils.decode_range(ws['!ref']||'A1:AZ100').e.r+1);row++){
    let n=pbName(ws[`C${row}`]?.v);if(!n)continue;if(nameRows.has(n))duplicates.add(n);else nameRows.set(n,row);
   }
+  if(Number(storeId())!==selectedStore)throw new Error('급여표 검사 도중 업장이 변경되어 중단했습니다.');
   payrollBridge={file,buffer:array,zip,ws,sheetPath:path,sheetXml:sx,stylesXml:styles,timeline,nameRows,
    duplicateNames:duplicates,cells,entries:[],payRecords:[],incRecords:[],workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:storeId(),storagePath:options.path||'',storageRevision:options.path||'',history:[],pendingReasons:[],saving:false};
   let sel=$('pbMonth'),monthOptions=timeline.filter(t=>t.year>=2026).map(t=>({ym:shiftMonth(t.ym,-1),t}));
@@ -17846,15 +17872,19 @@ async function pbStoredVersions(){
 }
 async function pbLoadStored(silent=false,force=false){
  if(!isAppAdmin()||!canViewModule('payroll')){if(!silent)alert('급여표 서버 접근은 관리자만 가능합니다.');return false}
- if(Number(storeId())!==1){if(!silent)alert('메가팜스365약국을 선택하세요.');return false}
+ const sid=Number(storeId());
+ if(!pbSupported()){if(!silent)alert('메가팜스365약국 또는 메가존365약국을 선택하세요.');return false}
+ if(payrollBridge.file&&Number(payrollBridge.baseStore)!==sid&&(payrollBridge.edits.size||payrollBridge.redMarks.size)){if(!silent)alert('이전 약국의 미저장 변경을 먼저 저장하세요.');return false}
  if(!force&&payrollBridge.file&&(payrollBridge.edits.size||payrollBridge.redMarks.size)&&!confirm('아직 서버에 저장하지 않은 변경이 있습니다. 이를 버리고 서버 최신본을 불러올까요?'))return false;
  try{
   pbMessage('서버에 저장된 급여표 확인 중…');let versions=await pbStoredVersions();
+  if(Number(storeId())!==sid)return false;
   if(!versions.length){pbMessage('서버에 등록된 급여표가 없습니다. 최초 1회 원본 등록을 해주세요.');return false;}
   let newest=versions[0],d=await sb.storage.from(PB_LEDGER_BUCKET).download(newest.path);
   if(d.error)throw new Error('원본 다운로드 실패: '+d.error.message);
-  let file=new File([d.data],'메가팜스365약국 급여표.xlsm',{type:'application/vnd.ms-excel.sheet.macroEnabled.12'});
-  let ok=await pbOpenFile(file,{path:newest.path});if(ok){payrollBridge.history=versions;
+  if(Number(storeId())!==sid)return false;
+  let file=new File([d.data],pbStoreName()+' 급여표.xlsm',{type:'application/vnd.ms-excel.sheet.macroEnabled.12'});
+  let ok=await pbOpenFile(file,{path:newest.path,expectedStore:sid});if(ok){payrollBridge.history=versions;
    $('pbServerRevision').textContent=`서버 저장본 ${newest.name} · 이전 버전 ${Math.max(0,versions.length-1)}개 보관`;
    pbMessage('서버 최신 급여표 불러오기 완료 · 직접 수정 후 서버 저장할 수 있습니다.');return true;}
  }catch(e){pbMessage('서버 급여표 오류: '+e.message,true);if(!silent)alert(e.message)}return false;
@@ -17863,19 +17893,24 @@ async function pbRegisterMaster(file){
  if(!file)return;
  if(payrollBridge.file&&(payrollBridge.edits.size||payrollBridge.redMarks.size)&&!confirm('현재 승인한 수정 사항이 서버에 저장되지 않았습니다. 버리고 새 원본을 등록할까요?'))return;
  if(!isAppAdmin()||!requireModuleEdit('payroll'))return alert('서버 급여표 등록은 관리자만 가능합니다.');
- if(Number(storeId())!==1)return alert('메가팜스365약국을 선택하세요.');
+ const sid=Number(storeId());
+ if(!pbSupported())return alert('메가팜스365약국 또는 메가존365약국을 선택하세요.');
+ if(payrollBridge.file&&Number(payrollBridge.baseStore)!==sid&&(payrollBridge.edits.size||payrollBridge.redMarks.size))return alert('이전 약국의 미저장 변경을 먼저 저장하세요.');
  if(!/\.xlsm$/i.test(file.name))return alert('매크로 원본 XLSM만 등록할 수 있습니다.');
  try{
   const history=await pbStoredVersions();
+  if(Number(storeId())!==sid)return alert('원본 확인 중 업장이 변경되었습니다.');
   if(history.length&&!confirm('서버에 기존 급여표가 있습니다. 새 원본을 등록하면 최신본이 교체됩니다.\\n기존 버전은 삭제하지 않지만, 새 파일에서 이전 입력값이 빠졌을 수 있습니다. 내용 확인 후 진행할까요?'))return;
-  const loaded=await pbOpenFile(file,{path:''});if(!loaded)return;
-  if(!confirm(`검사가 완료된 '${file.name}' 파일을 서버의 최신 급여표로 등록하시겠습니까?\\n기존 서식과 수식은 변경하지 않으며, 이전에 저장된 파일도 보존합니다.`))return;
+  const loaded=await pbOpenFile(file,{path:'',expectedStore:sid});if(!loaded)return;
+  if(!confirm('등록 대상: '+pbStoreName()+'\n원본 파일: '+file.name+'\n\n이 약국 급여표 원본이 맞습니까? 다른 약국은 변경하지 않습니다.'))return;
   await pbSaveNewVersion(await file.arrayBuffer(),'manual-master-import',history[0]?.path||'',[]);
   alert('최신 급여표 서버 등록 완료. 다음 접속부터 서버에서 불러옵니다.');
  }catch(e){pbMessage('원본 등록 실패: '+e.message,true);alert(e.message)}
 }
 async function pbSaveNewVersion(bytes,reason,sourcePath,changes){
- const folder=PB_LEDGER_FOLDER(storeId()),now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,'').slice(0,17),
+ const saveStore=Number(payrollBridge.baseStore);
+ if(!PB_SUPPORTED_STORES.includes(saveStore)||saveStore!==Number(storeId()))throw new Error('원본 급여표와 현재 약국이 달라 저장 중단');
+ const folder=PB_LEDGER_FOLDER(saveStore),now=new Date(),stamp=now.toISOString().replace(/[-:TZ.]/g,'').slice(0,17),
   rand=Math.random().toString(36).slice(2,8).padEnd(6,'0'),fileName=`ledger_${stamp}_${rand}.xlsm`,path=`${folder}/${fileName}`;
  let source=new Blob([bytes],{type:'application/vnd.ms-excel.sheet.macroEnabled.12'}),up=await sb.storage.from(PB_LEDGER_BUCKET).upload(path,source,{upsert:false,contentType:source.type});
  if(up.error)throw new Error('급여표 저장 실패: '+up.error.message);
@@ -17884,7 +17919,7 @@ async function pbSaveNewVersion(bytes,reason,sourcePath,changes){
  if(a.error)console.warn('급여표 이력 부가정보 저장 실패: ',a.error.message);
  // 수정 전·계산값·직접 확인값을 비교 가능한 DB 이력으로 남긴다. 원본 급여대장 값은 변경하지 않는다.
  const correctionRows=(changes||[]).filter(x=>x.cell&&Object.prototype.hasOwnProperty.call(x,'value')&&x.kind).map(x=>({
-  store_id:Number(storeId()),employee_id:x.employeeId||null,employee_name:String(x.name||'(이름없음)'),
+  store_id:saveStore,employee_id:x.employeeId||null,employee_name:String(x.name||'(이름없음)'),
   work_month:(x.workMonth||payrollBridge.workMonth||$('monthSelect')?.value)+'-01',pay_kind:x.kind,cell_ref:x.cell,
   original_value:x.before??null,dashboard_value:x.proposed??null,confirmed_value:Number(x.value),
   reason:String(x.reason||'직접 확인').slice(0,1000),source_revision:sourcePath||null,saved_revision:path
@@ -17906,12 +17941,14 @@ async function pbSaveServer(options={}){
  let state=payrollBridge;
  if(state.saving){alert('급여표 저장이 이미 진행 중입니다.');return false;}
  if(!state.file||!state.storagePath){alert('먼저 최신 서버 급여표를 불러오거나 최초 원본을 등록해 주세요.');return false;}
+ if(Number(state.baseStore)!==Number(storeId())||!state.storagePath.startsWith(PB_LEDGER_FOLDER(state.baseStore)+'/')){alert('다른 약국의 원본 급여표는 저장할 수 없습니다.');return false;}
  if(!state.edits.size&&!state.redMarks.size){alert('서버에 반영할 변경 사항이 없습니다.');return false;}
  state.saving=true;pbSyncSaveButton();
  try{
   let newest=(await pbStoredVersions())[0];
+  if(Number(state.baseStore)!==Number(storeId()))throw new Error('검사 도중 업장이 변경되어 저장 중단');
   if(!newest||newest.path!==state.storagePath)throw new Error('다른 저장본이 더 최신입니다. 이 파일에 덮어쓰지 않았습니다. 서버 최신본을 불러와 차이를 다시 검토하세요.');
-  if(!options.skipConfirm&&!confirm(`메가팜스365약국 최신 급여표에 승인된 변경을 저장하시겠습니까?\n금액·일수 ${state.edits.size}셀 / 지급완료 색상 ${state.redMarks.size}셀\n직전 파일은 보관하며 삭제하지 않습니다.`))return false;
+  if(!options.skipConfirm&&!confirm(`${pbStoreName()} 최신 급여표에 승인된 변경을 저장하시겠습니까?\n금액·일수 ${state.edits.size}셀 / 지급완료 색상 ${state.redMarks.size}셀\n직전 파일은 보관하며 삭제하지 않습니다.`))return false;
   pbMessage('승인한 금액·일수 검산 · 원본 수식/매크로 보존 · 서버 저장 중…');
   let edits=[...state.edits.entries()].map(([cell,change])=>({cell,...change})),red=[...state.redMarks].map(cell=>({cell,type:'paid-red'}));
   let bytes=await pbBuildSheetBytes();
@@ -17947,16 +17984,18 @@ async function pbViewVersion(path){
  if(payrollBridge.edits.size||payrollBridge.redMarks.size)return alert('현재 수정사항을 먼저 저장하거나 취소하세요.');
  if(!confirm('이 버전을 조회할까요? 이전 버전 조회만으로 최신본을 교체하지 않습니다.'))return;
  try{let dl=await sb.storage.from(PB_LEDGER_BUCKET).download(path);if(dl.error)throw dl.error;
-  const f=new File([dl.data],'메가팜스365약국 급여표.xlsm',{type:'application/vnd.ms-excel.sheet.macroEnabled.12'});
+  const f=new File([dl.data],pbStoreName()+' 급여표.xlsm',{type:'application/vnd.ms-excel.sheet.macroEnabled.12'});
   await pbOpenFile(f,{path});$('pbServerRevision').textContent=`이전 버전 조회 중: ${path.split('/').pop()} · 최신본에 덮어쓰기 전 다시 최신본 확인 필요`;
  }catch(e){alert('이전 버전 열기 실패: '+e.message)}
 }
-// 화면 진입 시 새 파일을 요구하지 않고 서버 최신 원본을 불러온다.
+// 업장 선택을 변경하면 각 약국에 등록된 별도 XLSM 원본으로 전환한다.
+document.addEventListener('change',e=>{if(e.target?.id!=='storeSelect')return;if(pbSwitch()&&$('payrollPage')?.classList.contains('active')&&isAppAdmin())setTimeout(()=>pbLoadStored(true),550);});
 document.addEventListener('click',e=>{
- if(e.target.closest?.('[data-page="payroll"]'))setTimeout(()=>{if(!payrollBridge.file&&isAppAdmin()&&Number(storeId())===1)pbLoadStored(true)},500);
+ if(e.target.closest?.('[data-page="payroll"]'))setTimeout(()=>{if(pbSwitch()&&!payrollBridge.file&&isAppAdmin())pbLoadStored(true)},500);
 });
 document.addEventListener('DOMContentLoaded',()=>{
- setTimeout(()=>{if($('payrollPage')?.classList.contains('active')&&isAppAdmin()&&Number(storeId())===1)pbLoadStored(true)},1300);
+ pbSwitch();
+ setTimeout(()=>{if($('payrollPage')?.classList.contains('active')&&pbSwitch()&&!payrollBridge.file&&isAppAdmin())pbLoadStored(true)},1300);
 });
 async function pbDownload(){
  let s=payrollBridge;if(!s.file)return alert('원본 Excel을 선택하세요.');if(!requireModuleEdit('payroll'))return;
@@ -18405,7 +18444,7 @@ function commerceAutoCompareExport(){
 
 
 
-/* 2026.12.08_4 — server-hosted Chrome, no local agent or extension. */
+/* 2026.12.08_5 — server-hosted Chrome, no local agent or extension. */
 let commerceAutoCloudEndpoint='',commerceAutoCloudTimer=null,commerceAutoCloudImageUrl='',commerceAutoCloudFrameBusy=false;
 const commerceAutoCloud$=id=>document.getElementById(id);
 const commerceAutoCloudMessage=(s)=>{const el=commerceAutoCloud$('commerceAutoCloudState');if(el)el.textContent=s;};
@@ -18531,7 +18570,7 @@ async function commerceAutoCloudKey(key){
  try{await commerceAutoCloudFetch('/v1/interact',{method:'POST',body:{action:'key',text:key}});await commerceAutoCloudRefreshScreen();}
  catch(e){commerceAutoCloudMessage('키 입력 실패: '+(e.message||e));}
 }
-/* 2026.12.08_4 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
+/* 2026.12.08_5 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
 const COMMERCE_BRIDGE_ID_KEY='88CommercePrepExtensionIdV8';
 const COMMERCE_BRIDGE_KNOWN_ID='gggnjcgakjfjeefloakphfafgapadgae';
 let commerceBridgePolling=null;
