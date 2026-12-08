@@ -18754,9 +18754,9 @@ async function commerceJournalFullText(){
  const {data:masters,error:me}=await sb.from('commerce_project_master')
     .select('document_key,title,body,revision,updated_at').eq('store_id',3).order('document_key',{ascending:true});
  if(me)throw me;
- const masterSection=(masters||[]).map(m=>'## '+m.title+' (기준본 v'+m.revision+')\\n최종 수정: '+m.updated_at+'\\n\\n'+m.body).join('\\n\\n---\\n\\n');
- return '# 88커머스 프로젝트 인수인계\\n\\n[최신 작업 기준본 · 이전 개정본은 서버 history에 보관]\\n\\n'
-  +masterSection+'\\n\\n# 누적 작업기록\\n\\n'
+ const masterSection=(masters||[]).map(m=>'## '+m.title+' (기준본 v'+m.revision+')\n최종 수정: '+m.updated_at+'\n\n'+m.body).join('\n\n---\n\n');
+ return '# 88커머스 프로젝트 인수인계\n\n[최신 작업 기준본 · 이전 개정본은 서버 history에 보관]\n\n'
+  +masterSection+'\n\n# 누적 작업기록\n\n'
   +records.map(r=>'## #'+r.id+' '+r.title+'\n- 작성: '+r.created_at+'\n- 유형: '+r.category+' / 상태: '+r.status+' / 출처: '+r.source+'\n- 버전: '+(r.related_version||'-')+'\n- 링크: '+(r.reference_url||'-')+'\n\n'+r.body+'\n').join('\n---\n\n');
 }
 async function commerceJournalExport(){try{
@@ -18852,7 +18852,7 @@ async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');i
 }
 async function commerceBridgePing(){try{
  const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가');
- commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20|21|22)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 지원 버전 V0.90.16~V0.90.22와 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20|21|22)(?:$|[+.-])/.test(v));
+ commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20|21|22|23)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 지원 버전 V0.90.16~V0.90.23와 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20|21|22|23)(?:$|[+.-])/.test(v));
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
  const id=commerceBridgeExtId();const r=await commerceBridgeSend('connect');localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);
