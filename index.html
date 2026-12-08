@@ -2193,7 +2193,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     <div class="commerceAutoActionRow commerceBridgeActions">
      <button type="button" class="btn gray" onclick="commerceBridgePing()">이 PC 확장 확인</button>
      <button type="button" class="btn gray" onclick="commerceBridgeConnect()">공통 서버 연결 · 작업창 열기</button>
-     <button type="button" class="btn gray" onclick="commerceBridgePublishLatest()">이 PC 최신 자료 서버 반영</button>
+     
      <button type="button" class="btn" onclick="commerceBridgeLaunch('all')">전체 자동 실행</button>
      <button type="button" class="btn" onclick="commerceBridgeLaunch('additional')">추가 주문 자동 실행</button>
      <button type="button" class="btn" onclick="commerceBridgeMarkPicked()" title="실제로 챙긴 주문번호만 기록합니다. 기존 배송지 실재고 최종확정 기능과 별개입니다.">물품 챙김 완료만 기록</button>
@@ -2203,7 +2203,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">연결 주소: https://staffmanagement-iota.vercel.app/ · PREPARE ID 자동 입력됨. 연결되지 않으면 먼저 ‘이 PC 확장 확인’으로 버전과 연결 상태를 점검하세요.</p>
     <p id="commerceBridgeServer" role="status" class="help">공통 서버 상태 조회 전</p>
     <pre id="commerceBridgeProgress" class="commerceBridgeProgress" role="status">확장 연결 대기</pre>
-    <p class="commerceAutoWarning"><b>PC 이관:</b> 기존 PC에서 현재 재고·포장 규칙·배송보류·확정 이력을 <b>‘이 PC 최신 자료 서버 반영’</b>으로 먼저 저장 완료 확인하세요. 그 다음 기존 PC에서 PREPARE의 ‘작업 종료 · 다른 PC에 잠금 넘기기’를 누르세요. 새 PC의 PREPARE 확장 ID를 등록하고 서버 연결하면 마지막 확정 상태를 이어받습니다. <b>두 PC 동시 실행은 금지합니다.</b></p>
+    <p class="commerceAutoWarning"><b>공통 서버 동기화:</b> 실행 버튼을 누르면 이 PC 확장에 서버 연결을 요청하고 동기화 완료 상태를 확인한 뒤 실행합니다. 다른 PC에서 수동으로 작업 잠금을 넘길 필요가 없는 운영을 목표로 합니다. 확장 또는 서버가 동기화를 거부하면 안전을 위해 실행하지 않습니다. <b>동일 주문의 중복 처리 방지는 유지합니다.</b></p>
     <p class="help">현재 연결 검증은 최고관리자 계정 기준입니다. 각 PC에서 크롬 확장 및 기존 Windows 자동인쇄 연결을 최초 한 번 설치해야 합니다. 다운로드 파일 경로·카페24/로젠 로그인은 PC별입니다.</p>
     <button class="btn gray" type="button" onclick="$('commerceAutomationView').classList.toggle('commerceBridgeShowArchive')">이전 백업·대조 자료 표시 / 접기</button>
    </div>
@@ -18669,7 +18669,17 @@ async function commerceBridgePublishLatest(){try{
 async function commerceBridgeLaunch(mode){try{
  if(!['all','additional'].includes(mode))throw Error('실행 종류 확인 필요');
  if(!confirm((mode==='additional'?'추가 주문':'전체')+' 자동 실행을 이 PC의 PREPARE 확장에서 시작할까요? 기존 로젠 등록 여부를 조회하고 확인이 불확실하면 중단합니다.'))return;
- commerceBridgeNotice('카페24·로젠 자동화 실행 요청을 이 PC로 전달 중…');
+ commerceBridgeNotice('공통 서버 연결 및 최신 자료 동기화 확인 중…');
+ const conn=await commerceBridgeSend('connect');
+ let ready=false, last='';
+ for(let i=0;i<12;i++){
+  const st=await commerceBridgeSend('status',{},false);
+  if(st.ready){ready=true;break;}
+  last=String(st.status||st.step||'연결 대기');
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ if(!ready)throw Error('공통 서버 자료가 확정되지 않았습니다. 이전 PC 자료를 덮어쓰지 않습니다. '+last);
+ commerceBridgeNotice('동기화 완료 · 카페24·로젠 자동화 실행 요청 중…');
  const r=await commerceBridgeSend('launch',{mode});commerceBridgeNotice(r.detail+' · 진행 중인 창을 닫지 마세요.');
  commerceBridgeStartPolling();
  }catch(e){commerceBridgeNotice('자동화 시작 실패: '+e.message,true);}}
