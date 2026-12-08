@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish an already-built unified 88 Commerce ZIP to the private dashboard release feed.
+"""Verify and automatically publish a completed unified 88 Commerce ZIP to the dashboard latest-version feed.
 
 This command belongs at the END of the automated release/build step:
   python scripts/publish_commerce_installer.py path/to/88_COMMERCE_UNIFIED_PREPARE..._SHIPPING....zip
@@ -9,7 +9,7 @@ Environment (never commit the values):
   SUPABASE_PUBLISHABLE_KEY  (or SUPABASE_ANON_KEY)
   SUPABASE_ACCESS_TOKEN authenticated 88 Commerce administrator JWT
 
-No service-role key is required, and the release remains private.
+No service-role key is required, and the release remains private.\n\nThe build pipeline should invoke this script directly after writing the unified ZIP.\nDo not publish a release without this step completing successfully.
 """
 import hashlib
 import json
@@ -108,25 +108,31 @@ def main():
     token = os.environ.get("SUPABASE_ACCESS_TOKEN")
     if not url.startswith("https://") or not key or not token:
         fail("SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_ACCESS_TOKEN are required")
-    storage_url = (url + "/storage/v1/object/" + BKT + "/"
-                   + urllib.parse.quote(BASE + path.name, safe="/"))
-    status, _ = request("POST", storage_url, key, token, path.read_bytes(), "application/zip")
-    if status not in (200, 201, 409):
-        fail("Unexpected upload status " + str(status))
-    body = json.dumps({
-        "p_prepare_version": prep,
-        "p_shipping_version": ship,
-        "p_file_name": path.name,
-        "p_sha256": digest,
-        "p_file_size": path.stat().st_size
-    }).encode("utf-8")
-    status, response = request(
-        "POST", url + "/rest/v1/rpc/commerce_installer_publish",
-        key, token, body, "application/json"
+    # The release service verifies the ZIP contents, stores the exact bytes,
+    # reads them back, and publishes the release atomically from one command.
+    publish_url = url + "/functions/v1/commerce-installer-fallback"
+    req = urllib.request.Request(
+        publish_url,
+        data=path.read_bytes(),
+        method="POST",
+        headers={
+            "apikey": key,
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/octet-stream",
+            "x-installer-action": "upload",
+            "x-installer-name": path.name,
+            "x-installer-sha256": digest,
+            "x-installer-size": str(path.stat().st_size),
+        },
     )
-    result = json.loads(response)
-    if not result.get("ok"):
-        fail("Release registration was not confirmed")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            result = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        fail("Automated publishing failed: HTTP " + str(error.code) + ": " +
+             error.read().decode("utf-8", "replace")[:1000])
+    if not result.get("ok") or result.get("sha256") != digest:
+        fail("Server could not verify and publish the installer")
     print("PUBLISHED", path.name)
     print("PREPARE", prep, "SHIPPING", ship, "SHA256", digest)
     print("Dashboard latest-version download will select this package by version.")
