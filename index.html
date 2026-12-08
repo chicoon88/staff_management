@@ -18831,15 +18831,35 @@ async function commerceReleaseInspectZip(file){
 }
 async function commercePackageDownload(name, expectedHash){
  if(!/^88_[a-zA-Z0-9_.-]+\.zip$/.test(String(name)))throw Error('잘못된 ZIP 파일명');
- const {data,error}=await sb.storage.from(COMMERCE_PACKAGE_BUCKET).download('store_3/'+name);
- if(error)throw error;
+ const path='store_3/'+name, store=sb.storage.from(COMMERCE_PACKAGE_BUCKET);
+ let blob=null, primaryError=null;
+ try{
+  const result=await store.download(path);
+  if(result.error)throw result.error;
+  blob=result.data;
+ }catch(e){primaryError=e;}
+ if(!blob){
+  // Private bucket fallback: short-lived signed URL, without changing bucket visibility.
+  try{
+   const signed=await store.createSignedUrl(path,120);
+   if(signed.error)throw signed.error;
+   const response=await fetch(signed.data.signedUrl,{cache:'no-store'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   blob=await response.blob();
+  }catch(e){
+   throw Error('서버 ZIP 수신 실패 (기본: '+(primaryError?.message||String(primaryError||'알 수 없음'))+' / 보조: '+(e?.message||String(e))+'). 대시보드 로그인 상태를 확인하세요.');
+  }
+ }
+ if(!blob||blob.size<1000)throw Error('서버 ZIP 데이터가 비어 있거나 불완전합니다.');
  if(expectedHash){
-  const actual=await commerceReleaseSha(await data.arrayBuffer());
+  const actual=await commerceReleaseSha(await blob.arrayBuffer());
   if(actual!==String(expectedHash).toLowerCase())throw Error('서버 파일 검증 실패: SHA-256 불일치');
  }
- const href=URL.createObjectURL(data);
- const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(href),60000);
+ const href=URL.createObjectURL(blob);
+ try{
+  const a=document.createElement('a');a.href=href;a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+ }finally{setTimeout(()=>URL.revokeObjectURL(href),60000);}
 }
 async function commerceLatestInstallerDownload(){
  if(!commerceLatestRelease)return commercePackageMessage('서버에 최신 통합 설치파일이 아직 발행되지 않았습니다.',true);
