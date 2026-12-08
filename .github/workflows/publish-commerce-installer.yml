@@ -1,0 +1,56 @@
+name: Publish 88 Commerce unified installer
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download unified ZIP asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p dist
+          gh release download "$RELEASE_TAG" --dir dist --pattern '88_COMMERCE_UNIFIED_PREPARE*_SHIPPING*.zip'
+      - name: Validate signed installer contents
+        run: |
+          python - <<'PY'
+          import importlib.util
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("publisher","scripts/publish_commerce_installer.py")
+          mod=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          files=list(Path("dist").glob("88_COMMERCE_UNIFIED_PREPARE*_SHIPPING*.zip"))
+          if len(files)!=1: raise SystemExit("Expected exactly one unified release ZIP asset")
+          prepare,shipping=mod.verify(files[0])
+          print("Verified",files[0].name,"PREPARE",prepare,"SHIPPING",shipping)
+          Path("/tmp/installer_path").write_text(str(files[0]))
+          PY
+      - name: Publish verified ZIP to dashboard
+        env:
+          SUPABASE_URL: https://gxdimhvslurvniwughrs.supabase.co
+        run: |
+          set -euo pipefail
+          FILE="$(cat /tmp/installer_path)"
+          NAME="$(basename "$FILE")"
+          SHA="$(sha256sum "$FILE" | cut -d ' ' -f 1)"
+          SIZE="$(stat -c%s "$FILE")"
+          TOKEN="$(curl --fail --silent --show-error \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=88-commerce-installer-publish" \
+            | python -c 'import sys,json; print(json.load(sys.stdin)["value"])')"
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -X POST "$SUPABASE_URL/functions/v1/commerce-installer-fallback" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            -H "x-installer-action: upload" \
+            -H "x-installer-name: $NAME" \
+            -H "x-installer-sha256: $SHA" \
+            -H "x-installer-size: $SIZE" \
+            --data-binary "@$FILE"
+          echo
