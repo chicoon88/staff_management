@@ -18872,12 +18872,23 @@ async function commercePackageDownload(name, expectedHash){
  }finally{setTimeout(()=>URL.revokeObjectURL(href),60000);}
 }
 async function commerceLatestInstallerDownload(){
- if(!commerceLatestRelease)return commercePackageMessage('서버에 최신 통합 설치파일이 아직 발행되지 않았습니다.',true);
+ if(!isAppAdmin()||!isCommerceStore())return commercePackageMessage('88커머스 최고관리자만 다운로드할 수 있습니다.',true);
  const btn=$('commerceLatestInstallerDownload');if(btn)btn.disabled=true;
  try{
+  commercePackageMessage('서버 최신 발행 버전 다시 확인 중…');
+  const {data,error}=await sb.from('commerce_installer_releases')
+   .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at')
+   .eq('store_id',3).limit(100);
+  if(error)throw error;
+  const newest=(data||[]).sort(commerceReleaseCompare)[0];
+  if(!newest)throw Error('서버에 최신 통합 설치파일이 아직 발행되지 않았습니다.');
+  commerceLatestRelease=newest;
+  const latest=$('commerceLatestInstallerVersion'),note=$('commerceLatestInstallerInfo');
+  if(latest)latest.textContent='PREPARE V'+newest.prepare_version+' · SHIPPING V'+newest.shipping_version+(newest.release_revision?' · 설치본 R'+newest.release_revision:'');
+  if(note)note.textContent=newest.storage_path.split('/').pop()+' · '+new Date(newest.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
   commercePackageMessage('최신 통합 설치파일 다운로드 및 SHA-256 검증 중…');
-  await commercePackageDownload(commerceLatestRelease.storage_path.split('/').pop(),commerceLatestRelease.sha256);
-  commercePackageMessage('최신 통합 설치파일 다운로드 완료 · '+commerceLatestRelease.prepare_version+'/'+commerceLatestRelease.shipping_version);
+  await commercePackageDownload(newest.storage_path.split('/').pop(),newest.sha256);
+  commercePackageMessage('최신 통합 설치파일 다운로드 완료 · '+newest.prepare_version+'/'+newest.shipping_version);
  }catch(e){commercePackageMessage('다운로드 실패: '+e.message,true);}
  finally{if(btn)btn.disabled=false;}
 }
