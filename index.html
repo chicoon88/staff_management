@@ -18839,15 +18839,25 @@ async function commercePackageDownload(name, expectedHash){
   blob=result.data;
  }catch(e){primaryError=e;}
  if(!blob){
-  // Private bucket fallback: short-lived signed URL, without changing bucket visibility.
+  // Storage metadata and file bytes can diverge across regions (NoSuchKey).
+  // A private, admin-verified Edge Function serves the verified current installer.
+  let edgeError=null;
   try{
-   const signed=await store.createSignedUrl(path,120);
-   if(signed.error)throw signed.error;
-   const response=await fetch(signed.data.signedUrl,{cache:'no-store'});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   blob=await response.blob();
-  }catch(e){
-   throw Error('서버 ZIP 수신 실패 (기본: '+(primaryError?.message||String(primaryError||'알 수 없음'))+' / 보조: '+(e?.message||String(e))+'). 대시보드 로그인 상태를 확인하세요.');
+   const result=await sb.functions.invoke('commerce-installer-fallback',{method:'POST',body:{name}});
+   if(result.error)throw result.error;
+   if(!(result.data instanceof Blob))throw Error('서버 ZIP 응답 형식 오류');
+   blob=result.data;
+  }catch(e){edgeError=e;}
+  if(!blob){
+   try{
+    const signed=await store.createSignedUrl(path,120);
+    if(signed.error)throw signed.error;
+    const response=await fetch(signed.data.signedUrl,{cache:'no-store'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    blob=await response.blob();
+   }catch(e){
+    throw Error('ZIP 수신 실패 (Storage: '+(primaryError?.message||String(primaryError||'알 수 없음'))+' / 별도 서버: '+(edgeError?.message||String(edgeError||'알 수 없음'))+' / 서명 URL: '+(e?.message||String(e))+')');
+   }
   }
  }
  if(!blob||blob.size<1000)throw Error('서버 ZIP 데이터가 비어 있거나 불완전합니다.');
