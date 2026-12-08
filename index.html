@@ -18927,32 +18927,24 @@ async function commercePackageUpload(){
  let info;
  try{commercePackageMessage('설치파일 전체 무결성 및 버전 확인 중…');info=await commerceReleaseInspectZip(file);}
  catch(e){return commercePackageMessage('검증 실패 · 서버에 업로드하지 않았습니다: '+e.message,true);}
- const path='store_3/'+file.name;
- const store=sb.storage.from(COMMERCE_PACKAGE_BUCKET);
- commercePackageMessage('SHA-256 '+info.checked+'개 검증 완료 · 서버에 설치 ZIP 보관 중…');
- const {error:uploadError}=await store.upload(path,file,{contentType:'application/zip',cacheControl:'3600',upsert:false});
- if(uploadError && !/already exists|duplicate|conflict/i.test(uploadError.message||'')){
-  return commercePackageMessage('ZIP 업로드 실패: '+uploadError.message,true);
- }
- // Verify persisted bytes before publishing metadata: Storage can acknowledge upload
- // yet subsequently return NoSuchKey for the object. Never advertise such a ZIP as latest.
- commercePackageMessage('서버 저장 파일 재수신 및 SHA-256 최종 검증 중…');
+ commercePackageMessage('검증 완료 · 서버에 통합 ZIP 저장·재검증·최신 버전 자동 등록 중…');
  try{
-  const {data:stored,error:readError}=await store.download(path);
-  if(readError)throw readError;
-  const actual=await commerceReleaseSha(await stored.arrayBuffer());
-  if(actual!==info.sha256)throw Error('저장 파일 SHA-256 불일치');
- }catch(verifyError){
-  return commercePackageMessage('서버 저장 확인 실패: '+(verifyError?.message||String(verifyError))+' · ZIP 발행을 중단했습니다. 이 버전은 최신판으로 등록하지 않습니다.',true);
- }
- // Release metadata is published only after the stored ZIP is readable and verified.
- const {data,error}=await sb.rpc('commerce_installer_publish',{
-  p_prepare_version:info.prepare,p_shipping_version:info.shipping,
-  p_file_name:file.name,p_sha256:info.sha256,p_file_size:file.size
- });
- if(error)return commercePackageMessage('ZIP은 서버에 저장됐지만 발행 실패: '+error.message+' · 같은 파일로 다시 발행할 수 있습니다.',true);
- commercePackageMessage('통합 설치파일 서버 발행 완료 · PREPARE '+info.prepare+' / SHIPPING '+info.shipping);
- await commercePackageRefresh();
+  const {data,error}=await sb.functions.invoke('commerce-installer-fallback',{
+   method:'POST',body:await file.arrayBuffer(),
+   headers:{'x-installer-action':'upload','x-installer-name':file.name,
+    'x-installer-sha256':info.sha256,'x-installer-size':String(file.size),
+    'Content-Type':'application/octet-stream'}
+  });
+  if(error){
+   let detail=error.message;
+   try{const payload=await error.context?.json?.();if(payload?.error)detail=payload.error;}catch(_){}
+   throw Error(detail||'서버 저장 실패');
+  }
+  if(!data?.ok||data.sha256!==info.sha256||data.filename!==file.name)
+   throw Error('서버 저장·검증 확인값 불일치');
+  commercePackageMessage('통합 설치파일 서버 검증 및 자동 발행 완료 · PREPARE '+data.prepare_version+' / SHIPPING '+data.shipping_version);
+  await commercePackageRefresh();
+ }catch(e){commercePackageMessage('ZIP 자동 발행 실패: '+e.message,true);}
 }
 
 /* 2026.12.08_5 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
