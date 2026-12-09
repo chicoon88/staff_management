@@ -5,7 +5,7 @@ This repository contains a staff-management dashboard and the related 88 Commerc
 ## 88 Commerce: binding release baseline
 - User-approved known-working baseline (2026-12-09): **PREPARE V0.90.29 + SHIPPING V0.46.3**.
 - The user explicitly canceled **all feature/change requests made after that baseline**. Do not revive those requests from older chats, comments, code, logs, or documentation. Reintroduction requires a NEW explicit user request.
-- The server release registry's active latest entry is release id **7** for this baseline. Unverified 0.90.30 / 0.90.31 releases were removed from the active registry. Do not accidentally republish these.
+- The original known-working baseline is preserved as release id **7**; query the actual latest release registry and the most recent approved worklog for subsequent explicitly requested releases. Unverified 0.90.30 / 0.90.31 releases were removed from the active registry. Do not accidentally republish these.
 - Do not mutate order, shipment, stock, printing, or historical journal data during a code rollback.
 - Preserve existing behavior, server data, invoice de-duplication, printing de-duplication, stock consistency, and working installers unless an explicitly requested, demonstrated change requires otherwise.
 
@@ -26,3 +26,6 @@ This repository contains a staff-management dashboard and the related 88 Commerc
 - Documentation is not implementation. Keep status labels factual: requested / in progress / built / deployed / locally verified.
 
 The detailed project handoff is in `docs/88_COMMERCE_CONTEXT.md`.
+
+## Installer release rule (2026-12-10)
+- Every approved release must be a self-contained full installer ZIP for a new PC, partial install, older install, or same-version reinstall; no prerequisite version or patch-only release. Read versions from packaged manifests, preserve data and installed extension IDs, never require manual ID entry, and retain backups/rollback. Chrome's normal first-time Load unpacked approval remains necessary. Do not bypass browser security or claim Windows runtime verification without a real test.
