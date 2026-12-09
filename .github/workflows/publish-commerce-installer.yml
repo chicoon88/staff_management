@@ -27,7 +27,9 @@ jobs:
           spec.loader.exec_module(mod)
           files=list(Path("dist").glob("88_COMMERCE_UNIFIED_PREPARE*_SHIPPING*.zip"))
           if len(files)!=1: raise SystemExit("Expected exactly one unified release ZIP asset")
+          synced=mod.sync_installer_versions(files[0])
           prepare,shipping=mod.verify(files[0])
+          print("Version sync:", "fixed installer script" if synced else "already correct")
           print("Verified",files[0].name,"PREPARE",prepare,"SHIPPING",shipping)
           Path("/tmp/installer_path").write_text(str(files[0]))
           PY
