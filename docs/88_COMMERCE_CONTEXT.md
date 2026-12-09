@@ -17,6 +17,8 @@
 - 서버: Supabase 프로젝트 `gxdimhvslurvniwughrs`, 88커머스 store_id=`3`.
 - 최신 패키지 발행 등록: `public.commerce_installer_releases`, 파일 원문 별도 보관: `public.commerce_installer_payloads`. 다운로드는 프로젝트의 Storage/서버 폴백 경로를 사용한다. 실제 접근 인증·권한은 해당 배포 설정에 따름.
 - 사용자 승인 버전의 발행 ID `7`; `prepare_version=0.90.29`, `shipping_version=0.46.3`.
+- 사용자 승인 정상 기준본은 release ID `7`로 **보존**한다. 2026-12-09 별도 신규 요청으로 재고 반복 입력 개선을 추가한 **개발 수정본 R1**을 release ID `10`으로 발행했다. 버전 라벨은 동일하나 release_revision=1이며 Windows 실환경 검증 전이다. `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R1.zip` / SHA-256 `e6743552c64ffe39ce7eeb62972937716950a34ae3585b636725742c1d5448fd`. 대시보드는 서버 발행 목록상 R1을 최신으로 표시한다. R1과 정상 기준본을 혼동하지 말 것.
+
 - 패키지 파일 경로: `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463.zip`
 - 크기: `334304` bytes, SHA-256: `ff1b92d8c61e09780ee22254bcfe16c42f3bd7e2d6877222e37fd113b8989599`.
 - 2026-12-09 DB 검증: 저장된 ZIP 실제 디코딩 파일 크기와 SHA-256 모두 발행 등록값과 일치.
