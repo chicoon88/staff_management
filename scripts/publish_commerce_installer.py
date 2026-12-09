@@ -59,12 +59,23 @@ def verify(path):
             if name not in names:
                 fail("Missing required installer entry: " + name)
         integrity = json.loads(archive.read(required[2]))
+        install_script = archive.read("_INSTALLER/install.ps1").decode("utf-8-sig")
         prepare = json.loads(archive.read(required[3]))["version"]
         shipping = json.loads(archive.read(required[4]))["version"]
         if (prepare != integrity.get("prepare") or shipping != integrity.get("shipping")
                 or version_digits(prepare) != match.group(1)
                 or version_digits(shipping) != match.group(2)):
             fail("ZIP filename / extensions / integrity version mismatch")
+        # The installer must recognize exactly the versions inside the ZIP.
+        # Hard-coded stale version strings caused V0.90.25 to roll back at install time.
+        import re as _re
+        installer_versions = set(_re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", install_script))
+        if installer_versions != {prepare, shipping}:
+            fail("Installer version mismatch: script=" + repr(sorted(installer_versions)) +
+                 " payload=" + repr([prepare, shipping]))
+        if ("@('88_PREPARE','" + prepare + "')" not in install_script or
+                "@('88_SHIPPING','" + shipping + "')" not in install_script):
+            fail("Installer expected-extension-version verification uses stale version")
         checks = integrity.get("checksums")
         if not isinstance(checks, dict) or len(checks) < 50:
             fail("Incomplete checksum manifest")
