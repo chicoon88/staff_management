@@ -55,6 +55,12 @@
 - 검증 ZIP SHA-256 `261809f22d68fc59e87dea6026390602ec9183b24d040e1b55e820b4e68b039e`, 패치된 JS SHA-256 `d29b47f4177a511a183d23527130beb83f06e2710d7f38247b695e18ed62865f`. GitHub에는 재현용 패치·테스트·기록을 보존.
 - 운영 상태: 서버에 발행하거나 Windows PC에서 설치·실행하지 않음. Native Messaging, 실제 인쇄·Cafe24·로젠 및 운영 재고 미검증. 현장 검증은 기존 주문 재실행 없이 다음 신규 주문으로 수행.
 
+## 2026-12-09 — 기존 CMD 형식 통합 검증 설치본 제공
+- 요청: 개별 파일 교체 대신 기존처럼 통합 ZIP 압축을 풀고 기본 CMD 한 번 실행한 뒤 두 확장을 새로고침할 수 있는 다운로드 파일 제공.
+- `88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_STOCK_TEST.zip` 생성. 승인 원본에 `cfb279b` 패치를 적용했고, ZIP에서 변경된 항목은 PREPARE `panel.js`와 그 무결성 해시 항목뿐이다. 기존 `88_COMMERCE_INSTALL.cmd`와 PowerShell 설치·백업 경로는 원본과 바이트 일치.
+- 검증: ZIP 항목·CRC, 매니페스트 두 버전과 payload SHA-256 54개 일치, 재압축 후 다시 푼 파일의 Node 문법 및 모의 테스트 5개 통과. ZIP 334,792바이트, SHA-256 `4e23262e649433f934292dfe804146402759cc5d1735349321756554b70f7b05`.
+- 적용: 기존 자동화 종료 → ZIP 전체 압축 해제 → `88_COMMERCE_INSTALL.cmd` → 설치 성공 확인 → Chrome PREPARE·SHIPPING 새로고침 → 신규 주문 검증. 다운로드 파일만 제공. 운영 서버 발행 및 Windows 실설치·자동화 미검증.
+
 ## 이후 작업 기록 템플릿
 ### YYYY-MM-DD — 작업명
 - 사용자 승인 요청/범위:
