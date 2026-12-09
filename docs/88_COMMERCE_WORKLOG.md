@@ -135,3 +135,11 @@
 - 현장 Windows/Chrome/프린터 실검증:
 - 운영 데이터 영향:
 - 미완료/다음 작업:
+
+## 2026-12-10 — R9 통합 설치 전용 개선: 신규/기존 PC 공통 독립 설치
+- 사용자 현장 오류: 새 PC에 파일 폴더가 있으나 Chrome 등록 ID를 못 찾아 `Paste the PREPARE extension ID (32 letters a-p)`에서 정지. 사용자 명시 요구: 매 버전 전체 설치본, 이전 버전 설치 필요 없이 신규/기존 PC 동일 파일로 설치 가능해야 함.
+- R8 ID16 원본에서 **_INSTALLER/install.ps1, README_FIRST.txt 두 파일만 변경**. PREPARE 화면/manifest/JS 및 SHIPPING 전부 바이트 동일, integrity.json 동일. PREPARE 실제 표시 0.90.29 R8, SHIPPING 0.46.3, 통합 설치 리비전 R9. R7 철회 및 R8/정상 원본 보존.
+- 설치 스크립트: 패키지 manifest 및 integrity.json에서 두 버전을 동적으로 읽고 고정 버전·고정 54개 파일수 의존 제거. 실제 Chrome 프로필 등록을 폴더 존재 여부와 구분, ID 자동 검색 및 미등록 시 Chromium Windows UTF-16LE 경로 SHA256 기반 ID 계산(키가 있으면 해당 키 사용), 기존 Native Messaging setup으로 자동 등록 및 레지스트리/host 경로/허용 origin 확인. ID Read-Host 입력 제거. 등록된 확장은 ID 유지/새로고침, 미등록은 Chrome 공식 Load unpacked 최초 1회만 필요. 기존 백업·단계별 해시 검증·롤백·신규 파일 설치·부분 설치·동일 버전 재설치·상위 버전 다운그레이드 차단 보존. 설치 자체가 주문/재고/송장 작업을 실행하지 않음.
+- 검증: 원본 서버 ZIP SHA-256/크기 확인; 변경 파일의 CRC, 중앙 디렉터리 58개, 기존 프로그램 포함 463070바이트 prefix 동일, integrity.json 동일, 서버 저장 SHA-256/크기 일치. 경로 기반 ID 계산은 Chromium 원본 규칙 및 구 host.json의 기존 UTF-16LE ID와 대조. Windows PowerShell 실제 실행/Chrome 등록/Native Messaging runtime/공통 서버 동기화는 현장 미검증.
+- 발행: ID17, revision 9, `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R9.zip`, 490224 bytes, SHA256 bca53f2a58465826232ca7c08a43d5ef97bdd2c7a6b1086ac14588ba327b841b. 서버 journal ID43. 기존 대시보드 최신 ZIP 경로 유지.
+- **앞으로 매 릴리스 전체 독립 설치 ZIP 필수.** 특정 구버전 설치를 요구하는 패치 전용 배포 금지. 신규 PC/부분 설치/기존 구버전/동일 버전 재설치 테스트를 릴리스 검증에 포함. Chrome 최초 로드/새로고침과 실제 Windows 검증은 별도. 원클릭 대시보드 자동 패치 철회 지시를 되살리지 않음.
