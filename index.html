@@ -18901,8 +18901,7 @@ async function commerceLatestInstallerPatch(){
   const v=ping.version.split('.').map(Number);
   if(v[0]===0&&v[1]===90&&v[2]<30)throw Error('최초 1회 V0.90.30 통합 ZIP을 기존 CMD로 설치해야 자동 업데이트 버튼을 사용할 수 있습니다.');
   if(v[0]===0&&v[1]<90)throw Error('설치된 PREPARE가 원클릭 업데이트를 지원하지 않습니다.');
-  const current=await commerceBridgeSend('status',{},true);
-  if(current.active)throw Error('PREPARE 자동화가 진행 중입니다. 작업 종료 후 업데이트하세요.');
+  // PREPARE validates its actual job state when starting the update, and authenticates this request.
   const filename=latest.storage_path.split('/').pop();
   if(status)status.textContent='최신 '+latest.prepare_version+' / '+latest.shipping_version+' 안전 업데이트 요청 중…';
   await commerceBridgeSend('updateStart',{name:filename,sha256:latest.sha256},true);
