@@ -2189,7 +2189,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     <div class="commerceAutoCardHead"><h3>PC 크롬 확장 자동 실행 · 공통 서버 동기화</h3><span class="commerceAutoTag">현재 PC · 기존 PREPARE 로직 보존</span></div>
     <p class="help">지금 PC에 설치된 파란 PREPARE 확장을 대시보드에서 실행합니다. 신규 PC는 확장을 최초 1회 불러오고 이 대시보드를 새로고침하세요. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
     <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">파란 PREPARE 확장 ID (새 PC 자동 인식)
-     <input id="commerceBridgeExtensionId" autocomplete="off" placeholder="chrome://extensions 에서 ID 32자리 복사" spellcheck="false" maxlength="32"></label>
+     <input id="commerceBridgeExtensionId" autocomplete="off" placeholder="자동 감지 중 · 수동 입력은 예외 상황만" spellcheck="false" maxlength="32"></label>
     <div class="commerceAutoActionRow commerceBridgeActions">
      <button type="button" class="btn gray" onclick="commerceBridgePing()">이 PC 확장 확인</button>
      <button type="button" class="btn gray" onclick="commerceBridgeConnect()">공통 서버 연결 · 작업창 열기</button>
@@ -19135,13 +19135,15 @@ async function commercePackageUpload(){
 /* 2026.12.08_5 · 88커머스 대시보드 -> 같은 PC PREPARE V0.90 연결 */
 const COMMERCE_BRIDGE_ID_KEY='88CommercePrepExtensionIdV8';
 let commerceBridgePolling=null;
+let commerceBridgeDetected=null;
+let commerceBridgeDiscoveryPending=null;
 function commerceBridgeNotice(msg,error=false){const el=$('commerceBridgeMessage');if(el){el.textContent=msg;el.classList.toggle('bridgeError',!!error);}}
 function commerceBridgeExtId(){const id=String($('commerceBridgeExtensionId')?.value||'').trim().toLowerCase();
  if(!/^[a-p]{32}$/.test(id))throw Error('이 PC의 PREPARE 확장 ID가 아직 감지되지 않았습니다. Chrome 확장 관리에서 PREPARE를 활성화한 뒤 대시보드를 새로고침하세요.');return id;}
 async function commerceBridgeSend(action,extra={},authenticate=true){
  if(!isAppAdmin()||!isCommerceStore())throw Error('88커머스 최고관리자 계정만 연결할 수 있습니다.');
- if(!window.chrome?.runtime?.sendMessage)throw Error('현재 Chrome 프로필에서 PREPARE 연결 API를 사용할 수 없습니다. chrome://extensions 에서 파란 PREPARE가 등록·활성화되어 있는지 확인하고, 같은 Chrome 프로필에서 대시보드 탭을 다시 여세요. 설치 폴더가 있다고 확장이 등록된 것은 아닙니다.');
- const extensionId=commerceBridgeExtId();let auth;
+ if(!window.chrome?.runtime?.sendMessage){await commerceBridgeWaitForDiscovery();if(!window.chrome?.runtime?.sendMessage)throw Error('현재 Chrome 프로필에서 PREPARE 연결 API를 사용할 수 없습니다. chrome://extensions 에서 파란 PREPARE가 등록·활성화되어 있는지 확인하고, 같은 Chrome 프로필에서 대시보드 탭을 다시 여세요. 설치 폴더가 있다고 확장이 등록된 것은 아닙니다.');}
+ const extensionId=await commerceBridgeResolveId();let auth;
  if(authenticate){const {data,error}=await sb.auth.getSession();if(error||!data?.session?.access_token||!data.session.refresh_token)throw Error('대시보드 로그인 세션이 없습니다. 다시 로그인하세요.');
   const s=data.session;auth={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at};}
  return await new Promise((resolve,reject)=>{
@@ -19159,15 +19161,37 @@ window.addEventListener('message',e=>{
  if(e.source!==window||e.origin!==location.origin||e.data?.tag!==COMMERCE_BRIDGE_DISCOVERY_TAG||e.data?.type!=='announce')return;
  const id=String(e.data.id||'').trim().toLowerCase(),ver=String(e.data.version||'');
  if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|29)(?:$|[+.-])/.test(ver))return;
+ const changed=commerceBridgeDetected?.id!==id||commerceBridgeDetected?.version!==ver;
+ commerceBridgeDetected={id,version:ver};
  const el=$('commerceBridgeExtensionId');
- if(!el)return;
- el.value=id;
+ if(el)el.value=id;
  try{localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);}catch{}
- if(isAppAdmin()&&isCommerceStore())commerceBridgeNotice('새 PC PREPARE V'+ver+' 확장 ID 자동 인식 완료 · 이 PC 확장 확인 또는 공통 서버 연결을 누르세요.');
+ if(changed&&isAppAdmin()&&isCommerceStore())commerceBridgeNotice('새 PC PREPARE V'+ver+' 확장 ID 자동 인식 완료 · 이 PC 확장 확인 또는 공통 서버 연결을 누르세요.');
 });
 function commerceBridgeDiscover(){if(location.origin==='https://staffmanagement-iota.vercel.app')window.postMessage({tag:COMMERCE_BRIDGE_DISCOVERY_TAG,type:'discover'},location.origin);}
-function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el&&!el.value){let saved='';try{saved=String(localStorage.getItem(COMMERCE_BRIDGE_ID_KEY)||'').trim().toLowerCase();}catch{}el.value=/^[a-p]{32}$/.test(saved)?saved:'';}
- void commerceBridgeServerStatus();commerceBridgeDiscover();setTimeout(commerceBridgeDiscover,700);void commerceJournalLoad();void commerceMasterLoad();void commerceProjectStatusRefresh();commerceBridgeStartPolling();void commercePackageRefresh();}
+function commerceBridgeWaitForDiscovery(){
+ if(commerceBridgeDetected)return Promise.resolve(commerceBridgeDetected.id);
+ if(commerceBridgeDiscoveryPending)return commerceBridgeDiscoveryPending;
+ commerceBridgeDiscoveryPending=new Promise(resolve=>{
+  let attempts=0;
+  const check=()=>{
+   if(commerceBridgeDetected||attempts>=8){
+    const id=commerceBridgeDetected?.id||'';
+    commerceBridgeDiscoveryPending=null;resolve(id);return;
+   }
+   attempts++;commerceBridgeDiscover();setTimeout(check,300);
+  };
+  check();
+ });
+ return commerceBridgeDiscoveryPending;
+}
+async function commerceBridgeResolveId(){
+ const found=await commerceBridgeWaitForDiscovery();
+ if(found){const el=$('commerceBridgeExtensionId');if(el)el.value=found;return found;}
+ return commerceBridgeExtId();
+}
+function commerceBridgeLoad(){const el=$('commerceBridgeExtensionId');if(el){if(commerceBridgeDetected)el.value=commerceBridgeDetected.id;else if(!el.value){let saved='';try{saved=String(localStorage.getItem(COMMERCE_BRIDGE_ID_KEY)||'').trim().toLowerCase();}catch{}el.value=/^[a-p]{32}$/.test(saved)?saved:'';}}
+ void commerceBridgeServerStatus();void commerceBridgeWaitForDiscovery();void commerceJournalLoad();void commerceMasterLoad();void commerceProjectStatusRefresh();commerceBridgeStartPolling();void commercePackageRefresh();}
 async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');if(!el)return;
  if(!isAppAdmin()){el.textContent='최고관리자만 연결 가능합니다.';return;}
  try{const {data,error}=await sb.rpc('commerce_auto_bridge_status');if(error)throw error;
@@ -19179,7 +19203,7 @@ async function commerceBridgePing(){try{
  commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 확인된 지원 버전(V0.90.16~24 또는 V0.90.29)과 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v));
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
- const id=commerceBridgeExtId();const r=await commerceBridgeSend('connect');localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,id);
+ const r=await commerceBridgeSend('connect');try{localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,commerceBridgeExtId());}catch{}
  commerceBridgeNotice(r.detail||'이 PC 연결 완료. 열린 PREPARE 작업창에서 공통 서버 연결 상태를 확인하세요.');
  await commerceBridgeServerStatus();commerceBridgeStartPolling();
  }catch(e){commerceBridgeNotice('연결 실패: '+e.message,true);}}
