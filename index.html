@@ -19054,7 +19054,7 @@ const COMMERCE_BRIDGE_DISCOVERY_TAG='88commerce-prep-discovery-v1';
 window.addEventListener('message',e=>{
  if(e.source!==window||e.origin!==location.origin||e.data?.tag!==COMMERCE_BRIDGE_DISCOVERY_TAG||e.data?.type!=='announce')return;
  const id=String(e.data.id||'').trim().toLowerCase(),ver=String(e.data.version||'');
- if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24)(?:$|[+.-])/.test(ver))return;
+ if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|25|26|27|28|29|30)(?:$|[+.-])/.test(ver))return;
  const el=$('commerceBridgeExtensionId');
  if(!el)return;
  el.value=id;
