@@ -18815,6 +18815,12 @@ async function commerceReleaseInspectZip(file){
  if(prep.version!==info.prepare||ship.version!==info.shipping||
  integrity.prepare!==info.prepare||integrity.shipping!==info.shipping)
  throw Error('ZIP의 파일명·manifest·무결성 목록 버전이 일치하지 않습니다.');
+ const installText=await zip.file('_INSTALLER/install.ps1').async('string');
+ const installVersions=new Set(installText.match(/\\b\\d+\\.\\d+\\.\\d+\\b/g)||[]);
+ if(installVersions.size!==2||!installVersions.has(info.prepare)||!installVersions.has(info.shipping)||
+  !installText.includes("@('88_PREPARE','"+info.prepare+"')")||
+  !installText.includes("@('88_SHIPPING','"+info.shipping+"')"))
+  throw Error('설치 스크립트 버전이 확장 프로그램과 다릅니다. ZIP 제작 단계에서 버전을 다시 동기화해야 합니다.');
  const hashes=integrity.checksums;
  if(!hashes||typeof hashes!=='object'||Object.keys(hashes).length<50)throw Error('무결성 검사 목록이 불완전합니다.');
  let checked=0;
