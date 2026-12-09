@@ -18,6 +18,15 @@
 - 미완료/취소된 후속 기능을 현재 개발 백로그로 재등록하지 않음.
 - 이 문서 추가는 운영 애플리케이션 기능 변경이 아님.
 
+## 2026-12-09 — 클라우드 기준본 및 설치본 접근 조사
+- 범위: PREPARE V0.90.29 / SHIPPING V0.46.3 기준으로 저장소와 운영 설치본을 읽기 전용 조사. 이후 요청은 취소 상태.
+- 조사 커밋: GitHub `main`과 체크아웃 `7ca0ebfe0c1233097b9ac4d6fff343aaf41a7550` 일치. `git hash-object index.html`은 롤백 기준 blob `39c96c85c032cca2a8c2bad1c06672af9f5dd247`과 일치.
+- 코드 구조: 단일 HTML 대시보드, ZIP 발행용 Python 스크립트/GitHub Actions, 릴리스 카탈로그 SQL. 체크아웃에 승인 ZIP, PREPARE/SHIPPING 확장 원본 및 Native Messaging 파일 없음.
+- 검사: Python `ast.parse` 통과. 대시보드 인라인 JS 32개 `node --check` 통과. 승인 버전 문자열과 매니페스트를 담은 합성 ZIP에서 Python `verify()` 실패(`Installer version mismatch: script=[]`). 버전 정규식에 중복 이스케이프가 있으며, 실제 승인 ZIP에 대한 검사 결과는 없음.
+- 서버: `curl` Supabase REST 연결이 클라우드 프록시 CONNECT 403으로 차단. 현재 release ID 7 및 ZIP 바이트 재확인 미실시. Supabase 호스트 허용과 재사용 작업 지침을 환경 설정 초안에 저장.
+- 배포·운영 데이터: 배포·설치 실행·운영 데이터 변경 없음. 승인 원본 ZIP 또는 승인된 읽기 접근이 확보되면 등록 정보와 ZIP 크기·SHA-256·내부 구성을 대조할 수 있음.
+- 현장 Windows/Chrome/Native Messaging/프린터 및 Cafe24·로젠 end-to-end 미검증.
+
 ## 이후 작업 기록 템플릿
 ### YYYY-MM-DD — 작업명
 - 사용자 승인 요청/범위:
