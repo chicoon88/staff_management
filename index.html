@@ -2248,8 +2248,6 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
       <div style="font-size:12px;font-weight:800;margin-bottom:6px">최신 통합 설치·업데이트 파일</div>
       <div id="commerceLatestInstallerVersion" style="font-size:14px;font-weight:800;margin:7px 0">서버 최신 버전 조회 전</div>
       <button type="button" class="btn" id="commerceLatestInstallerDownload" onclick="commerceLatestInstallerDownload()" disabled>최신 통합 설치파일 다운로드</button>
-      <button type="button" class="btn" id="commerceLatestInstallerPatch" onclick="commerceLatestInstallerPatch()" disabled style="margin-left:8px">최신 통합 자동 업데이트</button>
-      <p id="commerceLatestInstallerPatchStatus" class="help" role="status">최초 한 번 V0.90.30 이상 통합 CMD 설치 후 원클릭 업데이트를 이용할 수 있습니다. 자동화 작업 중에는 설치를 차단합니다.</p>
       <p id="commerceLatestInstallerInfo" class="help" style="margin-top:8px">서버에 발행된 ZIP만 다운로드할 수 있습니다. 기존 PC와 새 PC 모두 동일 CMD를 사용합니다.</p>
       <a href="https://chatgpt.com/library/d/6b1823412ca8819196ca1f65a9deeffe" target="_blank" rel="noopener noreferrer" style="font-size:12px">서버 최초 등록 전 · 기존 설치 ZIP 보관함 열기</a>
     </div>
@@ -18879,69 +18877,9 @@ async function commercePackageDownload(name, expectedHash){
   document.body.appendChild(a);a.click();a.remove();
  }finally{setTimeout(()=>URL.revokeObjectURL(href),60000);}
 }
-let commerceInstallerPatchPoll=null;
-async function commerceLatestInstallerPatch(){
- const button=$('commerceLatestInstallerPatch');
- const status=$('commerceLatestInstallerPatchStatus');
- if(!isAppAdmin()||!isCommerceStore())return commercePackageMessage('최고관리자만 자동 업데이트를 시작할 수 있습니다.',true);
- if(button)button.disabled=true;
- try{
-  if(status)status.textContent='서버 최신 설치본 확인 중…';
-  const {data,error}=await sb.from('commerce_installer_releases')
-   .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at').eq('store_id',3).limit(100);
-  if(error)throw error;
-  const latest=(data||[]).sort(commerceReleaseCompare)[0];
-  if(!latest)throw Error('정식 발행된 통합 설치파일이 없습니다.');
-  if(!/^88_COMMERCE_UNIFIED_PREPARE[0-9]+_SHIPPING[0-9]+(?:_R[0-9]+)?\\.zip$/.test(latest.storage_path.split('/').pop()))
-   throw Error('최신 설치파일 이름이 올바르지 않습니다.');
-  commerceLatestRelease=latest;
-  if(status)status.textContent='설치 PC 연결 및 현재 작업 상태 확인 중…';
-  const ping=await commerceBridgeSend('ping',{},false);
-  if(!ping?.version||!/^\\d+\\.\\d+\\.\\d+$/.test(ping.version))throw Error('PREPARE 확장 버전을 읽을 수 없습니다.');
-  const v=ping.version.split('.').map(Number);
-  if(v[0]===0&&v[1]===90&&v[2]<30)throw Error('최초 1회 V0.90.30 통합 ZIP을 기존 CMD로 설치해야 자동 업데이트 버튼을 사용할 수 있습니다.');
-  if(v[0]===0&&v[1]<90)throw Error('설치된 PREPARE가 원클릭 업데이트를 지원하지 않습니다.');
-  // PREPARE validates its actual job state when starting the update, and authenticates this request.
-  const filename=latest.storage_path.split('/').pop();
-  if(status)status.textContent='최신 '+latest.prepare_version+' / '+latest.shipping_version+' 안전 업데이트 요청 중…';
-  await commerceBridgeSend('updateStart',{name:filename,sha256:latest.sha256},true);
-  if(status)status.textContent='Windows 설치 진행 중 · 서버 다운로드, ZIP 검증, 백업, 설치 순서로 처리합니다.';
-  const deadline=Date.now()+8*60*1000;
-  if(commerceInstallerPatchPoll)clearInterval(commerceInstallerPatchPoll);
-  let busy=false;
-  commerceInstallerPatchPoll=setInterval(async()=>{
-   if(busy)return;busy=true;
-   try{
-    if(Date.now()>deadline){clearInterval(commerceInstallerPatchPoll);commerceInstallerPatchPoll=null;throw Error('설치 상태 확인 시간 초과. 바탕화면 88_COMMERCE_INSTALL_RESULT.txt를 확인하세요.');}
-    const state=await commerceBridgeSend('updateStatus',{},true);
-    if(status)status.textContent='자동 업데이트: '+(state.detail||state.state||'진행 중')+(state.prepare?' · PREPARE '+state.prepare:'');
-    if(state.state==='failed'){clearInterval(commerceInstallerPatchPoll);commerceInstallerPatchPoll=null;throw Error(state.detail||'업데이트 실패');}
-    if(state.state==='complete'){
-     clearInterval(commerceInstallerPatchPoll);commerceInstallerPatchPoll=null;
-     if(status)status.textContent='업데이트 완료 · PREPARE '+state.prepare+' / SHIPPING '+state.shipping+' · 확장 갱신 후 서버 동기화 상태를 확인하세요.';
-     commercePackageMessage('최신 통합 자동 업데이트 설치 완료 · 서버 동기화 후 자동화를 실행하세요.');
-     if(button)button.disabled=false;
-     commerceBridgeDiscover();
-    }
-   }catch(e){
-    if(e.message.includes('확장 연결')||e.message.includes('Receiving end')||e.message.includes('Could not establish connection')){
-     if(status)status.textContent='확장 프로그램 재시작 중 · 연결을 다시 확인합니다…';
-    }else{
-     clearInterval(commerceInstallerPatchPoll);commerceInstallerPatchPoll=null;
-     if(status)status.textContent='자동 업데이트 확인 실패: '+e.message;
-     if(button)button.disabled=false;
-    }
-   }finally{busy=false;}
-  },3500);
- }catch(e){
-  if(status)status.textContent='원클릭 업데이트를 시작하지 못했습니다: '+e.message;
-  if(button)button.disabled=false;
- }
-}
 async function commerceLatestInstallerDownload(){
  if(!isAppAdmin()||!isCommerceStore())return commercePackageMessage('88커머스 최고관리자만 다운로드할 수 있습니다.',true);
  const btn=$('commerceLatestInstallerDownload');if(btn)btn.disabled=true;
- const patch=$('commerceLatestInstallerPatch');if(patch&&!commerceInstallerPatchPoll)patch.disabled=true;
  try{
   commercePackageMessage('서버 최신 발행 버전 다시 확인 중…');
   const {data,error}=await sb.from('commerce_installer_releases')
@@ -18978,7 +18916,6 @@ async function commercePackageRefresh(){
   if(latest)latest.textContent='PREPARE V'+commerceLatestRelease.prepare_version+' · SHIPPING V'+commerceLatestRelease.shipping_version+(commerceLatestRelease.release_revision?' · 설치본 R'+commerceLatestRelease.release_revision:'');
   if(note)note.textContent=commerceLatestRelease.storage_path.split('/').pop()+' · '+new Date(commerceLatestRelease.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
   if(btn)btn.disabled=false;
-  if(patch&&!commerceInstallerPatchPoll)patch.disabled=false;
  }else{
   if(latest)latest.textContent='최신 설치파일 미등록';
   if(note)note.textContent='통합 설치 ZIP을 검증해 서버에 발행하면 이 버튼이 자동 활성화됩니다. 미등록 파일을 최신판으로 표시하지 않습니다.';
@@ -19053,7 +18990,7 @@ const COMMERCE_BRIDGE_DISCOVERY_TAG='88commerce-prep-discovery-v1';
 window.addEventListener('message',e=>{
  if(e.source!==window||e.origin!==location.origin||e.data?.tag!==COMMERCE_BRIDGE_DISCOVERY_TAG||e.data?.type!=='announce')return;
  const id=String(e.data.id||'').trim().toLowerCase(),ver=String(e.data.version||'');
- if(!/^[a-p]{32}$/.test(id)||!/^\d+\.\d+\.\d+$/.test(ver))return;
+ if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24)(?:$|[+.-])/.test(ver))return;
  const el=$('commerceBridgeExtensionId');
  if(!el)return;
  el.value=id;
