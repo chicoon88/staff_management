@@ -143,3 +143,9 @@
 - 검증: 원본 서버 ZIP SHA-256/크기 확인; 변경 파일의 CRC, 중앙 디렉터리 58개, 기존 프로그램 포함 463070바이트 prefix 동일, integrity.json 동일, 서버 저장 SHA-256/크기 일치. 경로 기반 ID 계산은 Chromium 원본 규칙 및 구 host.json의 기존 UTF-16LE ID와 대조. Windows PowerShell 실제 실행/Chrome 등록/Native Messaging runtime/공통 서버 동기화는 현장 미검증.
 - 발행: ID17, revision 9, `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R9.zip`, 490224 bytes, SHA256 bca53f2a58465826232ca7c08a43d5ef97bdd2c7a6b1086ac14588ba327b841b. 서버 journal ID43. 기존 대시보드 최신 ZIP 경로 유지.
 - **앞으로 매 릴리스 전체 독립 설치 ZIP 필수.** 특정 구버전 설치를 요구하는 패치 전용 배포 금지. 신규 PC/부분 설치/기존 구버전/동일 버전 재설치 테스트를 릴리스 검증에 포함. Chrome 최초 로드/새로고침과 실제 Windows 검증은 별도. 원클릭 대시보드 자동 패치 철회 지시를 되살리지 않음.
+
+## 2026-12-10 — R9 신규 PC 대시보드 연결 보완 (ZIP 변경 없음)
+- 사용자 증상: 이 PC 확장 상태 확인 불가 / Chrome이 이 사이트의 확장 연결을 허용하지 않습니다. 이 메시지는 chrome.runtime.sendMessage 자체가 없을 때 발생. 실제 PC Chrome 등록·활성화·동일 프로필·탭 새로고침 여부는 현장 미확인.
+- R9 ZIP의 PREPARE manifest 허용 주소와 dashboard_discovery.js의 동일 출처 및 announce protocol 확인. 확장 0.90.29는 정상적인 discovery 메시지를 내보내도록 되어 있지만 대시보드가 0.90.22~24만 허용하여 0.90.29를 버림. 연결 확인 버전 검사도 0.90.16~23 한정, 특정 PC ID 기본값 존재.
+- index.html commit 6c60476d3fa56a4f495ec529131b6259e3459464: discovery와 ping 승인 버전에 0.90.29 추가, 기존 PC 하드코딩 ID 기본값 삭제, 기존 저장 ID/자동 감지 유지, 오류 안내를 Chrome 등록/활성화/프로필 확인으로 구체화. 기존 외부 메시지 인증·실행·주문·재고·인쇄·서버 데이터 로직 변경 없음. R9 ID17 그대로.
+- 정적 검증: 수정 bridge JS 파싱, 0.90.29 discovery/ping, 0.90.24 기존 호환, 미승인 0.90.30 거부, 고정 ID 제거. 실제 관리자 Chrome/Native runtime/서버 연결은 미검증. 이 대시보드 수정만으로 미등록 확장 자체를 활성화할 수는 없음. 최초 Chrome Load unpacked 및 동일 Chrome 프로필에서 새 탭 필요. 이후 새 버전 발행 시 bridge 호환/자동 검색도 점검 필수.
