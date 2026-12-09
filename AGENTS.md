@@ -18,6 +18,11 @@ This repository contains a staff-management dashboard and the related 88 Commerc
 6. After each task, append concise factual notes to `docs/88_COMMERCE_WORKLOG.md`: task, changed files/commit, test command/result, environment limits, pending item, and what is deployed. Update `docs/88_COMMERCE_CONTEXT.md` only if a user-approved baseline or authoritative architecture changes.
 7. For a new chat/task, rely on committed docs and exact source revisions, NOT the previous conversation's context window. Request missing access only when essential; never ask the user to repeat documented decisions.
 
+## Dashboard handoff for new chats
+- Use the 88 Commerce dashboard's Automation Management area first. Read the current project master and recent project journal before beginning work. Reuse the original installer from the private installer archive through the authorized dashboard download flow. Verify the documented release and SHA-256.
+- Keep substantive project conversation decisions, canceled requests, tests, deployment status, and unfinished work in the dashboard project journal. Preserve existing journal entries and exclude customer information and credentials. Keep the factual GitHub worklog for revision tracking and as the handoff while dashboard access is blocked.
+- Check dashboard connectivity and authorized access in the current environment before requesting files. Reuse an accessible attachment or the verified server copy. If a dashboard read or save fails, record the actual failure and leave the entry pending rather than claiming it was saved.
+
 ## Security and release hygiene
 - Never commit or print credentials, passwords, API tokens, PII, order customer details, or raw diagnostic bundles.
 - Supabase DB and installer payloads are live operational systems. Prefer read-only inspections. Never delete inventory/orders/journals or run unreviewed destructive SQL.

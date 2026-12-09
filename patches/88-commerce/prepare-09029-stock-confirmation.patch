@@ -1,0 +1,125 @@
+--- a/88_PREPARE/extension/panel.js
++++ b/88_PREPARE/extension/panel.js
+@@ -71,5 +71,12 @@
+ const prepFitScript=`<script>(function(){function fit(){for(const el of document.querySelectorAll('#prepDocument,.prepDayDocument')){el.style.zoom='1';const height=el.getBoundingClientRect().height;const limit=270*96/25.4;const scale=Math.min(1,limit/Math.max(1,height));el.style.zoom=String(scale);}}fit();addEventListener('load',fit);addEventListener('beforeprint',fit);if(document.fonts)document.fonts.ready.then(fit);})();</script>`;
+ function documentHTML(kind,markup){markup=historyCleanMarkup(markup);const prep=kind==='combined'||kind==='prep';return '<!doctype html><html lang="ko"><meta charset="utf-8"><style>@page{size:A4 portrait;margin:10mm}body{font:11px system-ui;color:#000}h1{font-size:18px}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{padding:5px;border:1px solid #777;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}.delivery{white-space:pre-wrap;font-size:10px;line-height:1.45;margin-top:4px}.pack{color:#ff0000;font-weight:700;font-size:15px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'+packingCSS+prepCSS+prepFitCSS+packFitCSS+'</style><body'+(prep?' class="combinedPrint"':'')+'>'+markup+(prep?prepFitScript:'')+'</body></html>';}
+-async function printPacking(automatic=false){if(finalBatch())throw Error('이미 재고 확정된 동일 작업 — 주문 및 출력에서 기존 PDF를 사용하세요');if(localBusy)throw Error('다른 파일 작업 진행 중');if(reviewOffline)throw Error('복원한 편집 자료는 PDF 전용 버튼을 사용하세요');setLocalBusy(true);$('printPack').disabled=true;try{await refreshCurrentPrepRules();await confirmPacking();await confirmPrepItems();await reviewOrders();await confirmPrepItems();await resolvePrepConflicts();const holdDraft=new Map();while(await confirmInventory(holdDraft)==='hold'){await reviewOrders();await confirmPrepItems();await resolvePrepConflicts();}if(Object.values(invPlan).some(v=>v.conflict||(v.shortage&&!invAllowedShortage(v))))throw Error('재고 통합 또는 배송지 부족 확인 필요');renderPreview(false);const {prepXlsx:x}=await chrome.storage.local.get('prepXlsx');if(!x||x.count!==rows.length-1||x.base!==base)throw Error('⑦번에서 자동 변환한 현재 XLSX가 필요합니다.');const [d]=await chrome.downloads.search({id:x.id});if(d?.state!=='complete'||d.exists===false)throw Error('XLSX 저장 미확인');const now=new Date(),date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');status('차용결제리스트 통합 PDF 저장 및 자동 인쇄 중');const area=$('printarea');await saveReviewSnapshot(d.filename);const html=documentHTML('combined',await combinedPreparationMarkup(area,d.filename,{replaceUnconfirmedOverlap:true}));const r=await chrome.runtime.sendNativeMessage('com.commerce88.prepare',{action:'pack',xlsx:d.filename,html,print:true,kind:'combined',date,additional:additionalRun});if(!r?.ok)throw Error(r?.error||'인쇄 도우미 응답 없음');await saveReviewSnapshot(d.filename);await archiveOutputSafe('combined',d.filename,r.pdf,area.querySelector('#prepDocument').outerHTML+area.querySelector('#packingDocument').outerHTML);if(!String(r.printStatus).startsWith('print command issued'))throw Error(r.printStatus);status('통합 PDF 저장 및 인쇄 요청 완료\n'+r.pdf+' / '+r.printStatus);}catch(e){status('인쇄 중단: '+e.message+' — 이미 출력된 문서는 중복 인쇄 주의');if(automatic)throw e;}finally{setLocalBusy(false);$('printPack').disabled=autoBusy;}}
++async function printPacking(automatic=false){if(finalBatch())throw Error('이미 재고 확정된 동일 작업 — 주문 및 출력에서 기존 PDF를 사용하세요');if(localBusy)throw Error('다른 파일 작업 진행 중');if(reviewOffline)throw Error('복원한 편집 자료는 PDF 전용 버튼을 사용하세요');setLocalBusy(true);$('printPack').disabled=true;try{await refreshCurrentPrepRules();if(automatic){
++ const held=await loadOrderHolds();
++ for(const row of rows.slice(1))if(Object.hasOwn(held,holdOrderId(row)))soldRows.add(row);
++}
++await confirmPacking();await confirmPrepItems();
++if(!automatic){await reviewOrders();await confirmPrepItems();}
++await resolvePrepConflicts();
++const holdDraft=new Map();while(await confirmInventory(holdDraft,automatic)==='hold'){await reviewOrders();await confirmPrepItems();await resolvePrepConflicts();}if(Object.values(invPlan).some(v=>v.conflict||(v.shortage&&!invAllowedShortage(v))))throw Error('재고 통합 또는 배송지 부족 확인 필요');renderPreview(false);const {prepXlsx:x}=await chrome.storage.local.get('prepXlsx');if(!x||x.count!==rows.length-1||x.base!==base)throw Error('⑦번에서 자동 변환한 현재 XLSX가 필요합니다.');const [d]=await chrome.downloads.search({id:x.id});if(d?.state!=='complete'||d.exists===false)throw Error('XLSX 저장 미확인');const now=new Date(),date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');status('차용결제리스트 통합 PDF 저장 및 자동 인쇄 중');const area=$('printarea');await saveReviewSnapshot(d.filename);const html=documentHTML('combined',await combinedPreparationMarkup(area,d.filename,{replaceUnconfirmedOverlap:true}));const r=await chrome.runtime.sendNativeMessage('com.commerce88.prepare',{action:'pack',xlsx:d.filename,html,print:true,kind:'combined',date,additional:additionalRun});if(!r?.ok)throw Error(r?.error||'인쇄 도우미 응답 없음');await saveReviewSnapshot(d.filename);await archiveOutputSafe('combined',d.filename,r.pdf,area.querySelector('#prepDocument').outerHTML+area.querySelector('#packingDocument').outerHTML);if(!String(r.printStatus).startsWith('print command issued'))throw Error(r.printStatus);status('통합 PDF 저장 및 인쇄 요청 완료\n'+r.pdf+' / '+r.printStatus);}catch(e){status('인쇄 중단: '+e.message+' — 이미 출력된 문서는 중복 인쇄 주의');if(automatic)throw e;}finally{setLocalBusy(false);$('printPack').disabled=autoBusy;}}
+ document.addEventListener('88-prep-pane',e=>{if(e.detail==='products')renderPrepManager();else if(e.detail==='stock')renderInventory();});
+ $('printPack').onclick=()=>printPacking().catch(e=>status(e.message));sharedBoot().then(()=>init()).then(()=>{readyForAuto=true;void consumePickedRequest();return consumeAutoLaunch();}).catch(e=>status(e.message));
+@@ -291,10 +298,28 @@
+  }
+ }
+-async function confirmInventory(holdDraft=new Map()){invPlan={};if(!invEnabled){recalcReviewPlan();return;}const summary=prepSummary(prepWorkRows(),prepSettings,resolved,r=>soldRows.has(r)),items=summary.items.filter(g=>g.active),unknown=summary.unknown;const inventory=inventoryGroups();if(unknown.length||items.some(g=>g.invalid))throw Error('물품 집계 미확정 — 재고 계산 전 확인 필요');if(!items.length)return;const target=$('invPending');target.innerHTML=`<div class="modal-table-wrap"><table class="modal-inv"><thead><tr><th>상품 / 규격</th><th>포장 필요량</th><th>현재 재고</th><th>실제 챙길 수량</th><th>계산 결과</th></tr></thead><tbody>${items.map((g,i)=>{const v=inventory.get(invKey(g)),draft=holdDraft.get(invKey(g));return `<tr><td><strong>${esc(g.key)}</strong><small>${esc(g.label)} · ${esc(g.unit)}${g.boxCount?' ('+g.boxCount+'통/BOX)':''}</small></td><td>${esc(g.need)}</td><td><input aria-label="현재 재고" data-stock="${i}" value="${esc(invMixed(draft?.stock??v?.qty??''))}" placeholder="${v?.conflict?'통합 실재고 필수':'미확인'}">${v?.conflict?`<small>기존 기록: ${v.sources.map(x=>esc(x.value.variant+' '+(x.value.qty??'미확인')+' '+x.value.unit)).join(' / ')} · 합산하지 말고 실제 총량 입력</small>`:''}</td><td><input aria-label="실제 챙길 수량" data-bring="${i}" value="${esc(invMixed(draft?.need===g.need?draft.bring:''))}" placeholder="자동"></td><td><span data-left="${i}"></span></td></tr>`;}).join('')}</tbody></table></div>`;function calc(i){const g=items[i],a=target.querySelector(`[data-stock="${i}"]`).value.trim(),b=target.querySelector(`[data-bring="${i}"]`).value.trim();if(!a){if(inventory.get(invKey(g))?.conflict)throw Error('통합 실재고를 입력하세요: '+g.key);if(b)throw Error('배송지 재고를 먼저 입력하세요');return null;}const v=invCalculate(g,a,b||null);if(v.shortage&&!invAllowedShortage(v))throw Error('준비량 부족: '+g.key);return {...v,confirmedAt:new Date().toISOString(),explicitBring:b!==''};}const refresh=()=>items.forEach((g,i)=>{try{const v=calc(i);target.querySelector(`[data-left="${i}"]`).textContent=v?'챙길 '+invMixed(v.bring)+' · '+invPlanResult(v,g):'재고 미확인 · 기본 '+g.bring;}catch(e){target.querySelector(`[data-left="${i}"]`).textContent=e.message;}});target.oninput=refresh;refresh();$('invError').textContent='';const d=$('invDialog');const t=await chrome.tabs.getCurrent();if(t)await chrome.tabs.update(t.id,{active:true});return await new Promise((resolve,reject)=>{d.onclose=()=>reject(Error('재고 확인 취소'));$('invHoldReview').onclick=()=>{for(const [i,g] of items.entries())holdDraft.set(invKey(g),{need:g.need,stock:target.querySelector(`[data-stock="${i}"]`).value.trim(),bring:target.querySelector(`[data-bring="${i}"]`).value.trim()});d.onclose=null;d.close();resolve('hold');};$('invApply').onclick=async()=>{const button=$('invApply');if(button.disabled)return;button.disabled=true;try{const plan={},stockEdits=[];items.forEach((g,i)=>{const v=calc(i);if(!v)return;const k=invKey(g),old=inventory.get(k);plan[k]=v;if(old?.configConflict)throw Error('상품 분류 충돌을 먼저 해결하세요: '+g.key);
++async function confirmInventory(holdDraft=new Map(),automatic=false){
++ invPlan={};
++ if(!invEnabled){recalcReviewPlan();return;}
++ const summary=prepSummary(prepWorkRows(),prepSettings,resolved,r=>soldRows.has(r));
++ const active=summary.items.filter(g=>g.active),inventory=inventoryGroups();
++ if(summary.unknown.length||active.some(g=>g.invalid))throw Error('물품 집계 미확정 — 재고 계산 전 확인 필요');
++ const plan={},items=[];
++ for(const g of active){
++  const key=invKey(g),current=inventory.get(key);
++  if(automatic&&!holdDraft.has(key)&&current?.qty!=null&&current.qty!==''&&!current.conflict){
++   try{
++    const calculated=invCalculate(g,current.qty);
++    if(!calculated.shortage&&calculated.bring==='0'){plan[key]=calculated;continue;}
++   }catch{/* Show an editable exception for an unsupported saved quantity. */}
++  }
++  items.push(g);
++ }
++ if(!items.length){invPlan=plan;return;}
++ const target=$('invPending');target.innerHTML=`<div class="modal-table-wrap"><table class="modal-inv"><thead><tr><th>상품 / 규격</th><th>포장 필요량</th><th>현재 재고</th><th>실제 챙길 수량</th><th>계산 결과</th></tr></thead><tbody>${items.map((g,i)=>{const v=inventory.get(invKey(g)),draft=holdDraft.get(invKey(g));return `<tr><td><strong>${esc(g.key)}</strong><small>${esc(g.label)} · ${esc(g.unit)}${g.boxCount?' ('+g.boxCount+'통/BOX)':''}</small></td><td>${esc(g.need)}</td><td><input aria-label="현재 재고" data-stock="${i}" value="${esc(invMixed(draft?.stock??v?.qty??''))}" placeholder="${v?.conflict?'통합 실재고 필수':'미확인'}">${v?.conflict?`<small>기존 기록: ${v.sources.map(x=>esc(x.value.variant+' '+(x.value.qty??'미확인')+' '+x.value.unit)).join(' / ')} · 합산하지 말고 실제 총량 입력</small>`:''}</td><td><input aria-label="실제 챙길 수량" data-bring="${i}" value="${esc(invMixed(draft?.need===g.need?draft.bring:''))}" placeholder="자동"></td><td><span data-left="${i}"></span></td></tr>`;}).join('')}</tbody></table></div>`;function calc(i){const g=items[i],a=target.querySelector(`[data-stock="${i}"]`).value.trim(),b=target.querySelector(`[data-bring="${i}"]`).value.trim();if(!a){if(inventory.get(invKey(g))?.conflict)throw Error('통합 실재고를 입력하세요: '+g.key);if(b)throw Error('배송지 재고를 먼저 입력하세요');return null;}const v=invCalculate(g,a,b||null);if(v.shortage&&!invAllowedShortage(v))throw Error('준비량 부족: '+g.key);return {...v,confirmedAt:new Date().toISOString(),explicitBring:b!==''};}const refresh=()=>items.forEach((g,i)=>{try{const v=calc(i);target.querySelector(`[data-left="${i}"]`).textContent=v?'챙길 '+invMixed(v.bring)+' · '+invPlanResult(v,g):'재고 미확인 · 기본 '+g.bring;}catch(e){target.querySelector(`[data-left="${i}"]`).textContent=e.message;}});target.oninput=refresh;refresh();$('invError').textContent='';const d=$('invDialog');const t=await chrome.tabs.getCurrent();if(t)await chrome.tabs.update(t.id,{active:true});return await new Promise((resolve,reject)=>{d.onclose=()=>reject(Error('재고 확인 취소'));$('invHoldReview').onclick=()=>{for(const [i,g] of items.entries())holdDraft.set(invKey(g),{need:g.need,stock:target.querySelector(`[data-stock="${i}"]`).value.trim(),bring:target.querySelector(`[data-bring="${i}"]`).value.trim()});d.onclose=null;d.close();resolve('hold');};$('invApply').onclick=async()=>{const button=$('invApply');if(button.disabled)return;button.disabled=true;try{const confirmedPlan={...plan},stockEdits=[];items.forEach((g,i)=>{const v=calc(i);if(!v)return;const k=invKey(g),old=inventory.get(k);confirmedPlan[k]=v;if(old?.configConflict)throw Error('상품 분류 충돌을 먼저 해결하세요: '+g.key);
+ // The first popup establishes the physical count BEFORE picking. A later edit in product/stock management remains final.
+ // Never deduct the planned picking quantity here: only the confirmed stock count is stored.
+ const previous=old?.qty??'',confirmed=invText(invRat(v.stock));
+ if(old?.conflict||String(previous)!==confirmed){stockEdits.push({k,g,old,confirmed,at:v.confirmedAt});}
+-});if(Object.values(plan).some(invAllowedShortage)&&!confirm('준비량이 부족합니다. 부족 주문을 제외하려면 취소 후 배송보류 선택을 누르세요. 실제로 전량 포장 가능한 경우(별도 확보 등)에만 확인을 누르세요.'))return;
++});if(Object.values(confirmedPlan).some(invAllowedShortage)&&!confirm('준비량이 부족합니다. 부족 주문을 제외하려면 취소 후 배송보류 선택을 누르세요. 실제로 전량 포장 가능한 경우(별도 확보 등)에만 확인을 누르세요.'))return;
+ if(stockEdits.length){
+  const live=(await chrome.storage.local.get('prepInventoryV1')).prepInventoryV1||{};
+@@ -315,5 +340,5 @@
+  if(await sharedEnabled())await sharedFlush();
+ }
+-invPlan=plan;d.onclose=null;d.close();resolve();}catch(e){$('invError').textContent=e.message;}finally{button.disabled=false;}};d.showModal();});}
++invPlan=confirmedPlan;d.onclose=null;d.close();resolve();}catch(e){$('invError').textContent=e.message;}finally{button.disabled=false;}};d.showModal();});}
+
+ $('invEnabled').onchange=async()=>{if(autoBusy||localBusy){$('invEnabled').checked=invEnabled;return;}invEnabled=$('invEnabled').checked;await persistInventory();};
+@@ -511,4 +536,5 @@
+  setLocalBusy(true);
+  try{
++  await sharedRequireReady();
+   await loadInventory(false);if(finalBatch()){reviewNotice('이미 재고 확정 완료 — 중복 반영하지 않았습니다.');return;}
+   const index=invHistory.findIndex(sameInventoryBatch),posted=invHistory[index];
+@@ -528,13 +554,34 @@
+   // Previously posted but now removed/sold or unit changed: never guess a conversion or restore old stock automatically.
+   for(const [k,p] of Object.entries(posted?.plan||{})){const n=canonicalStock({...p,qty:p.left??''}),nk=JSON.stringify([n.name,n.variant,n.unit]);if(!items.has(nk))items.set(nk,{key:n.name,label:n.variant,unit:n.unit,boxCount:n.boxCount,type:n.type});}
+-  const records=[...items].map(([k,g])=>{const current=groups.get(k),after=invPlan[k],before=posted?.plan?.[k],suggest=posted?.inventoryApplied?invFinalizeSuggestion(before,after,current,posted.at):(after&&!after.shortage&&!after.conflict&&after.left!=null?after.left:null),physical=!!posted?.inventoryApplied&&!!current&&!current.conflict&&current.qty!==''&&(current.adjustments||[]).some(a=>Date.parse(a.at)>Date.parse(posted.at));if(current?.configConflict)throw Error('상품 분류·BOX 구성 충돌을 먼저 해결하세요: '+g.key);return {k,g,current,after,suggest:physical?current.qty:suggest,physical};});
+-  const d=$('inventoryFinalDialog'),target=$('inventoryFinalRows');$('inventoryFinalError').textContent='';
+-  target.innerHTML=records.map(({g,current,after,suggest,physical},i)=>`<tr><td>${esc(g.key)}<br><small>${esc(g.label)} · ${esc(g.unit)}</small></td><td>${esc(invMixed(current?.qty??'미확인'))}</td><td>${esc(after?.shortage?'부족 '+(after.shortageQty||'확인'):invMixed(after?.left??'미확인'))}</td><td><input data-final-qty="${i}" value="${esc(invMixed(suggest??''))}" placeholder="실제 남은 총량 필수" ${physical?'readonly':''}><small>${physical?'최신 실재고 유지':suggest==null?'직접 확인 필요':'예상 잔여 자동 제안'}</small></td></tr>`).join('');
+-  await new Promise(resolve=>{d.onclose=()=>resolve();$('inventoryFinalApply').onclick=async()=>{const btn=$('inventoryFinalApply');if(btn.disabled)return;btn.disabled=true;try{
++  const records=[...items].map(([k,g])=>{
++   const current=groups.get(k),after=invPlan[k],before=posted?.plan?.[k];
++   if(current?.configConflict)throw Error('상품 분류·BOX 구성 충돌을 먼저 해결하세요: '+g.key);
++   const initial=canonicalPrior(latest.plan,k);
++   const revisedStock=initial?.explicitBring&&current?.qty!=null&&current.qty!==''&&
++    initial.stock!==invText(invRat(current.qty))&&
++    (current.adjustments||[]).some(a=>Date.parse(a.at)>Date.parse(initial.confirmedAt||latest.at));
++   const physical=!!posted?.inventoryApplied&&!!current&&!current.conflict&&current.qty!=null&&current.qty!==''&&
++    (current.adjustments||[]).some(a=>Date.parse(a.at)>Date.parse(posted.at));
++   let closing=null;
++   if(physical)closing=current.qty;
++   else if(posted?.inventoryApplied)closing=invFinalizeSuggestion(before,after,current,posted.at);
++   else if(!revisedStock&&!current?.conflict&&current?.qty!=null&&current.qty!==''&&
++    after?.stock===invText(invRat(current.qty)))closing=after.left;
++   return {k,g,current,after,closing,physical};
++  });
++  const exceptions=records.filter(r=>r.closing==null);
++  async function saveFinalCounts(counts){
+    const snapshot=await chrome.storage.local.get(['prepInventoryV1','prepLatestReview']),live=snapshot.prepInventoryV1||{};
+    if(snapshot.prepLatestReview?.base!==base||snapshot.prepLatestReview?.at!==latest.at)throw Error('다른 창에서 작업자료가 변경되었습니다. 다시 불러오세요.');
+    if(!invEqual(live.stocks||{},invState)||!invEqual(live.history||[],invHistory))throw Error('다른 창에서 재고가 변경되었습니다. 닫고 다시 확정하세요.');
+    const stocks={...invState},finalCounts={},now=new Date().toISOString();
+-   for(const [i,{k,g,current,physical}] of records.entries()){const raw=target.querySelector(`[data-final-qty="${i}"]`).value.trim();if(raw==='')throw Error('실제 남은 재고 입력 필요: '+g.key);const qty=invText(invRat(raw));if(physical){finalCounts[k]=qty;continue;}for(const x of current?.sources||[])delete stocks[x.key];stocks[k]={...stocks[k],name:g.key,variant:g.label,unit:g.unit,type:g.type,boxCount:g.boxCount||0,qty,at:new Date().toLocaleString(),adjustments:[...(current?.adjustments||[]),{from:current?.qty??'',to:qty,at:now,reason:'재고 확정',base}]};finalCounts[k]=qty;}
++   for(const {k,g,current,closing,physical} of records){
++    const raw=closing??counts.get(k);
++    if(raw==null||raw==='')throw Error('실제 남은 재고 입력 필요: '+g.key);
++    const qty=invText(invRat(raw));finalCounts[k]=qty;
++    if(physical)continue;
++    for(const x of current?.sources||[])delete stocks[x.key];
++    stocks[k]={...stocks[k],name:g.key,variant:g.label,unit:g.unit,type:g.type,boxCount:g.boxCount||0,qty,at:new Date().toLocaleString(),adjustments:[...(current?.adjustments||[]),{from:current?.qty??'',to:qty,at:now,reason:'재고 확정',base}]};
++   }
+    renderPreview(false);const markup=$('printarea').innerHTML,history=invHistory.slice();
+    const entry={...posted,base,at:posted?.at||latest.at,orders:active,additional:additionalRun,inventoryApplied:true,plan:posted?.plan||invPlan,finalizedAt:now,finalPlan:invPlan,finalCounts,preparationConfirmed:true};
+@@ -542,6 +589,22 @@
+    const confirmedArchive=historyMakeRecord('confirmed',reviewXlsx,null,markup,now);
+    await chrome.storage.local.set({[historyArchiveKey(confirmedArchive)]:confirmedArchive,prepInventoryV1:{stocks,history,enabled:invEnabled},prepLatestReview:{rows,base,prepExcludedIds:[...prepExcludedIds],path:reviewXlsx,additional:additionalRun,overrides:rows.slice(1).map(r=>reviewOverrides.get(r)||null),sold:rows.slice(1).map(r=>soldRows.has(r)),plan:invPlan,frozenMarkup:markup,at:now}});
+-   invState=stocks;invHistory=history;frozenMarkup=markup;renderPreview(false);reviewNotice('재고 확정 완료 · 이후 실재고 수정은 다음 작업부터 적용 · 재전송 없음');$('invStatus').textContent='재고 확정 완료';d.close();
+-  }catch(e){$('inventoryFinalError').textContent=e.message;}finally{btn.disabled=false;}};d.showModal();});
++   invState=stocks;invHistory=history;frozenMarkup=markup;
++   await sharedFlush();
++   renderPreview(false);reviewNotice('재고 확정 완료 · 다음 작업에 잔량 자동 적용 · 재전송 없음');$('invStatus').textContent='재고 확정 완료';
++  }
++  function commitFinal(counts){
++   const save=()=>saveFinalCounts(counts);
++   return typeof navigator.locks?.request==='function'?navigator.locks.request('88-physical-stock',save):save();
++  }
++  if(!exceptions.length){await commitFinal(new Map());return;}
++  const d=$('inventoryFinalDialog'),target=$('inventoryFinalRows');$('inventoryFinalError').textContent='';
++  target.innerHTML=exceptions.map(({g,current,after},i)=>`<tr><td>${esc(g.key)}<br><small>${esc(g.label)} · ${esc(g.unit)}</small></td><td>${esc(invMixed(current?.qty??'미확인'))}</td><td>${esc(invMixed(after?.left??'미확인'))}</td><td><input data-final-qty="${i}" placeholder="실제 남은 총량 필수"></td></tr>`).join('');
++  await new Promise(resolve=>{d.onclose=()=>resolve();$('inventoryFinalApply').onclick=async()=>{
++   const btn=$('inventoryFinalApply');if(btn.disabled)return;btn.disabled=true;
++   try{
++    const counts=new Map(exceptions.map(({k},i)=>[k,target.querySelector(`[data-final-qty="${i}"]`).value.trim()]));
++    await commitFinal(counts);d.close();
++   }catch(e){$('inventoryFinalError').textContent=e.message;}finally{btn.disabled=false;}
++  };d.showModal();});
+  }finally{setLocalBusy(false);}
+ }
