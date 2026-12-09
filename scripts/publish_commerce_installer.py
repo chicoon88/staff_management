@@ -35,6 +35,61 @@ def version_digits(text):
         fail("Invalid extension version: " + text)
     return "".join(parts)
 
+def sync_installer_versions(path):
+    """Normalize install.ps1 to the versions in the two extension manifests.
+
+    This runs automatically before packaging is published. It never alters
+    PREPARE/SHIPPING payload files or their checksum manifest.
+    """
+    import tempfile
+    with zipfile.ZipFile(path) as source:
+        prepare = json.loads(source.read("88_PREPARE/extension/manifest.json"))["version"]
+        shipping = json.loads(source.read("88_SHIPPING/extension/manifest.json"))["version"]
+        manifest = json.loads(source.read("_INSTALLER/integrity.json"))
+        if manifest.get("prepare") != prepare or manifest.get("shipping") != shipping:
+            fail("Extension manifests and checksum manifest disagree")
+        raw = source.read("_INSTALLER/install.ps1")
+        bom = b"\\xef\\xbb\\xbf" if raw.startswith(b"\\xef\\xbb\\xbf") else b""
+        script = raw.decode("utf-8-sig")
+        old_prepare = re.search(r"@\\('88_PREPARE','(\\d+\\.\\d+\\.\\d+)'\\)", script)
+        old_shipping = re.search(r"@\\('88_SHIPPING','(\\d+\\.\\d+\\.\\d+)'\\)", script)
+        if not old_prepare or not old_shipping:
+            fail("Installer expected version markers not found; cannot auto-sync safely")
+        before_prepare, before_shipping = old_prepare.group(1), old_shipping.group(1)
+        seen = set(re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", script))
+        if seen != {before_prepare, before_shipping}:
+            fail("Installer contains unexpected extra hardcoded versions")
+        if before_prepare == prepare and before_shipping == shipping:
+            return False
+        if before_prepare == before_shipping or prepare == shipping:
+            fail("Overlapping versions: refuse ambiguous auto-sync")
+        script = script.replace(before_prepare, "__88_PREPARE_VERSION__")
+        script = script.replace(before_shipping, "__88_SHIPPING_VERSION__")
+        script = script.replace("__88_PREPARE_VERSION__", prepare)
+        script = script.replace("__88_SHIPPING_VERSION__", shipping)
+        if set(re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", script)) != {prepare, shipping}:
+            fail("Installer auto-sync validation failed")
+        # Construct a full replacement ZIP, preserving payload names and metadata.
+        folder = tempfile.mkdtemp(prefix="88_installer_sync_")
+        target = Path(folder) / path.name
+        try:
+            with zipfile.ZipFile(target, "w") as output:
+                output.comment = source.comment
+                for item in source.infolist():
+                    content = (bom + script.encode("utf-8")) if item.filename == "_INSTALLER/install.ps1" else source.read(item.filename)
+                    output.writestr(item, content)
+            verify(target)
+            os.replace(target, path)
+        finally:
+            try:
+                if target.exists():
+                    target.unlink()
+                Path(folder).rmdir()
+            except OSError:
+                pass
+    return True
+
+
 def verify(path):
     match = NAME.fullmatch(path.name)
     if not match:
@@ -112,7 +167,10 @@ def main():
     path = Path(sys.argv[1])
     if not path.is_file() or not 1000 <= path.stat().st_size <= 50 * 1024 * 1024:
         fail("ZIP is missing or outside allowed size")
+    synced = sync_installer_versions(path)
     prep, ship = verify(path)
+    if synced:
+        print("AUTO-SYNCED install.ps1 versions to", prep, ship)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("SUPABASE_PUBLISHABLE_KEY") or os.environ.get("SUPABASE_ANON_KEY")
