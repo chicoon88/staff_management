@@ -1,3 +1,12 @@
+# 최신 설치본 R11 — 로젠 수기 분할배송 송장 인식 (2026-12-11)
+- **최신** PREPARE 0.90.29 R11 / SHIPPING 0.46.3, 서버 릴리스 ID19 revision11, 전체 독립 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R11.zip` (517789 bytes, SHA256 `4b4362ad93fa6757a0d32faa5c77b9ff1703c381339f43855bd366bdf894887c`).
+- **발생**: 12/10 로젠 출력완료 17건 중 주문번호 형식 불일치 1건으로 `logenAudit` 중단. 사용자가 뉴케어 2박스 무게로 인해 1건을 별도 수기 송장 발행한 사실 확인. 그 송장이 문제 행인지 주문번호 실물 직접 확인은 미완료.
+- **해결**: 출력완료이고 11자리 유효 운송장번호·접수일이 정상인 비표준 주문번호 행은 수기 송장으로 따로 분류하고 기존/신규 카페24 대조에서 제외. 로젠 송장 자체를 삭제하거나 재등록하지 않음. 원주문 매칭·중복 전송·중복 송장 번호는 기존 엄격한 확인 유지, 불명확한 원주문 수기 라벨은 안전 중단.
+- **R10 유지**: 모든 PC는 서버 최신 자료 우선, 로컬 데이터 자동 안전 백업, 진행 중 작업 덮어쓰기 금지. SHIPPING 0.46.3과 재고/포장/주문 수집·자동계산 코드 유지. 기존 데이터 rev282/저널155 건 건드리지 않음.
+- **변경 파일 6개**: logen_audit.js, PREPARE manifest.json, PREPARE panel.html, _INSTALLER/install.ps1(리비전 표시), README_FIRST.txt, _INSTALLER/integrity.json. 그 외 ZIP 52파일 원본 바이트 동일.
+- **검증**: JS 문법/수기 송장 및 안전차단 모의 검사/ZIP CRC·SHA/서버 릴리스 해시 성공. 실제 로젠 화면 17행 대조 및 Windows 설치는 **미검증**. 현장 검증 전 자동화 결과를 성공 확정하지 않음.
+- 상세: `docs/88_COMMERCE_WORKLOG.md` R11 항목.
+
 # 최신 설치본 R10 — 서버 우선 PC 전환 동기화 (2026-12-11)
 - **배포**: PREPARE 0.90.29 R10 / SHIPPING 0.46.3, 서버 최신 설치 release ID18 revision 10. 전체 독립 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R10.zip` 505370 bytes / SHA256 `2f11c2141bc04805e9295220bc52fbc7d287bc3c7c640bd288c34cc97b0bc495`.
 - **목적**: A/B 여러 PC에서 로컬에 오래된 확정 기록이 있어도 **서버 최신 스냅샷을 기준으로 연결**. 2026-12-10 정상 작업 서버 snapshot rev270 보존. 기존 R9의 로컬/서버 내용 차이 발생 시 강제 중단하는 `sharedReconcile`을 변경. 유휴 PC만 서버 스냅샷 자동 수신; 변경 전 로컬 자료는 `sharedLocalSafetyBackupV10:timestamp` 키로 백업하고 적용 해시 검증. 로컬→서버 자동 업로드 분기 제거. 진행 중인 prepJob/autoBusy 등은 차단. 서버 롤백 감지 및 이력 손실 방지 제약 유지.
