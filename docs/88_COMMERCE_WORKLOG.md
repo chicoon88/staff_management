@@ -155,3 +155,14 @@
 - 원인 후보 확인: 기존 대시보드 자동 탐색은 화면 진입 시 즉시 및 700ms 뒤 총 2회뿐이고, connect는 ID 감지 전 입력값을 검사하여 중단될 수 있었음. 실제 PC 메시지 누락 원인은 아직 현장 미확인.
 - index.html commit 499ee24a22b93087784b9038243fd8c585349319: 초기 announce를 UI 생성 전에도 보존, 최대 8회/300ms 간격 자동 검색, 동시에 들어온 검색 요청 공유, 확장 연결/조회 실행 전 탐색 대기, 자동 확인 ID 우선 적용, 자동 감지 실패 시 기존 수동 입력 예외 경로 유지. 같은 ID 반복 안내 방지. 기존 허용 버전·외부 메시지 인증·업무 로직 변경 없음. R9 통합 ZIP ID17 그대로.
 - JS 파싱 및 모의 브라우저 지연 announce(4번째 요청 응답), 동시 요청 공유, 사용자 PC ID 자동 입력 테스트 통과. 실제 사용자 Chrome 및 공통 서버 연결 미검증. 이미 열린 탭은 닫고 새로 열어 현장 검증 필요. Chrome 사이트 접근/활성화 문제는 대시보드에서 우회하지 않음.
+
+
+## 2026-12-11 — R10 다중 PC 서버 우선 동기화 통합 ZIP 발행
+- **사용자 확정**: 2026-12-10 정상 작업한 서버 공통자료(버전 270)를 유일한 최신 기준본으로 사용. PC가 바뀌어도 로컬에 남은 오래된 기록 때문에 연결을 차단하지 않고 서버 기준으로 이어서 작업. 버튼 "이 PC 자료를 공통 기준본으로 최초 등록"은 사용하지 않음.
+- **원인**: R9 `shared_bridge.js`의 `sharedReconcile(result)`가 서버와 PC가 모두 달라지면 항상 "서버와 현재 PC에 서로 다른 미저장 작업"을 표시하며 차단. 서버 최신 기준을 조회해도 유휴 PC에 적용하지 못함.
+- **R10 수정**: 유휴 PC는 서버 최신 스냅샷을 `sharedApply`로 수신하고, 적용 전 상이한 로컬 자료를 `sharedLocalSafetyBackupV10:<timestamp>`로 자동 백업, 적용 후 해시 일치 검증. 기존 로컬 데이터를 서버에 자동 업로드하는 분기 제거. `prepJob.running`, `prepAutoActive`, `autoBusy/localBusy` 및 적용 중 상태는 적용 차단. 로컬 마지막 동기화 버전보다 서버 버전이 낮으면 기존 안전차단 유지. 로컬에만 있던 이전 송장/준비 확정 기록은 백업 안내.
+- **변경 6파일**: `88_PREPARE/extension/shared_bridge.js`, `manifest.json`(version_name=0.90.29 R10), `panel.html`(표시문구), `_INSTALLER/install.ps1`(리비전 표시만), `README_FIRST.txt`, `_INSTALLER/integrity.json`. ZIP 내 그 외 52개 파일의 원본 압축 엔트리와 로컬 헤더 바이트 동일; SHIPPING 0.46.3 전부 변경 없음.
+- **배포**: 전체 독립 통합 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R10.zip`, 서버 `commerce_installer_releases.id=18`, `release_revision=10`, 505370 bytes, SHA256 `2f11c2141bc04805e9295220bc52fbc7d287bc3c7c640bd288c34cc97b0bc495`; R9 ID17 보존. 서버 저널 ID47.
+- **검증**: 원본 58개 ZIP 파일 보존, 중앙디렉터리·변경 stored CRC32·세 파일 SHA256과 integrity 체크섬 일치, bridge JS 구문 통과, 무변경 52개 엔트리 바이트 일치, DB 저장 ZIP SHA/길이 검증, 서버 최신 릴리스 ID18 확인. 모의 5상황(PC 구본 수신/진행 중 작업 차단/동일 자료 연결/서버 과거 버전 차단/PC 보호 기록 백업 알림) 통과.
+- **현장 미검증**: 사용자 Windows 설치, 크롬 확장 두 개 새로고침, B→A PC 전환 시 실제 서버 동기화 완료, 주문·송장·재고 end-to-end 회귀 테스트. 코드 정적 검증을 현장 성공으로 주장하지 않음.
+- **운영 자료 불변**: `commerce_auto_shared_state` revision 270, 송장 저널 155건, 2026-12-10 16:19 KST 최신 저장 시각 변경 없음.
