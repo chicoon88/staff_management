@@ -166,3 +166,14 @@
 - **검증**: 원본 58개 ZIP 파일 보존, 중앙디렉터리·변경 stored CRC32·세 파일 SHA256과 integrity 체크섬 일치, bridge JS 구문 통과, 무변경 52개 엔트리 바이트 일치, DB 저장 ZIP SHA/길이 검증, 서버 최신 릴리스 ID18 확인. 모의 5상황(PC 구본 수신/진행 중 작업 차단/동일 자료 연결/서버 과거 버전 차단/PC 보호 기록 백업 알림) 통과.
 - **현장 미검증**: 사용자 Windows 설치, 크롬 확장 두 개 새로고침, B→A PC 전환 시 실제 서버 동기화 완료, 주문·송장·재고 end-to-end 회귀 테스트. 코드 정적 검증을 현장 성공으로 주장하지 않음.
 - **운영 자료 불변**: `commerce_auto_shared_state` revision 270, 송장 저널 155건, 2026-12-10 16:19 KST 최신 저장 시각 변경 없음.
+
+
+## 2026-12-11 — R11 로젠 수기 분할배송 출력완료 1건 대조 오류 수정
+- **현장 제보/진단**: 2026-12-11 12:40 KST 전체 자동화 `logenAudit` 중단. 12/10 로젠 건수 deleted 15, printed 17, unprinted 0. 출력완료 IBSheet 17행 전부 읽혔으나 `invalidOrders=1`, `invalidInvoices=0`, `missingPrinted=0`, `invalidDates=0`라서 전체 검증 실패.
+- **사용자 설명**: 12/10 뉴케어 2BOX 주문은 무거워서 기사님이 못 가져가, 분할 배송용 1건을 엑셀로 수기 등록. 수기 송장의 비표준 카페24 주문번호가 위 1건일 개연성 큼. 단, 진단은 실패행의 실제 주문번호/수령인을 덤프하지 않아 실물 송장과 완전 대조 미완료.
+- **R11 변경**: `88_PREPARE/extension/logen_audit.js`에서 출력완료 + 유효한 11자리 운송장 + 주문번호가 `YYYYMMDD-XXXXXXX` 형식이 아닌 행을 수기 등록 송장으로 분리하고 `manualPrinted`/진단 건수 기록. 유효 원주문번호 행만 카페24 `registered/pending` 대조에 사용. 원주문으로 자동 매칭하거나 신규 주문을 임의 추가하지 않음. 비출력행 주문번호 오류, 송장번호 형식·누락, 접수일 불일치, IBSheet 전체 행·건수 대조, 중복 원주문, 중복 운송장 차단 유지. 수기 라벨에 카페24 주문번호가 일부 포함되지만 해당 원주문 원본 행이 없다면 안전 차단.
+- **변경파일 6개만**: `88_PREPARE/extension/logen_audit.js`, `manifest.json`(0.90.29 R11 라벨), `panel.html`(R11 라벨), `_INSTALLER/install.ps1`(R11 배너·결과 리비전), `README_FIRST.txt`, `_INSTALLER/integrity.json`. 원본 R10의 나머지 ZIP 52개 엔트리 압축 데이터·로컬 헤더 바이트 동일. SHIPPING 0.46.3, shared_bridge.js R10 서버 우선 동기화, PREPARE 주문/재고 로직 변경 없음.
+- **배포**: 전체 독립 ZIP 58파일, `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R11.zip`; release ID **19**, revision **11**, 크기 **517789 bytes**, SHA256 **4b4362ad93fa6757a0d32faa5c77b9ff1703c381339f43855bd366bdf894887c**. R10 ID18/R9 ID17 보존.
+- **정적 검증**: JS 구문 파싱, 수기 출력완료행 별도 집계, 빈 주문번호 수기행 별도 집계, 동일 운송장 중복 차단, 수기 라벨과 원주문 중복 가능성 차단, 미출력 비표준 주문 차단, 원주문 중복 차단, 원래 송장·날짜·전체건수 검사 유효 유지. ZIP 중앙디렉터리·stored CRC32, 수정 checksum 세 파일 DB SHA 일치, 미수정 52개 파일 raw ZIP 엔트리 동일, DB ZIP SHA/크기 재검증 통과.
+- **현장 미검증**: 사용자 Windows 설치/Chrome 리로드, 실제 12/10 로젠 출력완료 17행에서 수기 1행 정확한 식별, 전체 자동화 추적 및 중복 무발생. 이 검증 전에는 송장 전송 완료로 기록 금지.
+- **운영 자료 보호**: 당시 `commerce_auto_shared_state` rev282/SHIPPING 저널155건; R11 발행 과정에서 기존 주문·송장·재고 데이터 수정하지 않음.
