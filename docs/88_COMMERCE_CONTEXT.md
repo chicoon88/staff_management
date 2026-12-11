@@ -1,5 +1,5 @@
 # 최신 설치본 R10 — 서버 우선 PC 전환 동기화 (2026-12-11)
-- **배포**: PREPARE 0.90.29 R10 / SHIPPING 0.46.3, 서버 최신 설치 release ID18 revision 10. 전체 독립 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R10.zip` 505370 bytes / SHA256 `2f11c2141bc04805e9295220bc52fbc7d287bc3c7a6ac97b0bc495`.
+- **배포**: PREPARE 0.90.29 R10 / SHIPPING 0.46.3, 서버 최신 설치 release ID18 revision 10. 전체 독립 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R10.zip` 505370 bytes / SHA256 `2f11c2141bc04805e9295220bc52fbc7d287bc3c7c640bd288c34cc97b0bc495`.
 - **목적**: A/B 여러 PC에서 로컬에 오래된 확정 기록이 있어도 **서버 최신 스냅샷을 기준으로 연결**. 2026-12-10 정상 작업 서버 snapshot rev270 보존. 기존 R9의 로컬/서버 내용 차이 발생 시 강제 중단하는 `sharedReconcile`을 변경. 유휴 PC만 서버 스냅샷 자동 수신; 변경 전 로컬 자료는 `sharedLocalSafetyBackupV10:timestamp` 키로 백업하고 적용 해시 검증. 로컬→서버 자동 업로드 분기 제거. 진행 중인 prepJob/autoBusy 등은 차단. 서버 롤백 감지 및 이력 손실 방지 제약 유지.
 - **변경 파일 6개만**: shared_bridge.js, PREPARE manifest.json(표시 R10), panel.html(라벨), R9 install.ps1(배너/결과 리비전만), README_FIRST.txt, integrity.json. 나머지 52개 ZIP 엔트리 원본 동일, SHIPPING 0.46.3 변경 없음. R9 ID17 및 이전 백업 모두 보존.
 - **검증**: 완전 ZIP 58개, 변경 파일 CRC/SHA, 원본 기타 52개 압축 바이트 동일, JS 구문, PC 연결 5가지 모의 시나리오, 서버 발행 해시 재검증 통과. **Windows 설치/Chrome 실제 양 PC 서버 동기화는 아직 미검증**. 설치 후 반드시 두 확장 새로고침하고 대시보드 새 탭 재접속, 서버 버전과 자료 일치 확인. 서버 기준본 재등록 금지.
