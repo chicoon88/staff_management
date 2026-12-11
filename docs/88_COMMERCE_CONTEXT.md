@@ -1,3 +1,15 @@
+# 최신 배포: 2026-12-11 PREPARE V0.90.29 R13 / SHIPPING V0.46.3
+
+## 2026-12-11 — R13 15분 자동 추적 복구 (재고/주문/인쇄 로직 변경 금지)
+- 현장 검증 실패: 18:54:48 수동 조회 뒤 19:34까지 조회 기록 없음, 서버 rev302, 대기15/완료155건, lease 18:57 만료. 사용자가 수동 조회 도중 로젠 탭을 닫았으므로 No tab with id 오류는 당시 수동 조작 가능성. Chrome 타이머 미발화와 서버 연결 선행 실패는 현장 구분 불가.
+- R13: tracking.js에 15분 Chrome alarm + 1분 watchdog(예약 누락 복구만, 1분마다 업무 실행하지 않음), 동일 예약 유지, 대기/연결 없을 때 중지, 연결 재등록, 자동/수동 시도·종료·실패 기록 로컬 health, 실시간 Chrome 다음 예약 조회. Native wake 오류가 Chrome alarm을 지우지 않음. 기존 trackTab()의 탭 없을 때 자동 새 창, 기존 송장 검증/중복 방지/SHIPPING 처리 유지. 조회 중 닫힌 탭은 다음 예약에서 재시도.
+- shared_writer.js / shared_bridge.js: 만료된 동일 소유자·토큰·revision만 admin RPC commerce_auto_bridge_resume_tracking_r13로 복구(신규 마이그레이션, anon 호출 불가, 관리자 확인, snapshot/revision 불변). 다른 PC의 토큰 자동 탈취 금지, 새 PC는 기존 대시보드의 공통 서버 연결로 명시적 전환. 인증 갱신만으로 기존 PC가 새 작업 토큰을 탈취하지 않도록 분리. 연결 실패 시 같은 토큰은 재시도, 저장 실패는 기존 보호 유지. shared_external.js 상태 조회에 현재 PC alarm/health 전달.
+- 대시보드 index.html commit 569bdce79693103983011289cdfb35c3f93e50ce: 최근 자동/수동 조회 시도 및 종료·오류, 다음 실제 Chrome 알람, ON/OFF/예약 여부, Native 오류 표시. 기존 R12 호환. 
+- 전체 독립 ZIP 58파일, 변경 9개(tracking.js, shared_writer.js, shared_bridge.js, shared_external.js, manifest.json, panel.html, README_FIRST.txt, installer/install.ps1, integrity.json), 나머지 49개 raw record 원본과 동일. R12의 재고 계산/확정, 포장수량, 인쇄 미리보기, 로젠 수기 송장, SHIPPING 전부 그대로. ZIP server release ID21/revision13, 568612 bytes, SHA256 15c10143c9a46cfaefba894ab2c4d014d218d40c75b343b8ecd9bef9eec83fdb, server journal ID50. R12 ID20 보존.
+- 검증: 원본 R12 SHA, 수정 원본 CRC, 변경 JS 4개 구문, 변경 checksum, 전체 ZIP SHA/길이, 무변경 raw records, central 58개, 7개 수정 stored CRC, 모의 테스트 9개(예약 생성·유지·누락 복구·native 실패 독립·연결 해제·재연결·동일 토큰 복구·타 PC 탈취 거부·실패 기록) 통과. RPC SQL 정의/권한 확인. 실제 Chrome 15분 발화/Windows Native host runtime/현장 배송처리 미검증. Chrome 완전 종료 후 Native 권한 오류는 아직 원인 확정 및 현장 해결되지 않음.
+- 사용자 테스트: 기존 작업 종료 후 Chrome 닫고 R13 전체 ZIP 설치, 확장 둘 reload, 대시보드 재접속, 이 PC 공통 서버 연결 1회. 15분 자동추적 ON/실제 예약 시각 확인 후 수동 조회 없이 Chrome/PC 켜둠. 재고 자동 차감은 별도 수정으로 분리; 이번에는 운영 주문/재고 데이터 변경 없음.
+
+---
 # 최신 설치본 R12 — 포장수량 단위 구분 · 실물 인쇄 전 미리보기 (2026-12-11)
 - **발행** PREPARE 0.90.29 R12 / SHIPPING 0.46.3, server release **ID20 revision12**, 독립 전체 ZIP `store_3/88_COMMERCE_UNIFIED_PREPARE09029_SHIPPING0463_R12.zip` (540327 bytes, SHA256 `be9d90887ec71049ea3f74d75134d661b460b482e720307f9bd67b6bc66563ff`).
 - **사용자 현장 사례**: 지마켓 더팜 쑥쑥아르기닌 20g 15포 1개 옵션 3개 주문, 최종 출력 문서 3통 정상. 최초 포장지시 3통을 1개당 기준으로 해석해 9통 첫 출력. **서버 수정**: 스토어3 공통 자료 rev298→299, 해당 옵션 개당 규칙 3통→1통, 주문수량 3개 전체 규칙 3통은 그대로; 다른 원주문·재고·송장저널 155건 전부 보존. PC lease 만료 후 CAS 트랜잭션 수정 및 과거 rev298 자동 보관.
