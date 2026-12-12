@@ -19204,14 +19204,20 @@ function commerceBridgeRuntimeLabel(r){
  const mismatch=!!(expected&&((expectedPrepare&&String(r.version)!==expectedPrepare)||revision!==expected));
  const shipping=Array.isArray(r.shipping)?r.shipping:null;
  const enabled=shipping?shipping.filter(x=>x.enabled):[];
- const shippingOK=!!(shipping&&enabled.length===1&&String(enabled[0].version)===String(latest?.shipping_version||'0.46.3'));
+ const shippingRevision=Number(String(enabled[0]?.versionName||'').match(/\bR(\d+)\b/i)?.[1]||0);
+ const shippingOK=!!(shipping&&enabled.length===1&&String(enabled[0].version)===String(latest?.shipping_version||'0.46.3')&&(expected<16||shippingRevision===expected));
  let label='실행 중 PREPARE V'+actual;
  if(expected)label+=' · 최신 통합 설치 R'+expected+(mismatch?' · 실제 적용 확인 필요':' · 리비전 일치');
  else if(!revision)label+=' · 리비전 확인 불가';
- if(shipping)label+='\nSHIPPING: '+(shippingOK?'V'+enabled[0].version+' 활성화 확인':shipping.length?shipping.map(x=>'V'+x.version+' '+(x.enabled?'활성':'비활성')).join(', ')+' · 확인 필요':'등록되지 않음');
+ if(shipping)label+='\nSHIPPING: '+(shippingOK?'V'+(enabled[0].versionName||enabled[0].version)+' 활성화 확인':shipping.length?shipping.map(x=>'V'+(x.versionName||x.version)+' '+(x.enabled?'활성':'비활성')).join(', ')+' · 확인 필요':'등록되지 않음');
  else label+='\nSHIPPING: 이 버전에서는 실행 상태 미확인';
  if(r.shippingError)label+='\nSHIPPING 확인 오류: '+r.shippingError;
- return {label,warning:mismatch||!shippingOK};
+ const u=r.localReload;
+ if(u){
+  const states={active:'실제 적용 확인',reload_requested:'자체 갱신 요청',deferred:'작업 보호로 갱신 보류',marker_unavailable:'로컬 설치 신호 미확인',runtime_not_confirmed:'실제 적용 미확인',reload_failed:'갱신 실패',ignored_older_marker:'이전 리비전 무시',check_failed:'갱신 확인 실패',invalid_target:'설치 리비전 불일치'};
+  label+='\nPREPARE 자체 갱신: '+(states[u.state]||u.state||'확인 중')+(u.target?' · 목표 '+u.target:'')+(u.detail&&u.state!=='active'?' · '+u.detail:'')+(u.nonce?' · 요청 '+String(u.nonce).slice(0,8):'');
+ }
+ return {label,warning:mismatch||!shippingOK||!!(u&&u.state!=='active')};
 }
 async function commerceBridgePing(){try{
  const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가'),x=commerceBridgeRuntimeLabel(r);
