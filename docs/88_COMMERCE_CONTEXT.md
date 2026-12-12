@@ -1,3 +1,14 @@
+# 최신 배포: 2026-12-12 PREPARE V0.90.29 R16 / SHIPPING V0.46.3 R16
+
+## 2026-12-12 — R16 확장 자체 갱신으로 전환 (R14/R15 방식 폐기)
+- R15 현장 CMD: 기존 ID 및 파일 설치 정상, PREPARE/SHIPPING 모두 EXACT_RELOAD_BUTTON_NOT_FOUND. UIA의 Chrome 버전/접근성 의존성으로 실패. R14 Chrome 전체 종료와 R15 UI Automation 모두 제거.
+- R16: 양쪽 background.js 끝에 동일 독립 local installer reload protocol v1을 추가. 기존 업무 함수 수정 없음. 설치 후 무결성/Native 등록 확인 뒤 각 extension/88_update_request.json에 component, protocol, revision, versionName, 새 GUID nonce를 atomic File.Move/Replace로 기록. Installer revision은 integrity.release_revision에서 읽어 향후 자동 적용, 동일 버전 재설치도 새 nonce, 낮은 기존 리비전으로 다운그레이드 금지. 기존 백업/원자 교체/롤백/ID 보존 유지. Chrome 종료·UI 버튼 자동 클릭·새 권한·외부 명령 endpoint 없음.
+- 자체 갱신: 30초 Chrome alarm, 시작/설치 이벤트에서 자기 package marker fetch(no-store), nonce 중복·이전 리비전 거부. 실제 manifest 일치/설치 이벤트 확인 상태와 reload 요청 상태 구분. 실행 중 PREPARE/SHIPPING/linked 예약/추적·열린 확장 작업 패널·공통 서버 미저장 차이 발견 시 보류. 사용자 업무 종료와 확장 작업 패널 닫기는 필요(일반 Chrome 탭 유지). 저장·업무 자동 실행 없음. 구버전 R15 이하 실행 중에는 자체 갱신 코드가 없으므로 최초 R16 정상 Reload 두 개 한 번 필요, 신규 PC 최초 Chrome Load unpacked 승인 필요. R16+ 이후 기존 CMD 설치 신호로 자체 갱신 목표. 공동 서버 세션은 확장 reload 후 명시적 재연결 필요할 수 있음.
+- PREPARE shared_external.js ping에 SHIPPING versionName 및 PREPARE localReload health 추가. Dashboard index.html commit 8a960144d7734d520d9579a15a5cf710d8148bd8 Vercel 성공: R16+ 실제 양쪽 리비전 일치·활성 확인, 자체 갱신 상태/target/nonce 앞 8자리 표시. 실제 자동 실행 여부는 동일 R16 재설치 테스트에서 nonce 변경과 active 확인.
+- 독립 전체 ZIP 58파일. R15 대비 변경 9개(양쪽 background.js, 양쪽 manifest.json, PREPARE shared_external.js/panel.html, README_FIRST.txt, _INSTALLER/install.ps1, integrity.json); 나머지 49개 raw ZIP record 동일. SHIPPING 업무 버전 0.46.3 그대로, version_name에 R16 추가. R13 자동 추적·기존 재고·포장·인쇄·주문·송장 로직 그대로. 운영 자료 변경 없음. release ID24/revision16, 679561 bytes, SHA256 6c2b3ca7931498f2a943b27b3ef2558910f853a5e2dc3f1cf2bbad895126f49b, journal ID53. 기존 원본 보존.
+- 검증: 변경 CRC 9, checksum 6, 전체 SHA/크기, 58 central, 49개 raw 동일, JS 3개 구문, updater 모의 8개(중복/실제 manifest ack/active 보류·재개/구버전/최초 등록/동일 버전 nonce/작업창/미저장), installer 정적 10개, 대시보드 모의 3개. Linux Chromium 실제 확장 테스트는 ERR_BLOCKED_BY_ADMINISTRATOR 정책으로 차단, 우회하지 않음. 실제 Windows PowerShell, Chrome file fetch/alarm/reload/재연결 미검증. R16을 처음 한 번 적용하고 R16 동일 CMD 다시 실행(업무 없음)하여 현장 검증. 자동 갱신 성공 전이라고 명시, 무인 신규 최초 설치를 주장하지 않음.
+
+---
 # 최신 배포: 2026-12-12 PREPARE V0.90.29 R15 / SHIPPING V0.46.3
 
 ## 2026-12-12 — R15 Chrome 종료 폐기, 개별 확장 Reload 자동 요청
