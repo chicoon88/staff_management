@@ -3828,6 +3828,9 @@ async function commercePrepDirectAuthR18(){
  const msg=$('loginMsg');if(msg)msg.textContent='PREPARE 공통 서버 연결 확인 중…';
  const {data,error}=await sb.auth.getSession();
  if(error||!data?.session?.access_token||!data.session.refresh_token)throw Error('로그인 후 PREPARE에 연결합니다.');
+ if(!isAppAdmin()||permissionSystemAvailable!==true)throw Error('최고관리자 인증이 필요합니다.');
+ const detected=await commerceBridgeWaitForDiscovery();
+ if(!detected||detected!==id||commerceBridgeDetected?.id!==id)throw Error('이 PC에서 자동 인식된 PREPARE ID와 연결 요청이 일치하지 않습니다. 토큰을 전달하지 않았습니다.');
  if(!window.chrome?.runtime?.sendMessage)throw Error('현재 Chrome 프로필에서 PREPARE 확장 연결을 확인할 수 없습니다.');
  const a=data.session;
  await new Promise((resolve,reject)=>{
@@ -3845,8 +3848,8 @@ async function commercePrepDirectAuthR18(){
 
 async function openApp(){
  try{
-  await commercePrepDirectAuthR18();
   let ok=await loadCurrentAccessContext();if(!ok)return;
+  await commercePrepDirectAuthR18();
   $('login').classList.add('hidden');$('app').classList.remove('hidden');applyPermissionUI();setHoursView(hoursSavedView(),false);await loadStores();if(isAppAdmin()&&permissionSystemAvailable===true){try{await loadAdminAccountDirectory()}catch(err){console.warn(err)}}selectInitialPermittedPage();applyPermissionUI();await refreshAll();
   if(sessionStorage.getItem('staff_access_logged')!=='1'){ensureAccessSessionId();await logAccessEvent('login',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.setItem('staff_access_logged','1')}
   await startAccessSessionTracking();startStoreMemoMonitor();startContractRenewalMonitor();
