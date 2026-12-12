@@ -1,3 +1,13 @@
+# 최신 배포: 2026-12-12 PREPARE V0.90.29 R17 / SHIPPING V0.46.3 R17
+
+## 2026-12-12 — R17 다운로드 직접 압축 해제 및 동일 CMD 반복 실행
+- R16 현장: 최초 수동 Reload 이후 같은 CMD 재실행 시 FAILED: Package file hash mismatch: 88_PREPARE/native/host.json. 원본 ZIP SHA 및 원본 host.json SHA c5807c7357a96e10b854dac10aae51092d17d912d083ae17ecec7410213abd0f 정상. native/setup.ps1가 현재 PC 경로/ID에 맞게 설치 대상 host.json을 다시 작성하는 구조. 사용자는 기존부터 다운로드 폴더 바로 아래에 ZIP명으로 폴더 생성 없이 압축 해제해 왔으며 이 방식을 유지하도록 명시.
+- R17 install.ps1: source root와 실제 Downloads 절대경로를 대소문자 무시 비교. DIRECT_DOWNLOADS인 경우만 mutable host.json을 원본 입력으로 소비하지 않고, 검증된 R16 원본 bytes를 내장한 base64 템플릿을 SHA256 검증 후 stage host.json으로 복원. 나머지 모든 원본 파일은 엄격한 해시 검증 유지. 별도 압축 폴더에서는 host.json도 기존대로 원본 해시 검사. stage 전체 검증 및 설치 직후 Native 설정 전 전체 검증 유지. 기존 setup.ps1로 PC별 host 재생성 후 name/type/path/allowed_origins/registry 검증. host.json만 설치 후 가변 파일로 처리. 다른 해시/보안 정책 변경 없음. 실제 다운로드 폴더에 바로 풀거나 하위 폴더에 풀기, 신규/기존/부분/동일 CMD 반복 설치 지원.
+- 보고서 SOURCE_LAYOUT=DIRECT_DOWNLOADS 또는 SEPARATE_PACKAGE_FOLDER, NATIVE_TEMPLATE_USED, BACKUP_SCOPE 추가. 직접 풀기 시 CMD 이전에 이미 덮어쓴 예전 파일은 복원 불가하므로 AS_FOUND_AFTER_EXTRACTION 명시; Chrome 프로필/저장자료 그대로. R16 자체갱신 코드/업무/재고/포장/인쇄/주문/SHIPPING 로직 변경 없음. 양쪽 manifest version_name 및 PREPARE 화면 R17, integrity.release_revision=17. 설치 신호 기존 방식. 대시보드 R16+ 동적 리비전 확인 코드 유지, 신규 웹 배포 불필요. 운영 데이터 변경 없음.
+- 독립 전체 ZIP 58개, R16 대비 6개 변경(양쪽 manifest, PREPARE panel.html, README, installer/install.ps1, integrity), 나머지 52개 raw ZIP record 원본 일치. release ID25/revision17, 683558 bytes, SHA256 331392daa55e0fb2e3aa8a4199d4ef7a69cabe87d24bbd76bcab6a9a681a8138, journal ID54. R16 원본 보존.
+- 검증: ZIP SHA/크기/central58, 변경 CRC6, 3개 변경 manifest/panel SHA와 embedded host template SHA, 52개 raw 동일, 모델 시나리오 6개(동일경로 가변/누락 host 허용 후 복원, 다른 파일 불일치 거부, 별도경로 host 불일치 거부, 별도 정상, template 불일치 거부), installer 정적 13개. 실제 Windows PowerShell/Chrome 설치 및 자체 갱신 미검증. 사용자 기존 방식대로 Downloads에 바로 압축 해제하고 덮어쓰기 후 CMD, SOURCE LAYOUT 및 REQUEST_WRITTEN, 대시보드 실제 양쪽 R17 확인. 동일 CMD 재실행 테스트로 오류 재발/자체 갱신 검증. 이후 통합 배포도 이 직접 압축 해제 호환 유지.
+
+---
 # 최신 배포: 2026-12-12 PREPARE V0.90.29 R16 / SHIPPING V0.46.3 R16
 
 ## 2026-12-12 — R16 확장 자체 갱신으로 전환 (R14/R15 방식 폐기)
