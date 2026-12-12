@@ -3818,8 +3818,34 @@ async function signIn(){
 }
 async function signOut(){stopStoreMemoMonitor();stopContractRenewalMonitor();stopAccessSessionTracking();await closeAccessSession('logout');await logAccessEvent('logout',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.removeItem('staff_access_logged');sessionStorage.removeItem('staff_access_session_id');sessionStorage.removeItem('staff_access_session_db_started');await sb.auth.signOut();location.reload()}
 async function boot(){let {data}=await sb.auth.getSession();if(data.session)openApp()}
+
+// R18: only a PREPARE-initiated, nonce-bound request may use this login return route.
+// The extension validates origin, nonce, expiry, original panel, and server admin permission.
+async function commercePrepDirectAuthR18(){
+ const q=new URLSearchParams(location.search),nonce=q.get('prepConnectR18'),id=q.get('extensionId');
+ if(!nonce)return false;
+ if(!/^[0-9a-f-]{36}$/i.test(nonce)||!/^[a-p]{32}$/.test(id||''))throw Error('PREPARE 연결 요청 형식 오류');
+ const msg=$('loginMsg');if(msg)msg.textContent='PREPARE 공통 서버 연결 확인 중…';
+ const {data,error}=await sb.auth.getSession();
+ if(error||!data?.session?.access_token||!data.session.refresh_token)throw Error('로그인 후 PREPARE에 연결합니다.');
+ if(!window.chrome?.runtime?.sendMessage)throw Error('현재 Chrome 프로필에서 PREPARE 확장 연결을 확인할 수 없습니다.');
+ const a=data.session;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('PREPARE 연결 응답 시간 초과')),15000);
+  try{chrome.runtime.sendMessage(id,{bridge:'88-dashboard-v8',action:'directAuthR18',nonce,auth:{access_token:a.access_token,refresh_token:a.refresh_token,expires_at:a.expires_at}},r=>{
+   clearTimeout(timer);const e=chrome.runtime.lastError?.message;
+   if(e||!r?.ok)reject(Error(e||r?.error||'PREPARE 인증 실패'));else resolve();
+  });}catch(e){clearTimeout(timer);reject(e);}
+ });
+ q.delete('prepConnectR18');q.delete('extensionId');
+ history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
+ if(msg)msg.textContent='PREPARE 연결 완료 · 원래 작업창에서 계속 진행합니다.';
+ return true;
+}
+
 async function openApp(){
  try{
+  await commercePrepDirectAuthR18();
   let ok=await loadCurrentAccessContext();if(!ok)return;
   $('login').classList.add('hidden');$('app').classList.remove('hidden');applyPermissionUI();setHoursView(hoursSavedView(),false);await loadStores();if(isAppAdmin()&&permissionSystemAvailable===true){try{await loadAdminAccountDirectory()}catch(err){console.warn(err)}}selectInitialPermittedPage();applyPermissionUI();await refreshAll();
   if(sessionStorage.getItem('staff_access_logged')!=='1'){ensureAccessSessionId();await logAccessEvent('login',{store_id:$('storeSelect')?.value?storeId():null});sessionStorage.setItem('staff_access_logged','1')}
