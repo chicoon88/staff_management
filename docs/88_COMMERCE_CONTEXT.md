@@ -1,3 +1,14 @@
+# 최신 배포: 2026-12-12 PREPARE V0.90.29 R18 / SHIPPING V0.46.3 R18
+
+## 2026-12-12 — R18 인쇄 미리보기·단계 전환 및 PREPARE 직접 실행
+- 사용자 R17 PREPARE 실제 화면 확인. 미리보기 좌측 지시서 대비 창 과대, 버튼은 지시서 바로 아래 배치 요청. 자동화 중 대시보드 버튼으로 이미 열려 있는 PREPARE 탭 또는 Cafe24 탭 활성화 시 갑자기 진행되는 체감 보고. PREPARE 자체 전체 자동 실행도 가능해야 하며 기존 대시보드 전체/추가 자동 실행 유지 요청.
+- 서버 rev322(21:20:42 KST) 기록: cafe 21:13:45.667~21:14:11.414, download 21:15:01.054~21:15:01.454, requestExport 21:15:25.097~21:15:26.506, newExport 21:15:26.516~21:15:44.321, logen 21:19:19.078~21:19:39.511, audit 15.8초, upload 2.4초, send 2.6초. cafe→download 약50초, download→requestExport 약24초 간격 확인. 브라우저 스케줄링/서버/사용자 개입별 정확한 원인 구분 미확정.
+- R18 panel.html 미리보기 width min(190mm+54px,96vw), 실제 A4 콘텐츠 폭에 맞춤, 높이 제한/세로 스크롤, 3버튼 중앙에 문서 바로 아래. 기존 iframe srcdoc, 출력 HTML, 승인/수정/취소 의미 그대로. panel.js 인쇄 단계 실제 PREPARE 탭 포커스 복귀, XLSX 저장 완료는 downloads.onChanged 및 최초 즉시 조회, 45초 timeout/실패 처리. 기존 중복 1.5초 대기 제거(⑤ 기존 팝업 실제 로딩 확인 유지). background.js 명시적 runStep 완료 시 요청한 정확한 PREPARE tabId 활성화 후 응답, Cafe24 다운로드/인쇄 전 활성화 순서 변경, 단계 기록 finishedAt/replyAt/panelReturn 추가. 자동 추적은 포커스 변경 대상 아님. 실제 지연 개선 현장 확인 필요.
+- PREPARE 직접 전체/추가 실행 버튼 runDirectR18: 기존 유효 인증 세션 재사용; 인증 없거나 실패 시 5분 만료 nonce+원래 panelId 기록 후 정확한 dashboard HTTPS URL의 prepConnectR18 인증 경로 열기, 현재 최고관리자+자동 인식된 PREPARE ID 일치 확인, 확장 external handler에서 origin/nonce/expiry/URL/id/원래 panel 및 서버 commerce_auto_bridge_status 관리자 검증. 기존 session 저장만, 새 권한/비밀번호/영구 토큰 저장 없음. 완료 후 원래 탭 복귀, 기존 sharedBoot/runAll gate. 로그인 만료 시 정상 로그인 필요. Dashboard launch 기존 PREPARE 먼저 활성화 후 실행 요청, 중복 explicit wake 제거, 부트 중이면 기다림. 기존 대시보드 버튼 유지. 같은 패널 직접/대시보드 중복 요청 차단. 자동화 중 추가 명령으로 인쇄·전송 재실행하지 않음. Dashboard index.html commit 0cf94eb38b525930984447c3e8a162b5ad632ac3 Vercel 성공.
+- R17 직접 Downloads/동일 CMD 및 R16 updater 변경 없음. 기존 인쇄 문서/주문 대조/재고 계산/SHIPPING 업무/자동추적 그대로, 운영 데이터 변경 없음. 58개 전체 ZIP, 변경 8개(PREPARE background.js,panel.js,panel.html,shared_external.js, 양쪽 manifest,README,integrity), 50개 raw 동일. release ID26/revision18, 691071 bytes, SHA256 b869df7109d4c2be716fc0b0d15216be493339ae5625cd02a13630bf6a5442f8, journal ID55. R17 원본 보존.
+- 검증: ZIP SHA/길이/central58, 8개 CRC, 6개 manifest/JS/HTML SHA, JS 구문 3개, 포커스 mock 2개, 다운로드 mock 4개, 인증·기존 실행 경로 정적 10개, Vercel success. 실제 Windows/Chrome 미리보기 화면, 자동화 전환 성능, nonce 인증 연결, R18 양쪽 자체 reload 미검증. 실제 주문 실행 중 재설치 금지. 다음 테스트는 설치 후 양쪽 R18 확인, PREPARE 직접 전체 실행 또는 대시보드 실행 중 하나씩 실제 주문 있는 날 사용, 동일 주문 재전송 금지.
+
+---
 # 최신 배포: 2026-12-12 PREPARE V0.90.29 R17 / SHIPPING V0.46.3 R17
 
 ## 2026-12-12 — R17 다운로드 직접 압축 해제 및 동일 CMD 반복 실행
