@@ -19198,9 +19198,25 @@ async function commerceBridgeServerStatus(){const el=$('commerceBridgeServer');i
   el.textContent=data.initialized?`서버 공통 기준본 v${data.revision} · ${data.busy?'다른 PC 포함 작업 잠금 중':'작업 잠금 없음'} · 최근 저장 ${data.updated_at?new Date(data.updated_at).toLocaleString('ko-KR'):'-'}`:'서버 공통 기준본 미등록 · 최초 최신 작업 PC에서 등록 필요';
  }catch(e){el.textContent='서버 상태 확인 실패: '+(e.message||e);}
 }
+function commerceBridgeRuntimeLabel(r){
+ const actual=String(r.versionName||r.version||'확인 불가'),match=actual.match(/\bR(\d+)\b/i),revision=match?Number(match[1]):null;
+ const latest=commerceLatestRelease,expected=Number(latest?.release_revision||0),expectedPrepare=String(latest?.prepare_version||'');
+ const mismatch=!!(expected&&((expectedPrepare&&String(r.version)!==expectedPrepare)||revision!==expected));
+ const shipping=Array.isArray(r.shipping)?r.shipping:null;
+ const enabled=shipping?shipping.filter(x=>x.enabled):[];
+ const shippingOK=!!(shipping&&enabled.length===1&&String(enabled[0].version)===String(latest?.shipping_version||'0.46.3'));
+ let label='실행 중 PREPARE V'+actual;
+ if(expected)label+=' · 최신 통합 설치 R'+expected+(mismatch?' · 실제 적용 확인 필요':' · 리비전 일치');
+ else if(!revision)label+=' · 리비전 확인 불가';
+ if(shipping)label+='\nSHIPPING: '+(shippingOK?'V'+enabled[0].version+' 활성화 확인':shipping.length?shipping.map(x=>'V'+x.version+' '+(x.enabled?'활성':'비활성')).join(', ')+' · 확인 필요':'등록되지 않음');
+ else label+='\nSHIPPING: 이 버전에서는 실행 상태 미확인';
+ if(r.shippingError)label+='\nSHIPPING 확인 오류: '+r.shippingError;
+ return {label,warning:mismatch||!shippingOK};
+}
 async function commerceBridgePing(){try{
- const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가');
- commerceBridgeNotice(/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v)?'이 PC PREPARE 확장 연결 확인 · V'+v+' · 실제 인쇄/로젠 전송은 현장 확인 필요':'이 PC 확장 응답 버전 '+v+' · 확인된 지원 버전(V0.90.16~24 또는 V0.90.29)과 다릅니다. 설치 및 새로고침을 확인하세요.',!/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v));
+ const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가'),x=commerceBridgeRuntimeLabel(r);
+ const supported=/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v);
+ commerceBridgeNotice(x.label+' · '+(supported?'실제 서버 동기화/인쇄는 별도 확인':'지원 버전 확인 필요'),!supported||x.warning);
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
  const r=await commerceBridgeSend('connect');try{localStorage.setItem(COMMERCE_BRIDGE_ID_KEY,commerceBridgeExtId());}catch{}
@@ -19239,7 +19255,8 @@ async function commerceBridgeOpen(){try{await commerceBridgeSend('open');commerc
 async function commerceBridgeCheckProgress(){const el=$('commerceBridgeProgress');if(!el)return;
  const btn=$('commerceBridgeRefreshButton');if(btn){btn.disabled=true;btn.textContent='상태 조회 중…';}
  el.textContent='PREPARE 확장 실행 상태 조회 중…';
- try{const x=await commerceBridgeSend('status',{},false);el.textContent=(x.active?'진행 중':'대기 또는 종료')+' · '+(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+' · '+(x.step||'')+'\n'+x.status;
+ let runtimeLine='';
+ try{const p=await commerceBridgeSend('ping',{},false);runtimeLine=commerceBridgeRuntimeLabel(p).label+'\n\n';el.textContent=runtimeLine+'공통 서버 상태 확인 중…';const x=await commerceBridgeSend('status',{},false);el.textContent=runtimeLine+(x.active?'진행 중':'대기 또는 종료')+' · '+(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+' · '+(x.step||'')+'\n'+x.status;
   const t=x.tracking;
   if(t){
    const stamp=n=>Number.isFinite(Number(n))&&Number(n)>0?new Date(Number(n)).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'기록 없음';
@@ -19250,7 +19267,7 @@ async function commerceBridgeCheckProgress(){const el=$('commerceBridgeProgress'
    if(t.nativeError)el.textContent+='\nChrome 종료 후 Windows 자동 실행 미확인: '+t.nativeError;
   }else el.textContent+='\n15분 타이머 실시간 진단은 PREPARE R13부터 표시됩니다.';
  }
- catch(e){el.textContent='이 PC 확장 상태 확인 불가: '+e.message;}
+ catch(e){el.textContent=runtimeLine+(runtimeLine?'공통 서버 상태 확인 필요: ':'이 PC 확장 상태 확인 불가: ')+e.message;}
  finally{if(btn){btn.disabled=false;btn.textContent='실행 상태 확인 · 새로고침';}}
 }
 function commerceBridgeStartPolling(){if(commerceBridgePolling)clearInterval(commerceBridgePolling);
