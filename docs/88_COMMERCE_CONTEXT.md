@@ -1,3 +1,14 @@
+# 최신 배포: 2026-12-12 PREPARE V0.90.29 R14 / SHIPPING V0.46.3
+
+## 2026-12-12 — R14 기존 PC 설치 CMD 실행 시 Chrome 자동 정상 종료·재시작
+- 사용자 현장: R12→R13 설치 로그상 기존 PREPARE/SHIPPING ID 감지, 파일 설치 완료. 실제 확장 변경은 수동 새로고침 후 이루어졌음. 사용자 요청: 매번 수동 새로고침하지 않도록 구현.
+- R14 install.ps1: 패키지/기존 설치 검증 후 현 Windows 세션 Chrome 실행 파일 확인, 일반 창 종료 요청(CloseMainWindow) 후 모든 Chrome 프로세스 종료 확인. 45초 이내 정상 종료되지 않으면 파일 교체 전 중단, 강제 종료 없음. Chrome 재개 감지 시 staging 이후 교체 차단. 기존 백업/원자적 교체/무결성/Native 설정/롤백 유지. 정상 설치 후 Chrome 실행 요청, 이전 실행 상태면 --restore-last-session, 대시보드 자동 열기. 신규 또는 미등록 확장은 chrome://extensions 열고 최초 Load unpacked 필요. 기존 확장 ID·프로필 변경/제거 없음. 실행 중 주문·인쇄·편집은 사용자가 먼저 종료해야 함. Chrome 백그라운드 프로세스/종료 확인창 등으로 종료가 안 되면 직접 정상 종료 후 재실행. Chrome 실행 요청과 실제 로드 검증은 별도.
+- PREPARE shared_external.js ping 응답에 실제 getManifest().version_name, SHIPPING 관리 API 조회 결과(버전·활성 여부) 추가, status에 versionName 추가. 대시보드 index.html commit 8d61166bb42a8e6b26d931609521ffce379e3665 Vercel 성공: 실제 실행 리비전과 최신 설치본 비교, SHIPPING 활성·중복 여부, 기존 서버/타이머 상태 별도 표기. 서버 연결은 기존 사용자 명시적 연결 유지, 다른 PC 자동 탈취나 주문 자동 실행 금지.
+- 전체 독립 ZIP 58파일, 변경 6개(shared_external.js, manifest.json, panel.html, README_FIRST.txt, _INSTALLER/install.ps1, integrity.json), 나머지 52개 raw ZIP record 동일. R13 tracking.js/shared_writer.js/shared_bridge.js, 재고·포장·인쇄·주문·SHIPPING 전부 동일. release ID22/revision14, 574048 bytes, SHA256 ac07258573da9e6a535705424480b14e8a1eeb1c389ede29429f5ecd706c9efa, journal ID51. R13 ID21 보존.
+- 검증: 원본 SHA, 변경 CRC 6개, checksum 3개, 전체 ZIP SHA/길이 및 중앙 디렉터리 58개, 원본 52개 raw 동일, PS 설치 순서/강제 종료 금지/롤백 등 정적 검사 8개, 실제 후보 JS ping 정상/오류 모의 테스트, 대시보드 정상·구버전·비활성·중복 판정 테스트. Windows PowerShell 실행/실제 Chrome 정상 종료·재시작·확장 적용/Native/서버 동기화는 현장 미검증. 사용자 테스트: 기존 업무 종료 후 R14 CMD, Chrome 자동 재시작 후 대시보드 실행 중 PREPARE R14와 SHIPPING 활성 확인, 필요한 경우 공통 서버 연결. 수동 확장 새로고침은 정상 기존 설치에서는 불필요하도록 구현했으나 현장 확인 필요.
+- 운영 주문·재고·송장 자료 변경 없음. 재고 자동 차감 개선은 여전히 별도 미해결.
+
+---
 # 최신 배포: 2026-12-11 PREPARE V0.90.29 R13 / SHIPPING V0.46.3
 
 ## 2026-12-11 — R13 15분 자동 추적 복구 (재고/주문/인쇄 로직 변경 금지)
