@@ -1,3 +1,13 @@
+# 최신 배포: 2026-12-12 PREPARE V0.90.29 R15 / SHIPPING V0.46.3
+
+## 2026-12-12 — R15 Chrome 종료 폐기, 개별 확장 Reload 자동 요청
+- R14 현장 실패: Chrome 창은 정상 닫혔으나 background 프로세스 잔류, 45초 후 FAILED / ROLLED_BACK_OR_UNCHANGED. 파일 교체 이전 중단. 사용자 명시: Chrome 전체 종료 없이 동일 CMD로 신규/기존 PC 설치 및 확장 갱신.
+- R15는 R13 설치 스크립트 기반으로 R14 전체 Chrome 종료/재시작 완전 제거. 기존 package 검증, timestamp 백업, 원자적 폴더 교체, 기존 ID 탐색, Native 등록, 롤백 유지. 설치 후 chrome://extensions 열고 표준 Windows UI Automation으로 Document 및 등록된 ID+상품명(정확히 88커머스 송장 자동등록 / 88커머스 송장출력 준비) 카드의 유일한 Reload 버튼을 확인, SHIPPING→PREPARE 순 Invoke. 중복 후보나 ID/버튼 미확인 시 임의 클릭 금지. 강제 종료·좌표·무작위 키·다른 확장 변경·Chrome 설정 변경 없음. 한국어 PowerShell UTF-8 BOM. Chrome 개발자 모드가 이미 Reload 버튼을 노출해야 하며 신규 미등록 확장은 최초 Load unpacked 사용자 승인 필요. 자동 요청 완료와 실제 로드 성공 구분(Desktop report PREPARE_RELOAD/SHIPPING_RELOAD, 실제 R15 대시보드 확인). 최초 등록까지 무인 완료라고 주장하지 않음.
+- R14 대시보드 runtime version_name/SHIPPING 활성화 확인 코드 유지, 새 웹 배포 불필요. 기존 명시적 서버 연결 유지, 다른 PC 자동 탈취/주문 자동 실행 금지. 운영 주문·재고·송장 데이터 변경 없음.
+- 독립 전체 ZIP 58개, R14 대비 변경 5개(manifest.json, panel.html, README_FIRST.txt, _INSTALLER/install.ps1, integrity.json), 나머지 53개 raw ZIP record 일치. R13 업무/15분 추적/포장/인쇄/재고/SHIPPING 코드 그대로. release ID23/revision15, 576425 bytes, SHA256 80a5f4d1ac264cc49ba6a488026205f0604df7a688fd8f6d40dea3b27f4298f8, journal ID52. R14/13 원본 보존.
+- 검증: 원본 hash, 변경 파일 CRC/manifest SHA, ZIP 전체 hash/크기, 58개 central, 원본 53개 raw record 동일, 설치 순서/정확한 ID·이름/단일 후보/Chrome 종료 제거/롤백 등 정적 검사 10개 통과. README 상충하는 구버전 설치 안내 정정 후 최종 ZIP SHA 검증. 실제 Windows PowerShell/UIA/Chrome 버전별 접근성 노출과 Reload 실행은 미검증. 테스트: 기존 업무 종료 후 Chrome 열린 상태로 R15 CMD, 확장 관리 탭에서 두 요청 확인 후 대시보드 실제 R15 확인. UIA 미노출이면 오류 그대로 보고, 수동 예외 또는 최초 등록 외 routine 수동 새로고침 불필요 목표.
+
+---
 # 최신 배포: 2026-12-12 PREPARE V0.90.29 R14 / SHIPPING V0.46.3
 
 ## 2026-12-12 — R14 기존 PC 설치 CMD 실행 시 Chrome 자동 정상 종료·재시작
