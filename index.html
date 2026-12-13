@@ -19189,7 +19189,7 @@ const COMMERCE_BRIDGE_DISCOVERY_TAG='88commerce-prep-discovery-v1';
 window.addEventListener('message',e=>{
  if(e.source!==window||e.origin!==location.origin||e.data?.tag!==COMMERCE_BRIDGE_DISCOVERY_TAG||e.data?.type!=='announce')return;
  const id=String(e.data.id||'').trim().toLowerCase(),ver=String(e.data.version||'');
- if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|29)(?:$|[+.-])/.test(ver))return;
+ if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|29|32)(?:$|[+.-])/.test(ver))return;
  const changed=commerceBridgeDetected?.id!==id||commerceBridgeDetected?.version!==ver;
  commerceBridgeDetected={id,version:ver};
  const el=$('commerceBridgeExtensionId');
@@ -19214,6 +19214,29 @@ function commerceBridgeWaitForDiscovery(){
  });
  return commerceBridgeDiscoveryPending;
 }
+// R19: reuse only an already initialized, admin-authorized dashboard tab.
+let commercePrepReuseR19Pending=false;
+window.addEventListener('message',e=>{
+ if(e.source!==window||e.origin!==location.origin||location.origin!=='https://staffmanagement-iota.vercel.app'||e.data?.tag!=='88-prep-direct-auth-r19'||e.data?.type!=='request')return;
+ const {nonce,id}=e.data;
+ if(!/^[0-9a-f-]{36}$/i.test(nonce||'')||!/^[a-p]{32}$/.test(id||''))return;
+ const reply=state=>window.postMessage({tag:'88-prep-direct-auth-r19',type:'result',nonce,state},location.origin);
+ const u=new URL(location.href);
+ if(commercePrepReuseR19Pending||u.pathname!=='/'||u.searchParams.has('prepConnectR18')||!currentSessionUser||!isAppAdmin()||permissionSystemAvailable!==true||commerceBridgeDetected?.id!==id){reply('unavailable');return;}
+ commercePrepReuseR19Pending=true;
+ try{
+  u.searchParams.set('prepConnectR18',nonce);u.searchParams.set('extensionId',id);
+  history.replaceState(history.state,'',u.href);reply('accepted');
+ }catch(e){commercePrepReuseR19Pending=false;reply('unavailable');return;}
+ // The existing direct-auth path verifies the dashboard session, detected ID,
+ // extension nonce, original panel, and server admin authorization.
+ void commercePrepDirectAuthR18().then(ok=>reply(ok?'ready':'unavailable')).catch(()=>reply('unavailable')).finally(()=>{
+  const current=new URL(location.href);
+  if(current.searchParams.get('prepConnectR18')===nonce){current.searchParams.delete('prepConnectR18');current.searchParams.delete('extensionId');history.replaceState(history.state,'',current.href);}
+  commercePrepReuseR19Pending=false;
+ });
+});
+
 async function commerceBridgeResolveId(){
  const found=await commerceBridgeWaitForDiscovery();
  if(found){const el=$('commerceBridgeExtensionId');if(el)el.value=found;return found;}
@@ -19250,7 +19273,7 @@ function commerceBridgeRuntimeLabel(r){
 }
 async function commerceBridgePing(){try{
  const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가'),x=commerceBridgeRuntimeLabel(r);
- const supported=/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29)(?:$|[+.-])/.test(v);
+ const supported=/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29|32)(?:$|[+.-])/.test(v);
  commerceBridgeNotice(x.label+' · '+(supported?'실제 서버 동기화/인쇄는 별도 확인':'지원 버전 확인 필요'),!supported||x.warning);
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
