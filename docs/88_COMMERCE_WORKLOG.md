@@ -264,3 +264,9 @@
 - 원인: queuePhysicalCount가 managementInventoryGroups()를 저장 전후 호출해 전체 managementInventoryCatalogue를 2회 계산. 상품 화면 build는 R20 cache scope였지만 직접 저장 경로는 scope 밖. management_inventory.js의 기존 catalogue 본체를 별도 함수로 보존하고 전체 읽기 작업만 기존 prepWithConfigCache(prepSettings,...)로 감쌈. 캐시 각 동기 호출에만 유효, 수량 수정 이후 다시 계산. product_manager.js/panel.js 현장 저장 문구 PC 저장 완료로 변경, 실제 서버 확인은 기존 공통 서버 연결 상태 별도. 기존 저장 전후 검증/수량·단위·이력/작업 잠금/동기화/출력·추적 그대로. 양쪽 실제 manifest 숫자만 변경, SHIPPING 업무 코드 그대로.
 - 실서버 설정49, 규칙73, 재고36, 주문상품43행을 이용한 독립 V8 catalogue 계산 4692ms→47ms, 전체 map 및 상품별 결과 동일, 재고 변경 후 동일 재계산 확인. 벤치의 주문 제외/보류 및 override는 모형 빈 상태이며 실제 Windows 전체 저장 시간 보장하지 않음. ZIP 60개 CRC 및 51개 원본 byte 일치, 변경 체크섬7, 변경 JS 구문 통과. 원본 ID29 보존.
 - 최신 ID30 / 내부 revision22 / journal60, `store_3/88_COMMERCE_UNIFIED_PREPARE09035_SHIPPING0467_R22.zip`, 771915 bytes, SHA256 4096e70072691f29a271b42ddfce0505a0f6d5e06de26598b930e2f46ef360bb. Dashboard commit e66a6fefa34ff1756b9f39691fd33409c26c9103 Vercel success. 사용자 화면은 R 접미사 없이 숫자만. 운영 자료 직접 수정 없음. 이전 배송/추적/자동갱신 경로 원본 유지. 실PC 연속 입력 속도 및 공통 서버 저장 확인 필요.
+
+
+## 2026-12-14 — 설치 확인 페이지 응답 개선 (웹 전용)
+- 사용자 최신 ZIP 적용 중 확인 페이지가 오래 표시되며 Chrome 확장 수동 새로고침 후 변경 적용 보고. 직전 PC 실행 버전과 CMD nonce proof 결과 미확인. 자동 갱신 성공으로 기록하지 않음.
+- ID30 R22 설치 ZIP의 install.ps1, PREPARE/SHIPPING background.js 및 shared_external.js 실제 내용을 조회. CMD 최종 nonce proof 최대 65초 대기, 기존 helper ping→probe 순차 수행 및 매회 1.5초 고정 대기 확인. 확장 자체는 작업/미저장/서버 불일치 보호 및 SHIPPING 실제 응답 검증 유지.
+- prep-connect.html만 변경: ping/probe 병렬 호출, 초기 350ms 간격 후 1.5초/보호 보류 2.5초 간격, 현재/목표 버전과 경과 및 보류 사유 표시, PREPARE 현재 nonce active와 양쪽 표시 버전 일치시에만 helper 종료, CMD 실제 proof는 그대로 별도 확인. 60초 helper deadline, CMD 65초 기존 그대로. 직접 인증 구간 원문 동일. JS 구문 및 모의 성공/구버전→성공/이전 nonce/보류 검증. 실제 Windows 자동 reload 및 속도 미검증. 기존 ID30 ZIP과 운영 데이터 유지; 신규 ZIP 발행 없음. 웹 commit 61d01c32b0de581e911593145b89bbfeae5f29ff.
