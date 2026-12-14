@@ -43,7 +43,7 @@
    const elapsed=Math.floor((Date.now()-started)/1000);
    state.textContent=label(status)+' · '+elapsed+'초 · PREPARE '+(status?.version||'응답 대기')+' → '+prepare+' / SHIPPING '+(enabled.length===1?enabled[0].version:'응답 대기')+' → '+shipping;
    i++;
-   await pause(i<=5?350:900);
+   await pause(i<=5?350:(status?.localReload?.state==='deferred'?2500:1500));
   }
   state.textContent='자동 갱신 확인 미완료. 작업 보호 또는 이전 확장 갱신 방식에 의해 보류될 수 있습니다. CMD의 최종 결과를 확인하세요.';
   return;
