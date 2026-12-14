@@ -15,17 +15,37 @@
    const timer=setTimeout(()=>finish(null),2500);
    try{chrome.runtime.sendMessage(id,{bridge:'88-dashboard-v8',action,nonce:installerNonce},r=>{void chrome.runtime.lastError;finish(r?.ok?r:null);});}catch{finish(null);}
   });
-  for(let i=0;i<15;i++){
-   const status=await send('ping');
-   if(status?.version===prepare&&status.shipping?.filter(x=>x.enabled).length===1&&status.shipping.find(x=>x.enabled)?.version===shipping){
-    await send('installerProbeV21');state.textContent='PREPARE V'+prepare+' / SHIPPING V'+shipping+' 실행 버전 일치. CMD에서 두 확장의 갱신 증명을 확인합니다.';
-    // This is only the installation helper, never a dashboard or work panel.
-    setTimeout(()=>{try{window.close();}catch{}},1000);return;
+  const started=Date.now(),deadline=started+60000;
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  let i=0;
+  const label=s=>{
+   const detail=String(s?.localReload?.detail||'');
+   if(/local changes not yet confirmed/.test(detail))return '공통 서버 저장 확인 대기';
+   if(/active work|active PREPARE work|work started/.test(detail))return '실행 중인 작업 보호';
+   if(/work panel has data|extension pages open/.test(detail))return '열린 확장 작업창 보호';
+   if(/reload not confirmed/.test(detail))return '자동 갱신 재확인 필요';
+   return '실제 실행 버전 확인 중';
+  };
+  while(Date.now()<deadline){
+   // Wake immediately; ping and the non-blocking reload request are independent.
+   const [status]=await Promise.all([send('ping'),send('installerProbeV21')]);
+   const enabled=status?.shipping?.filter(x=>x.enabled)||[];
+   const versionsMatch=status?.version===prepare&&enabled.length===1&&enabled[0].version===shipping;
+   const active=status?.localReload?.nonce===installerNonce&&status.localReload.state==='active';
+   if(versionsMatch&&active){
+    // A second wake lets PREPARE finish the native pair proof after SHIPPING wakes.
+    // Only CMD can verify that proof file; this page reports version/nonce status only.
+    await pause(300);
+    await send('installerProbeV21');
+    state.textContent='PREPARE V'+prepare+' / SHIPPING V'+shipping+' 버전 일치. CMD에서 최종 갱신 증명을 확인합니다.';
+    setTimeout(()=>{try{window.close();}catch{}},250);return;
    }
-   await send('installerProbeV21');
-   await new Promise(resolve=>setTimeout(resolve,1500));
+   const elapsed=Math.floor((Date.now()-started)/1000);
+   state.textContent=label(status)+' · '+elapsed+'초 · PREPARE '+(status?.version||'응답 대기')+' → '+prepare+' / SHIPPING '+(enabled.length===1?enabled[0].version:'응답 대기')+' → '+shipping;
+   i++;
+   await pause(i<=5?350:900);
   }
-  state.textContent='실제 갱신 확인 대기. 작업 중인 확장은 보호를 위해 갱신이 보류될 수 있습니다. CMD의 결과를 확인하세요.';
+  state.textContent='자동 갱신 확인 미완료. 작업 보호 또는 이전 확장 갱신 방식에 의해 보류될 수 있습니다. CMD의 최종 결과를 확인하세요.';
   return;
  }
  const nonce=q.get('prepConnectR18');
