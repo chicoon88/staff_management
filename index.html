@@ -19189,7 +19189,7 @@ const COMMERCE_BRIDGE_DISCOVERY_TAG='88commerce-prep-discovery-v1';
 window.addEventListener('message',e=>{
  if(e.source!==window||e.origin!==location.origin||e.data?.tag!==COMMERCE_BRIDGE_DISCOVERY_TAG||e.data?.type!=='announce')return;
  const id=String(e.data.id||'').trim().toLowerCase(),ver=String(e.data.version||'');
- if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|29|32)(?:$|[+.-])/.test(ver))return;
+ if(!/^[a-p]{32}$/.test(id)||!/^0\.90\.(?:22|23|24|29|32|33)(?:$|[+.-])/.test(ver))return;
  const changed=commerceBridgeDetected?.id!==id||commerceBridgeDetected?.version!==ver;
  commerceBridgeDetected={id,version:ver};
  const el=$('commerceBridgeExtensionId');
@@ -19273,7 +19273,7 @@ function commerceBridgeRuntimeLabel(r){
 }
 async function commerceBridgePing(){try{
  const r=await commerceBridgeSend('ping',{},false);const v=String(r.version||'확인 불가'),x=commerceBridgeRuntimeLabel(r);
- const supported=/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29|32)(?:$|[+.-])/.test(v);
+ const supported=/^0\.90\.(?:16|17|18|19|20|21|22|23|24|29|32|33)(?:$|[+.-])/.test(v);
  commerceBridgeNotice(x.label+' · '+(supported?'실제 서버 동기화/인쇄는 별도 확인':'지원 버전 확인 필요'),!supported||x.warning);
  }catch(e){commerceBridgeNotice('확장 확인 실패: '+e.message,true);}}
 async function commerceBridgeConnect(){try{commerceBridgeNotice('대시보드 로그인 권한 확인 및 공통 서버 연결 중…');
@@ -19289,6 +19289,14 @@ async function commerceBridgePublishLatest(){try{
 async function commerceBridgeLaunch(mode){try{
  if(!['all','additional'].includes(mode))throw Error('실행 종류 확인 필요');
  if(!confirm((mode==='additional'?'추가 주문':'전체')+' 자동 실행을 이 PC의 PREPARE 확장에서 시작할까요? 기존 로젠 등록 여부를 조회하고 확인이 불확실하면 중단합니다.'))return;
+ // R20 PREPARE owns a single, server-verified startup path. Keep legacy path for older installations.
+ await commerceBridgeWaitForDiscovery();
+ if(commerceBridgeDetected?.version==='0.90.33'){
+  commerceBridgeNotice('PREPARE 실행 요청 · 공통 서버 최신 자료는 작업창에서 확인합니다…');
+  const result=await commerceBridgeSend('launch',{mode});
+  commerceBridgeNotice(result.detail+' · 공통 자료 확인 후 자동 실행 · 진행 중인 창을 닫지 마세요.');
+  commerceBridgeStartPolling();return;
+ }
  commerceBridgeNotice('공통 서버 연결 및 최신 자료 동기화 확인 중…');
  const conn=await commerceBridgeSend('connect');
  let ready=false, last='';
