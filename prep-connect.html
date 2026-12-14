@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>88커머스 연결 확인</title>
+<style>body{font:15px system-ui;margin:48px;color:#173044}p{max-width:38rem}</style></head><body><h2>88커머스 연결 확인</h2><p id="state" role="status">기존 관리자 로그인 확인 중…</p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+(async()=>{
+ const state=document.getElementById('state'),q=new URLSearchParams(location.search);
+ const nonce=q.get('prepConnectR18'),id=q.get('extensionId');
+ if(location.origin!=='https://staffmanagement-iota.vercel.app'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(nonce||'')||!/^[a-p]{32}$/.test(id||'')){state.textContent='유효한 PREPARE 연결 요청이 없습니다.';return;}
+ const discover=()=>new Promise((resolve,reject)=>{
+  let count=0,timer;const finish=(ok)=>{clearInterval(timer);window.removeEventListener('message',listen);ok?resolve():reject(Error('PREPARE 자동 인식 실패'));};
+  const listen=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.tag==='88commerce-prep-discovery-v1'&&e.data.type==='announce'&&e.data.id===id&&/^0\.90\.\d+$/.test(String(e.data.version||'')))finish(true);};
+  window.addEventListener('message',listen);
+  const tick=()=>{if(++count>10){finish(false);return;}window.postMessage({tag:'88commerce-prep-discovery-v1',type:'discover'},location.origin);};timer=setInterval(tick,300);tick();
+ });
+ const send=(action,extra={})=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('PREPARE 연결 응답 미확인')),10000);
+  try{chrome.runtime.sendMessage(id,{bridge:'88-dashboard-v8',action,nonce,...extra},r=>{clearTimeout(timer);const msg=chrome.runtime.lastError?.message;if(msg||!r?.ok)reject(Error(msg||r?.error||'연결 실패'));else resolve(r);});}catch(e){clearTimeout(timer);reject(e);}
+ });
+ try{
+  await discover();
+  // Only the original live PREPARE panel's nonce-bound helper can request auth.
+  await send('directAuthProbeV21');
+  const sb=supabase.createClient('https://gxdimhvslurvniwughrs.supabase.co','sb_publishable_KQm77StbhQkIZv5UjZnoXQ_OWZ7HHzF',{auth:{autoRefreshToken:false}});
+  const {data,error}=await sb.auth.getSession(),a=data?.session;
+  if(error||!a?.access_token||!a?.refresh_token){await send('directAuthR18',{auth:null});return;}
+  // The extension validates exact tab, nonce, original panel and server admin authority.
+  await send('directAuthR18',{auth:{access_token:a.access_token,refresh_token:a.refresh_token,expires_at:a.expires_at}});
+  state.textContent='인증 전달 완료. PREPARE에서 최신 자료를 확인합니다.';
+ }catch(e){state.textContent='기존 로그인으로 연결하지 못했습니다. PREPARE에서 서버 다시 연결을 선택하세요.';}
+})();
+</script></body></html>
