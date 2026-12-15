@@ -304,3 +304,9 @@
 
 ## 2026-12-15 — 새 채팅 연결 확인 및 실제 버전 표기 통일
 - 2026-12-15 사용자 재확정: 새 채팅에서도 전체 프로젝트 직접 작업, 연결 도구 확인 후 실제 서버/GitHub 조회·수정, 접근 불가시 실제 연결 조치만 안내. ZIP 자체가 권한을 부여하지 않으며 우회/비밀키 금지. 사용자용 최신 버전 표기는 PREPARE/SHIPPING 실제 버전만 사용, 내부 R/발행 ID는 검증·복구용 원문/DB/프로토콜에만 보존. 실제 배포 구성 변경 시 해당 manifest 버전 증가, 미변경 구성 유지, 동일 버전 다른 내용 재발행 금지. Dashboard 2026.12.15_3 commit 70541d4aa5122983435bb27958380f76bcb0e8b0: 인수인계 시작 문구 및 00_ACCESS_AND_VERSION.md, 정책 기준문서 필수화, 최신 요약 내부 번호 제거, 실제 다운로드명·최신 UI 및 보관 목록 표시 R 접미사 제거, 전체 발행 목록 페이지 조회. 기존 설치 ZIP과 서버 원본 경로/내부 번호 보존. 설치본 실제 버전 PREPARE 0.90.39 / SHIPPING 0.46.7 유지(웹/문서만 변경). JS 32개 구문 및 13개 검사 통과. 현재 채팅 GitHub/Supabase 읽기/쓰기 확인; 다른 새 채팅 연결 상태 및 실제 브라우저 ZIP 생성은 미검증. Vercel 상태 별도 조회.
+
+
+## 2026-12-15 — Cross-platform handoff and per-message project record
+- User requires a platform-independent handoff usable by authorized ChatGPT/Claude/Claude Code clients. Dashboard 2026.12.15_4 includes connection runbook, offline tooling and version rules; Vercel deployment succeeded. Record each project-related request/decision/confirmation/issue in the private server journal, including no-code turns. Keep public worklog limited to non-sensitive summaries.
+- Current repository visibility is public: do not upload private installer or handoff archives, private journal contents or credentials. Use authorized private server publication. Existing GitHub release workflow is reference-only until a safe private release route is verified.
+- Current manifest-driven installer verified by exact known script checksum; legacy strict version validation and ZIP hashes remain required. Dashboard, Python validator and Edge validator aligned. No new installer version or operating records changed; actual external-client sign-in, full publication and Windows tests remain unverified.
