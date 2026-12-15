@@ -127,7 +127,11 @@ def verify(path):
             fail("ZIP filename / extensions / integrity version mismatch")
         # Exact known manifest-driven installer uses the already checked package versions.
         # For older hardcoded installers keep the original strict version validation.
-        if hashlib.sha256(archive.read(required[1])).hexdigest() not in DYNAMIC_INSTALLER_HASHES:
+        if hashlib.sha256(archive.read(required[1])).hexdigest() in DYNAMIC_INSTALLER_HASHES:
+            rev = integrity.get("release_revision")
+            if type(rev) is not int or rev < 16 or (match.group(3) and int(match.group(3)) != rev):
+                fail("Manifest-driven installer internal verification information mismatch")
+        else:
             installer_versions = set(re.findall(r"\b\d+\.\d+\.\d+\b", install_script))
             if installer_versions != {prepare, shipping}:
                 fail("Installer version mismatch: script=" + repr(sorted(installer_versions)) +
