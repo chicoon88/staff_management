@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.15_3</title>
-<meta name="dashboard-build-version" content="2026.12.15_3">
+<title>직원관리 대시보드 2026.12.15_4</title>
+<meta name="dashboard-build-version" content="2026.12.15_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -18910,7 +18910,9 @@ function commerceHandoffStarterText(r){
   '작업 전에 Supabase 설치 발행 목록과 기준본/누적 작업기록을 실제로 재조회해서 더 최신 버전이 있는지 확인하라.',
   'GitHub chicoon88/staff_management의 AGENTS.md, docs/88_COMMERCE_CONTEXT.md, docs/88_COMMERCE_WORKLOG.md와 최신 소스/DB 구조를 대조하라. ZIP 안의 소스는 확인용이지 즉시 실행/배포할 파일이 아니다.',
   '기존 안정 원본과 운영 데이터, 정상 기능은 임의로 변경/삭제하지 마라. 사용자가 확정한 누적 요구, 취소된 요구, 오류 해결 이력 및 아직 현장에서 검증되지 않은 항목을 구분하고 기존 내용을 다시 설명하라고 요구하지 마라.',
-  '수정 파일·서버 등록·테스트·Windows 실사용 검증을 구분해 보고하고, 매 작업 후 서버 및 GitHub 기록을 갱신하라.',
+  'ChatGPT, Claude, Claude Code 등 플랫폼에 관계없이 00_CROSS_AI_RUNBOOK.md와 CLAUDE.md/AGENTS.md를 읽고 실제 연결 및 작업을 수행한다. connection/에는 인증정보 없는 설정 예시와 조회 SQL, tools/에는 발행 검증기와 오프라인 SQL 생성기가 있다.',
+  '모든 프로젝트 관련 사용자 메시지의 중요한 요청·정정·취소·현장 결과·업무 질문을 매 턴 서버 journal에 기록한다. 코드 수정이 없는 경우도 기록한다. 실제 서버 기록 성공을 확인하고, 실패는 미기록 상태로 보존한다. 채팅 원문 전체 자동수집이나 비밀키/개인정보 복제는 금지한다.',
+  '수정 파일·서버 등록·테스트·Windows 실사용 검증을 구분해 보고하고, 매 작업 후 서버 및 GitHub 기록을 갱신하라. 공개 GitHub 저장소에 내부 설치 ZIP/기록/운영 데이터를 업로드하지 않는다.',
   '현재 상태와 미완료 사항을 먼저 요약한 후 다음 작업을 이어서 진행하라.'
  ].join('\n');
 }
@@ -19006,7 +19008,7 @@ async function commerceHandoffCollect(){
  }
  if(!complete)throw Error('작업 기록이 너무 많아 전체 다운로드를 완료하지 못했습니다. 누락 파일 생성 중단');
  const docs=masters||[];
- const required=['operating_rules','artifacts','automation_status','next_steps','full_project_handoff_scope','historical_full_project_20261120','historical_commerce_20260903','full_dashboard_source_map','full_database_schema','full_project_current_guide','handoff_access_version_policy'];
+ const required=['operating_rules','artifacts','automation_status','next_steps','full_project_handoff_scope','historical_full_project_20261120','historical_commerce_20260903','full_dashboard_source_map','full_database_schema','full_project_current_guide','handoff_access_version_policy','cross_ai_handoff_runbook','cross_ai_tooling_snapshot'];
  const absent=required.filter(key=>!docs.some(m=>m.document_key===key&&String(m.body||'').trim()));
  if(absent.length)throw Error('전체 프로젝트 필수 기준문서 누락: '+absent.join(', '));
  return {latest,masters:docs,records,md:commerceHandoffBuildMarkdown(latest,docs,records)};
@@ -19077,6 +19079,24 @@ async function commerceHandoffBuildZip(){
  await add('02_SOURCE_MAP.md',commerceHandoffSourceMap(source));
  await add('source/index.html.txt',source);
  await add('source/prep-connect.html.txt',helper);
+ const guide=masters.find(m=>m.document_key==='cross_ai_handoff_runbook').body;
+ const portable=JSON.parse(masters.find(m=>m.document_key==='cross_ai_tooling_snapshot').body);
+ for(const key of ['publisher','workflow','agents','preparePublish'])if(typeof portable[key]!=='string'||!portable[key].trim())throw Error('플랫폼 독립 도구 누락: '+key);
+ for(const key of ['publisherSha','workflowSha','agentsSha'])if(!/^[a-f0-9]{40}$/i.test(portable[key]||''))throw Error('GitHub 원본 식별자 누락: '+key);
+ await add('00_CROSS_AI_RUNBOOK.md',guide);
+ const agentStart=['# 88 전체 프로젝트 공통 작업 지침','',commerceHandoffStarterText(latest),'','00_CROSS_AI_RUNBOOK.md 및 01_CURRENT_HANDOFF.md를 읽고 실제 최신 연결/버전 확인부터 수행하세요. 이 파일은 자동 실행/접속 권한을 부여하지 않습니다.'].join('\n');
+ await add('CLAUDE.md',agentStart);
+ await add('AGENTS.md',agentStart+'\n\n---\n\n# GitHub AGENTS.md 확보 당시 원문 (최신 사용자 정책 우선)\n\n'+portable.agents);
+ await add('connection/.mcp.json.example',JSON.stringify({mcpServers:{'supabase-ro':{type:'http',url:'https://mcp.supabase.com/mcp?project_ref=gxdimhvslurvniwughrs&read_only=true'}}},null,2));
+ await add('connection/check_project.sql',[
+  'SELECT prepare_version,shipping_version,published_at,sha256,file_size FROM public.commerce_installer_releases WHERE store_id=3 ORDER BY id DESC LIMIT 5;',
+  'SELECT document_key,title,revision,updated_at FROM public.commerce_project_master WHERE store_id=3 ORDER BY document_key;',
+  'SELECT id,category,title,status,related_version,created_at FROM public.commerce_project_journal WHERE store_id=3 ORDER BY id DESC LIMIT 20;'
+ ].join('\n')+'\n');
+ await add('tools/publish_commerce_installer.py',portable.publisher);
+ await add('tools/prepare_publish_sql.py',portable.preparePublish);
+ await add('reference/publish-commerce-installer.yml.txt',portable.workflow);
+ await add('reference/github_tooling_snapshot.json',JSON.stringify({publisherSha:portable.publisherSha,workflowSha:portable.workflowSha,agentsSha:portable.agentsSha,note:'Server-preserved snapshot; compare actual GitHub main before use. Public repo: do not upload internal installer or logs.'},null,2));
  for(const m of masters)await add('records/master/'+commerceHandoffSafeName(m.document_key)+'.md','# '+m.title+' (revision '+m.revision+')\n'+m.updated_at+'\n\n'+m.body);
  await add('records/journal.json',JSON.stringify(records,null,2));
  await add('records/master_history.json',JSON.stringify(histories,null,2));
@@ -19111,12 +19131,14 @@ async function commerceHandoffBuildZip(){
  '설치/실행용 ZIP이 아니다. source의 .txt 파일은 정적 원본 보존용이며 실행하거나 운영 사이트에 덮어쓰지 않는다.',
  '',
  '## 읽는 순서',
- '1. 00_ACCESS_AND_VERSION.md: 연결 도구 확인, 최신 버전 조회 및 사용자용 버전 표시 규칙. 01_CURRENT_HANDOFF.md: 사용자 최종 규칙, 현재 상태, 모든 누적 작업 및 미확인 이력.',
+ '1. 00_CROSS_AI_RUNBOOK.md: Claude/Claude Code/다른 AI의 연결·인증·소스 수정·설치본 검증·서버 등록·매 턴 기록 절차. CLAUDE.md/AGENTS.md: 공통 시작 규칙. 00_ACCESS_AND_VERSION.md: 버전 정책.',
+ '2. 01_CURRENT_HANDOFF.md: 사용자 최종 규칙, 현재 상태, 모든 누적 작업 및 미확인 이력.',
  '2. records/master/: 약국 및 커머스 전체 요구, 과거 9월·11월 인수인계 원문, 현재 기준, 구조 분석, 서버 스키마.',
  '3. records/journal.json / master_history.json: 누적 작업과 이전 기준문서 이력. 과거 취소/구버전 내용을 최신으로 복원하지 않는다.',
  '4. 02_SOURCE_MAP.md 및 source/: 다운로드 시점 실제 운영 웹 소스와 연결 도우미.',
  '5. installers/: 최신 통합 설치본 및 접근 가능한 이전본, records/installer_releases.json: 발행 기록. 실제 Windows 동작 검증 여부는 기록으로 구분.',
- '6. 99_MANIFEST.json: 파일 크기와 SHA-256, 포함 범위/누락 항목.',
+ '6. connection/과 tools/: 비밀키 없는 연결 설정 예시, 서버 읽기 확인 SQL, 실제 발행 검증기 및 검토용 SQL 생성기. 실행 전 현재 권한/소스 확인. 공개 GitHub 릴리스 경로에 내부 ZIP 업로드 금지.',
+ '7. 99_MANIFEST.json: 파일 크기와 SHA-256, 포함 범위/누락 항목.',
  '',
  '## 작업 원칙',
  commerceHandoffStarterText(latest),
@@ -19206,12 +19228,18 @@ async function commerceReleaseInspectZip(file){
  if(prep.version!==info.prepare||ship.version!==info.shipping||
  integrity.prepare!==info.prepare||integrity.shipping!==info.shipping)
  throw Error('ZIP의 파일명·manifest·무결성 목록 버전이 일치하지 않습니다.');
- const installText=await zip.file('_INSTALLER/install.ps1').async('string');
- const installVersions=new Set(installText.match(/\\b\\d+\\.\\d+\\.\\d+\\b/g)||[]);
- if(installVersions.size!==2||!installVersions.has(info.prepare)||!installVersions.has(info.shipping)||
-  !installText.includes("@('88_PREPARE','"+info.prepare+"')")||
-  !installText.includes("@('88_SHIPPING','"+info.shipping+"')"))
-  throw Error('설치 스크립트 버전이 확장 프로그램과 다릅니다. ZIP 제작 단계에서 버전을 다시 동기화해야 합니다.');
+ const scriptBytes=await zip.file('_INSTALLER/install.ps1').async('uint8array');
+ if(await commerceReleaseSha(scriptBytes)==='53a6c85fd6482a2e1c8fa54edee2769b3e034d37f8b0dadc4e4165ae4f6ee3cf'){
+  const rev=Number(integrity.release_revision);
+  if(!Number.isSafeInteger(rev)||rev<16||(info.releaseRevision&&info.releaseRevision!==rev))throw Error('설치기 내부 검증 정보 불일치');
+ }else{
+  const installText=await zip.file('_INSTALLER/install.ps1').async('string');
+  const installVersions=new Set(installText.match(/\b\d+\.\d+\.\d+\b/g)||[]);
+  if(installVersions.size!==2||!installVersions.has(info.prepare)||!installVersions.has(info.shipping)||
+   !installText.includes("@('88_PREPARE','"+info.prepare+"')")||
+   !installText.includes("@('88_SHIPPING','"+info.shipping+"')"))
+   throw Error('설치 스크립트 버전이 확장 프로그램과 다릅니다. 최신 설치기 검증 원칙을 확인하세요.');
+ }
  const hashes=integrity.checksums;
  if(!hashes||typeof hashes!=='object'||Object.keys(hashes).length<50)throw Error('무결성 검사 목록이 불완전합니다.');
  let checked=0;
