@@ -270,3 +270,9 @@
 - 사용자 최신 ZIP 적용 중 확인 페이지가 오래 표시되며 Chrome 확장 수동 새로고침 후 변경 적용 보고. 직전 PC 실행 버전과 CMD nonce proof 결과 미확인. 자동 갱신 성공으로 기록하지 않음.
 - ID30 R22 설치 ZIP의 install.ps1, PREPARE/SHIPPING background.js 및 shared_external.js 실제 내용을 조회. CMD 최종 nonce proof 최대 65초 대기, 기존 helper ping→probe 순차 수행 및 매회 1.5초 고정 대기 확인. 확장 자체는 작업/미저장/서버 불일치 보호 및 SHIPPING 실제 응답 검증 유지.
 - prep-connect.html만 변경: ping/probe 병렬 호출, 초기 350ms 간격 후 1.5초/보호 보류 2.5초 간격, 현재/목표 버전과 경과 및 보류 사유 표시, PREPARE 현재 nonce active와 양쪽 표시 버전 일치시에만 helper 종료, CMD 실제 proof는 그대로 별도 확인. 60초 helper deadline, CMD 65초 기존 그대로. 직접 인증 구간 원문 동일. JS 구문 및 모의 성공/구버전→성공/이전 nonce/보류 검증. 실제 Windows 자동 reload 및 속도 미검증. 기존 ID30 ZIP과 운영 데이터 유지; 신규 ZIP 발행 없음. 웹 commit 61d01c32b0de581e911593145b89bbfeae5f29ff.
+
+
+## 2026-12-15 — 전체 프로젝트 인수인계 범위 재확정 및 재고 확정 누락 조사 (미해결)
+- 사용자 화면: 경옥 프리미엄골드 실재고 998 BOX, 예상잔여 986 BOX, 준비량 0. Supabase read-only shared rev399: 실제 stocks qty998, last adjustment 재고 확정 2026-12-09 13:37:45 KST. latest review 2026-12-14 12:30:49 KST stock998/left986/bring0; inventory history 5건, 마지막 확정 12/9. 986을 실제 재고로 확정할 근거는 아직 없음. 이후 확정 누락 조사 필요. 모든 제품 공통 경로에서 작업 확정 시 해당 주문만 한 번 반영, 다음 작업 기준 갱신, 수동 수정 우선, 미출고/보류/취소 및 중복 차감 방지. 기존 재고 강제 변경 금지.
+- 사용자 재확정: 기존 자료 없는 새 채팅도 전체 88 프로젝트(직원·스케줄·급여·근로시간·연차·문서·권한·홈쇼핑·커머스 전체) 이어갈 수 있어야 함. 기존 index.html export는 store3 master/journal만 조회하고 배송자동화 전용 시작문구. Supabase master full_project_handoff_scope rev1 추가 및 AGENTS.md 규칙 추가(commit f3f33e50d0d460b2cc15e64194feda5fbe4959e4). 기존 기록 보존. 과거 전 영역 기록 백필 및 전체 export 개선은 미완료; 완전한 인수인계라고 표시 금지.
+- 운영 재고·주문·스케줄·급여 데이터 및 설치본 변경 없음. ID30 R22 PREPARE 0.90.35 / SHIPPING 0.46.7 유지. 소스 원인 수정, 통합 ZIP, 실제 Windows 검증은 미실시.
