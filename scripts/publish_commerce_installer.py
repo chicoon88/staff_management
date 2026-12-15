@@ -25,6 +25,8 @@ from pathlib import Path
 NAME = re.compile(r"^88_COMMERCE_UNIFIED_PREPARE(\d+)_SHIPPING(\d+)(?:_R(\d+))?\.zip$")
 BASE = "store_3/"
 BKT = "commerce-installers"
+# Known manifest-driven installer; new installer script revisions must be reviewed and pinned.
+DYNAMIC_INSTALLER_HASHES = {"53a6c85fd6482a2e1c8fa54edee2769b3e034d37f8b0dadc4e4165ae4f6ee3cf"}
 
 def fail(message):
     raise RuntimeError(message)
@@ -49,14 +51,16 @@ def sync_installer_versions(path):
         if manifest.get("prepare") != prepare or manifest.get("shipping") != shipping:
             fail("Extension manifests and checksum manifest disagree")
         raw = source.read("_INSTALLER/install.ps1")
-        bom = b"\\xef\\xbb\\xbf" if raw.startswith(b"\\xef\\xbb\\xbf") else b""
+        if hashlib.sha256(raw).hexdigest() in DYNAMIC_INSTALLER_HASHES:
+            return False
+        bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
         script = raw.decode("utf-8-sig")
-        old_prepare = re.search(r"@\\('88_PREPARE','(\\d+\\.\\d+\\.\\d+)'\\)", script)
-        old_shipping = re.search(r"@\\('88_SHIPPING','(\\d+\\.\\d+\\.\\d+)'\\)", script)
+        old_prepare = re.search(r"@\('88_PREPARE','(\d+\.\d+\.\d+)'\)", script)
+        old_shipping = re.search(r"@\('88_SHIPPING','(\d+\.\d+\.\d+)'\)", script)
         if not old_prepare or not old_shipping:
             fail("Installer expected version markers not found; cannot auto-sync safely")
         before_prepare, before_shipping = old_prepare.group(1), old_shipping.group(1)
-        seen = set(re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", script))
+        seen = set(re.findall(r"\b\d+\.\d+\.\d+\b", script))
         if seen != {before_prepare, before_shipping}:
             fail("Installer contains unexpected extra hardcoded versions")
         if before_prepare == prepare and before_shipping == shipping:
@@ -67,7 +71,7 @@ def sync_installer_versions(path):
         script = script.replace(before_shipping, "__88_SHIPPING_VERSION__")
         script = script.replace("__88_PREPARE_VERSION__", prepare)
         script = script.replace("__88_SHIPPING_VERSION__", shipping)
-        if set(re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", script)) != {prepare, shipping}:
+        if set(re.findall(r"\b\d+\.\d+\.\d+\b", script)) != {prepare, shipping}:
             fail("Installer auto-sync validation failed")
         # Construct a full replacement ZIP, preserving payload names and metadata.
         folder = tempfile.mkdtemp(prefix="88_installer_sync_")
@@ -121,16 +125,16 @@ def verify(path):
                 or version_digits(prepare) != match.group(1)
                 or version_digits(shipping) != match.group(2)):
             fail("ZIP filename / extensions / integrity version mismatch")
-        # The installer must recognize exactly the versions inside the ZIP.
-        # Hard-coded stale version strings caused V0.90.25 to roll back at install time.
-        import re as _re
-        installer_versions = set(_re.findall(r"\\b\\d+\\.\\d+\\.\\d+\\b", install_script))
-        if installer_versions != {prepare, shipping}:
-            fail("Installer version mismatch: script=" + repr(sorted(installer_versions)) +
-                 " payload=" + repr([prepare, shipping]))
-        if ("@('88_PREPARE','" + prepare + "')" not in install_script or
-                "@('88_SHIPPING','" + shipping + "')" not in install_script):
-            fail("Installer expected-extension-version verification uses stale version")
+        # Exact known manifest-driven installer uses the already checked package versions.
+        # For older hardcoded installers keep the original strict version validation.
+        if hashlib.sha256(archive.read(required[1])).hexdigest() not in DYNAMIC_INSTALLER_HASHES:
+            installer_versions = set(re.findall(r"\b\d+\.\d+\.\d+\b", install_script))
+            if installer_versions != {prepare, shipping}:
+                fail("Installer version mismatch: script=" + repr(sorted(installer_versions)) +
+                     " payload=" + repr([prepare, shipping]))
+            if ("@('88_PREPARE','" + prepare + "')" not in install_script or
+                    "@('88_SHIPPING','" + shipping + "')" not in install_script):
+                fail("Installer expected-extension-version verification uses stale version")
         checks = integrity.get("checksums")
         if not isinstance(checks, dict) or len(checks) < 50:
             fail("Incomplete checksum manifest")
