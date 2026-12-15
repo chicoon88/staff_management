@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.15_2</title>
-<meta name="dashboard-build-version" content="2026.12.15_2">
+<title>직원관리 대시보드 2026.12.15_3</title>
+<meta name="dashboard-build-version" content="2026.12.15_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -18886,11 +18886,8 @@ async function commerceJournalLoad(){
 // It is not a manually maintained or version-number-specific text template.
 async function commerceHandoffLatestRelease(){
  if(!isAppAdmin()||!isCommerceStore())throw Error('88커머스 최고관리자 전용입니다.');
- const {data,error}=await sb.from('commerce_installer_releases')
-  .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at')
-  .eq('store_id',3).limit(100);
- if(error)throw Error('최신 설치본 조회 실패: '+error.message);
- const latest=(data||[]).sort(commerceReleaseCompare)[0];
+ const rows=await commerceHandoffReadAll('commerce_installer_releases','id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at','id');
+ const latest=rows.sort(commerceReleaseCompare)[0];
  if(!latest)throw Error('서버에 최신 설치본이 발행되지 않았습니다.');
  if(!latest.storage_path||!latest.sha256||!latest.prepare_version||!latest.shipping_version)
   throw Error('발행 버전 정보가 불완전하여 인수인계 생성 중단');
@@ -18903,7 +18900,13 @@ function commerceHandoffStarterText(r){
  return [
   '기존 88 전체 프로젝트(약국 직원·스케줄·근로시간·급여·연차·문서·업장/권한·메모·홈쇼핑 및 88커머스 전체)를 이어서 작업한다. 배송자동화 전용도 신규 프로젝트도 아니다.',
   '첨부 ZIP의 00_READ_FIRST.md, 01_CURRENT_HANDOFF.md, source-map, 기준문서·작업기록·버전 이력·소스 스냅샷·설치본과 누락 목록을 읽어라. 이전 채팅이나 과거 첨부에 의존하지 않는다.',
-  '파일 다운로드 시점 최신 버전: '+commerceHandoffVersion(r)+' / 서버 발행 #'+r.id+'.',
+  '파일 다운로드 시점 최신 버전: '+commerceHandoffVersion(r)+'.',
+  '새 채팅은 먼저 GitHub·Supabase 연결 앱/도구가 사용 가능한지 확인하고 실제 읽기 전용 호출을 수행하라. 과거 채팅 연결 상태를 가정하지 마라.',
+  'GitHub: chicoon88/staff_management, main. Supabase 프로젝트 참조: gxdimhvslurvniwughrs. 커머스 및 전체 프로젝트 기록은 store_id=3.',
+  'Supabase 초기 확인: SELECT prepare_version, shipping_version, published_at FROM public.commerce_installer_releases WHERE store_id=3 ORDER BY id DESC LIMIT 5; GitHub main AGENTS.md와 index.html 조회로 접근 여부를 실제 검증하라.',
+  '연결 도구가 누락된 경우 해당 앱을 사용할 수 있는지 먼저 확인하고, 실제 연결/권한이 필요한 경우에만 최소 조치를 안내하라. ZIP 자체는 계정 권한을 부여하지 않는다. 도구가 없는데 서버 변경·배포를 완료했다고 주장하거나 키를 요구하지 마라.',
+  '사용자에게는 PREPARE Vx.y.z / SHIPPING Va.b.c 및 웹 대시보드 버전만 표시한다. 내부 발행 ID, R번호, revision을 버전명으로 제시하지 마라. 과거 원본/서버 경로/검증용 manifest의 내부 번호는 변경하지 마라.',
+  '실제 배포 파일이 변경되면 변경된 구성요소의 manifest 버전을 반드시 올리고, 설치 스크립트·무결성·서버 등록·실제 런타임 버전을 일치시켜 검증하라. 미변경 구성요소 및 문서만 수정한 설치본 버전은 유지하라. 동일 버전 다른 내용 발행 금지.',
   '작업 전에 Supabase 설치 발행 목록과 기준본/누적 작업기록을 실제로 재조회해서 더 최신 버전이 있는지 확인하라.',
   'GitHub chicoon88/staff_management의 AGENTS.md, docs/88_COMMERCE_CONTEXT.md, docs/88_COMMERCE_WORKLOG.md와 최신 소스/DB 구조를 대조하라. ZIP 안의 소스는 확인용이지 즉시 실행/배포할 파일이 아니다.',
   '기존 안정 원본과 운영 데이터, 정상 기능은 임의로 변경/삭제하지 마라. 사용자가 확정한 누적 요구, 취소된 요구, 오류 해결 이력 및 아직 현장에서 검증되지 않은 항목을 구분하고 기존 내용을 다시 설명하라고 요구하지 마라.',
@@ -18913,7 +18916,7 @@ function commerceHandoffStarterText(r){
 }
 function commerceHandoffBuildMarkdown(latest,masters,records){
  const version=commerceHandoffVersion(latest);
- const filename=String(latest.storage_path).split('/').pop();
+ const filename=commercePublicInstallerName(String(latest.storage_path).split('/').pop());
  const created=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
  const pending=records.filter(x=>x.status==='pending'||x.status==='blocked').slice().reverse();
  const sections=masters.map(m=>'## '+m.title+' (기준본 v'+m.revision+')\n'+
@@ -18946,10 +18949,9 @@ function commerceHandoffBuildMarkdown(latest,masters,records){
   '## 2. 서버 최신 정식 발행 설치본 (다운로드 시점)',
   '',
   '- 최신 버전: **'+version+'**',
-  '- 릴리스 ID: **'+latest.id+'**',
   '- 서버 발행일: '+latest.published_at,
   '- ZIP 파일명: '+filename,
-  '- 서버 경로: '+latest.storage_path,
+  '- 원본 서버 경로 및 내부 식별자: records/installer_releases.json 참조 (사용자용 버전명 아님)',
   '- 파일 크기: '+latest.file_size+' bytes',
   '- SHA-256: '+latest.sha256,
   '- ZIP 다운로드 위치: 위 대시보드의 「최신 통합 설치파일 다운로드」',
@@ -18960,6 +18962,8 @@ function commerceHandoffBuildMarkdown(latest,masters,records){
   '현재 발행 버전은 2절과 최신 작업기록이 권위 있는 자료입니다. 서버 기준 문서의 작성일이 더 오래된 경우 과거 기준으로 취급하며 최신 사용자 정정과 후속 기록을 우선하세요. GitHub AGENTS.md / 88_COMMERCE_CONTEXT.md / 88_COMMERCE_WORKLOG.md도 반드시 대조하세요. 정상 원본을 최신 개발본으로 덮어쓰지 마세요.',
   '',
   '## 4. 서버 기준 문서 및 보존된 과거 기준 ('+masters.length+'건)',
+  '',
+  '아래 원문과 기록에는 과거 내부 식별자와 과거 버전이 보존됩니다. 최신 사용자용 버전은 위 2절을 사용하며, 과거 표기 또는 내부 번호를 현재 버전명으로 인용하지 마세요.',
   '',
   sections||'서버 기준본이 없습니다.',
   '',
@@ -19002,7 +19006,7 @@ async function commerceHandoffCollect(){
  }
  if(!complete)throw Error('작업 기록이 너무 많아 전체 다운로드를 완료하지 못했습니다. 누락 파일 생성 중단');
  const docs=masters||[];
- const required=['operating_rules','artifacts','automation_status','next_steps','full_project_handoff_scope','historical_full_project_20261120','historical_commerce_20260903','full_dashboard_source_map','full_database_schema'];
+ const required=['operating_rules','artifacts','automation_status','next_steps','full_project_handoff_scope','historical_full_project_20261120','historical_commerce_20260903','full_dashboard_source_map','full_database_schema','full_project_current_guide','handoff_access_version_policy'];
  const absent=required.filter(key=>!docs.some(m=>m.document_key===key&&String(m.body||'').trim()));
  if(absent.length)throw Error('전체 프로젝트 필수 기준문서 누락: '+absent.join(', '));
  return {latest,masters:docs,records,md:commerceHandoffBuildMarkdown(latest,docs,records)};
@@ -19085,7 +19089,9 @@ async function commerceHandoffBuildZip(){
    if(!r.sha256||!Number(r.file_size))throw Error('발행 정보 누락');
    const blob=await commercePackageVerifiedBlob(name,r.sha256);assertContext();
    if(blob.size!==Number(r.file_size))throw Error('파일 크기 불일치');
-   await add('installers/'+name,new Uint8Array(await blob.arrayBuffer()));
+   // Main published package uses only its actual component versions in the visible name.
+   // Historical originals retain unique original names for rollback and collision avoidance.
+   await add('installers/'+(Number(r.id)===Number(latest.id)?commercePublicInstallerName(name):name),new Uint8Array(await blob.arrayBuffer()));
   }catch(e){if(Number(r.id)===Number(latest.id))throw Error('최신 설치본 포함 실패: '+e.message);warnings.push('과거 설치본 #'+r.id+' 미포함: '+e.message);}
  }
  const newest=await commerceHandoffLatestRelease();assertContext();
@@ -19099,13 +19105,13 @@ async function commerceHandoffBuildZip(){
  '',
  '생성: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}),
  '대시보드 실제 버전: '+version,
- '최신 설치본: '+commerceHandoffVersion(latest)+' / 서버 #'+latest.id,
+ '최신 설치본: '+commerceHandoffVersion(latest),
  '',
- '이 ZIP 하나를 새 채팅에 첨부하고 “인수인계 확인, 기존 전체 88 프로젝트 이어서 작업”이라고 요청하면 된다.',
+ '이 ZIP 하나를 새 채팅에 첨부하고 “인수인계 확인, 기존 전체 88 프로젝트 이어서 작업”이라고 요청하면 된다. 새 채팅에서 GitHub·Supabase 연결 도구의 실제 접근 가능 여부를 먼저 확인한다.',
  '설치/실행용 ZIP이 아니다. source의 .txt 파일은 정적 원본 보존용이며 실행하거나 운영 사이트에 덮어쓰지 않는다.',
  '',
  '## 읽는 순서',
- '1. 01_CURRENT_HANDOFF.md: 사용자 최종 규칙, 현재 상태, 모든 누적 작업 및 미확인 이력.',
+ '1. 00_ACCESS_AND_VERSION.md: 연결 도구 확인, 최신 버전 조회 및 사용자용 버전 표시 규칙. 01_CURRENT_HANDOFF.md: 사용자 최종 규칙, 현재 상태, 모든 누적 작업 및 미확인 이력.',
  '2. records/master/: 약국 및 커머스 전체 요구, 과거 9월·11월 인수인계 원문, 현재 기준, 구조 분석, 서버 스키마.',
  '3. records/journal.json / master_history.json: 누적 작업과 이전 기준문서 이력. 과거 취소/구버전 내용을 최신으로 복원하지 않는다.',
  '4. 02_SOURCE_MAP.md 및 source/: 다운로드 시점 실제 운영 웹 소스와 연결 도우미.',
@@ -19123,6 +19129,7 @@ async function commerceHandoffBuildZip(){
  ...warnings.map(x=>'- 주의: '+x)
  ].join('\n');
  await add('00_READ_FIRST.md',readme);
+ await add('00_ACCESS_AND_VERSION.md',['# 새 채팅 연결 및 버전 확인','', '웹 대시보드: '+version,'다운로드 시점 최신 설치본: '+commerceHandoffVersion(latest),'',commerceHandoffStarterText(latest),'','## 확정 정책',masters.find(m=>m.document_key==='handoff_access_version_policy').body].join('\n'));
  zip.file('99_MANIFEST.json',JSON.stringify({generatedAt:new Date().toISOString(),dashboardVersion:version,latestRelease:latest,masterCount:masters.length,journalCount:records.length,masterHistoryCount:histories.length,releaseCount:releases.length,files:manifest,warnings,excluded:['unavailable historical chats/attachments','private operational rows, workbook originals, credentials','full GitHub commit history and live SQL/Edge implementation (re-query before editing)']},null,2));
  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}});assertContext();
  if(blob.size<1000)throw Error('ZIP 생성 오류');
@@ -19161,6 +19168,9 @@ const COMMERCE_PACKAGE_BUCKET='commerce-installers';
 let commerceLatestRelease=null;
 function commercePackageMessage(t,bad=false){
  const x=$('commercePackageStatus');if(x){x.textContent=t;x.style.color=bad?'#b42318':'#166534';}
+}
+function commercePublicInstallerName(name){
+ return String(name||'').replace(/_R\d+(?=\.zip$)/i,'');
 }
 function commerceReleaseFileInfo(name){
  const m=/^88_COMMERCE_UNIFIED_PREPARE([0-9]+)_SHIPPING([0-9]+)(?:_R([0-9]+))?\.zip$/.exec(String(name||''));
@@ -19258,7 +19268,7 @@ async function commercePackageDownload(name, expectedHash){
  const blob=await commercePackageVerifiedBlob(name,expectedHash);
  const href=URL.createObjectURL(blob);
  try{
-  const a=document.createElement('a');a.href=href;a.download=name;a.style.display='none';
+  const a=document.createElement('a');a.href=href;a.download=commercePublicInstallerName(name);a.style.display='none';
   document.body.appendChild(a);a.click();a.remove();
  }finally{setTimeout(()=>URL.revokeObjectURL(href),60000);}
 }
@@ -19267,16 +19277,12 @@ async function commerceLatestInstallerDownload(){
  const btn=$('commerceLatestInstallerDownload');if(btn)btn.disabled=true;
  try{
   commercePackageMessage('서버 최신 발행 버전 다시 확인 중…');
-  const {data,error}=await sb.from('commerce_installer_releases')
-   .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at')
-   .eq('store_id',3).limit(100);
-  if(error)throw error;
-  const newest=(data||[]).sort(commerceReleaseCompare)[0];
+  const newest=await commerceHandoffLatestRelease();
   if(!newest)throw Error('서버에 최신 통합 설치파일이 아직 발행되지 않았습니다.');
   commerceLatestRelease=newest;
   const latest=$('commerceLatestInstallerVersion'),note=$('commerceLatestInstallerInfo');
   if(latest)latest.textContent='PREPARE V'+newest.prepare_version+' · SHIPPING V'+newest.shipping_version;
-  if(note)note.textContent=newest.storage_path.split('/').pop()+' · '+new Date(newest.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
+  if(note)note.textContent=commercePublicInstallerName(newest.storage_path.split('/').pop())+' · '+new Date(newest.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
   commercePackageMessage('최신 통합 설치파일 다운로드 및 SHA-256 검증 중…');
   await commercePackageDownload(newest.storage_path.split('/').pop(),newest.sha256);
   commercePackageMessage('최신 통합 설치파일 다운로드 완료 · '+newest.prepare_version+'/'+newest.shipping_version);
@@ -19291,15 +19297,13 @@ async function commercePackageRefresh(){
  if(!isAppAdmin()||!isCommerceStore()){commercePackageMessage('88커머스 최고관리자만 조회할 수 있습니다.',true);return;}
  const latest=$('commerceLatestInstallerVersion'),note=$('commerceLatestInstallerInfo');
  if(latest)latest.textContent='서버 발행 내역 조회 중…';
- const {data:released,error:releaseError}=await sb.from('commerce_installer_releases')
-  .select('id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at')
-  .eq('store_id',3).limit(100);
- if(releaseError){if(latest)latest.textContent='발행 내역 조회 실패';return commercePackageMessage('최신 설치파일 조회 실패: '+releaseError.message,true);}
- const records=(released||[]).sort(commerceReleaseCompare);
+ let records;
+ try{records=(await commerceHandoffReadAll('commerce_installer_releases','id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at','id')).sort(commerceReleaseCompare);}
+ catch(error){if(latest)latest.textContent='발행 내역 조회 실패';return commercePackageMessage('최신 설치파일 조회 실패: '+error.message,true);}
  if(records.length){
   commerceLatestRelease=records[0];
   if(latest)latest.textContent='PREPARE V'+commerceLatestRelease.prepare_version+' · SHIPPING V'+commerceLatestRelease.shipping_version;
-  if(note)note.textContent=commerceLatestRelease.storage_path.split('/').pop()+' · '+new Date(commerceLatestRelease.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
+  if(note)note.textContent=commercePublicInstallerName(commerceLatestRelease.storage_path.split('/').pop())+' · '+new Date(commerceLatestRelease.published_at).toLocaleString('ko-KR')+' · 이전 설치 PC도 같은 CMD 사용';
   if(btn)btn.disabled=false;
  }else{
   if(latest)latest.textContent='최신 설치파일 미등록';
@@ -19313,9 +19317,9 @@ async function commercePackageRefresh(){
   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:9px;background:white;border:1px solid #e2e8f0;border-radius:8px';
   const label=document.createElement('span');label.style.cssText='font-size:12px;overflow-wrap:anywhere;flex:1';
   const published=records.find(x=>x.storage_path==='store_3/'+f.name);
-  label.textContent=(published?'발행 · ':'보관 · ')+f.name+' · '+(f.created_at?new Date(f.created_at).toLocaleString('ko-KR'):'');
+  label.textContent=(published?'발행 · ':'보관 · ')+(published?commerceHandoffVersion(published):commercePublicInstallerName(f.name))+' · '+(f.created_at?new Date(f.created_at).toLocaleString('ko-KR'):'');
   const b=document.createElement('button');b.type='button';b.className='btn gray small';b.textContent='이전 파일 받기';
-  b.onclick=async()=>{b.disabled=true;try{await commercePackageDownload(f.name,published?.sha256);commercePackageMessage('다운로드 완료: '+f.name);}
+  b.onclick=async()=>{b.disabled=true;try{await commercePackageDownload(f.name,published?.sha256);commercePackageMessage('다운로드 완료: '+commercePublicInstallerName(f.name));}
     catch(e){commercePackageMessage('다운로드 실패: '+e.message,true);}finally{b.disabled=false;}};
   row.append(label,b);el.append(row);
  }
