@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.15_1</title>
-<meta name="dashboard-build-version" content="2026.12.15_1">
+<title>직원관리 대시보드 2026.12.15_2</title>
+<meta name="dashboard-build-version" content="2026.12.15_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2193,8 +2193,8 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
       <div style="font-size:12px;font-weight:800;margin-bottom:6px">최신 통합 설치·업데이트 파일</div>
       <div id="commerceLatestInstallerVersion" style="font-size:14px;font-weight:800;margin:7px 0">서버 최신 버전 조회 전</div>
       <button type="button" class="btn" id="commerceLatestInstallerDownload" onclick="commerceLatestInstallerDownload()" disabled>최신 통합 설치파일 다운로드</button>
-      <button type="button" class="btn gray" onclick="commerceJournalExport()">최신 인수인계 파일 다운로드 (.md)</button>
-      <p class="help">설치할 때는 최신 ZIP, 새 채팅으로 이동할 때만 인수인계 Markdown을 받으면 됩니다.</p>
+      <button type="button" class="btn gray" onclick="commerceJournalExport()">전체 88 프로젝트 인수인계 다운로드 (.zip)</button>
+      <p class="help">설치할 때는 통합 설치 ZIP, 새 채팅으로 이동할 때는 전체 88 프로젝트 인수인계 ZIP 하나를 다운로드하세요. 인수인계 ZIP은 설치용이 아닙니다.</p>
       <p id="commerceLatestInstallerInfo" class="help" style="margin-top:8px">서버에 발행된 ZIP만 다운로드할 수 있습니다. 기존 PC와 새 PC 모두 동일 CMD를 사용합니다.</p>
       <p id="commerceHandoffFeedback" class="help" role="status" aria-live="polite"></p>
     </div>
@@ -2228,7 +2228,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  <p id="commerceProjectPendingWork" class="help">서버 미완료·검증 대기 작업기록 조회 전</p>
  <div class="commerceAutoActionRow">
   <button type="button" class="btn gray" onclick="commerceProjectStatusRefresh()">최신 작업 현황 갱신</button>
-  <button type="button" class="btn" onclick="commerceJournalExport()">최신 인수인계 파일 자동 다운로드</button>
+  <button type="button" class="btn" onclick="commerceJournalExport()">전체 88 프로젝트 인수인계 ZIP 다운로드</button>
   <button type="button" class="btn gray" onclick="commerceHandoffPromptCopy()">새 채팅 시작 문구 복사</button>
   <a href="https://github.com/chicoon88/staff_management/blob/main/docs/88_COMMERCE_CONTEXT.md" target="_blank" rel="noopener noreferrer">전체 프로젝트 기준 문서</a>
   <a href="https://github.com/chicoon88/staff_management/blob/main/docs/88_COMMERCE_WORKLOG.md" target="_blank" rel="noopener noreferrer">최근 수정·검증 기록</a>
@@ -2250,7 +2250,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  <div class="commerceAutoActionRow">
   <button type="button" class="btn" onclick="commerceJournalSave()">작업기록 서버 저장</button>
   <button type="button" class="btn gray" onclick="commerceJournalLoad()">최신 기록 조회</button>
-  <button type="button" class="btn gray" onclick="commerceJournalExport()">서버 최신 인수인계 Markdown 다운로드</button>
+  <button type="button" class="btn gray" onclick="commerceJournalExport()">전체 프로젝트 최신 인수인계 ZIP 다운로드</button>
   <button type="button" class="btn gray" onclick="commerceJournalCopy()">새 채팅 인수인계 복사</button>
  </div>
  <p id="commerceJournalMessage" role="status" class="help">기록 조회 전</p>
@@ -18901,11 +18901,11 @@ function commerceHandoffVersion(r){
 }
 function commerceHandoffStarterText(r){
  return [
-  '기존 88 프로젝트의 88커머스 배송자동화 개발을 이어서 작업한다. 신규 프로젝트가 아니다.',
-  '함께 첨부한 88커머스 인수인계 Markdown의 최신 서버 발행본, 기준본, 작업기록, 남은 검증을 읽어라.',
+  '기존 88 전체 프로젝트(약국 직원·스케줄·근로시간·급여·연차·문서·업장/권한·메모·홈쇼핑 및 88커머스 전체)를 이어서 작업한다. 배송자동화 전용도 신규 프로젝트도 아니다.',
+  '첨부 ZIP의 00_READ_FIRST.md, 01_CURRENT_HANDOFF.md, source-map, 기준문서·작업기록·버전 이력·소스 스냅샷·설치본과 누락 목록을 읽어라. 이전 채팅이나 과거 첨부에 의존하지 않는다.',
   '파일 다운로드 시점 최신 버전: '+commerceHandoffVersion(r)+' / 서버 발행 #'+r.id+'.',
   '작업 전에 Supabase 설치 발행 목록과 기준본/누적 작업기록을 실제로 재조회해서 더 최신 버전이 있는지 확인하라.',
-  'GitHub chicoon88/staff_management의 AGENTS.md, docs/88_COMMERCE_CONTEXT.md, docs/88_COMMERCE_WORKLOG.md와 소스 코드를 확인하라.',
+  'GitHub chicoon88/staff_management의 AGENTS.md, docs/88_COMMERCE_CONTEXT.md, docs/88_COMMERCE_WORKLOG.md와 최신 소스/DB 구조를 대조하라. ZIP 안의 소스는 확인용이지 즉시 실행/배포할 파일이 아니다.',
   '기존 안정 원본과 운영 데이터, 정상 기능은 임의로 변경/삭제하지 마라. 사용자가 확정한 누적 요구, 취소된 요구, 오류 해결 이력 및 아직 현장에서 검증되지 않은 항목을 구분하고 기존 내용을 다시 설명하라고 요구하지 마라.',
   '수정 파일·서버 등록·테스트·Windows 실사용 검증을 구분해 보고하고, 매 작업 후 서버 및 GitHub 기록을 갱신하라.',
   '현재 상태와 미완료 사항을 먼저 요약한 후 다음 작업을 이어서 진행하라.'
@@ -18915,25 +18915,25 @@ function commerceHandoffBuildMarkdown(latest,masters,records){
  const version=commerceHandoffVersion(latest);
  const filename=String(latest.storage_path).split('/').pop();
  const created=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
- const pending=records.filter(x=>x.status==='pending'||x.status==='blocked').slice(-30).reverse();
+ const pending=records.filter(x=>x.status==='pending'||x.status==='blocked').slice().reverse();
  const sections=masters.map(m=>'## '+m.title+' (기준본 v'+m.revision+')\n'+
   '서버 수정 일시: '+m.updated_at+'\n문서 키: '+m.document_key+'\n\n'+m.body).join('\n\n---\n\n');
  const unfinished=pending.length?pending.map(x=>'- #'+x.id+' ['+x.status+'] '+x.title+
-  (x.related_version?' / '+x.related_version:'')+'\n  '+String(x.body||'').slice(0,1400).replace(/\n/g,'\n  ')).join('\n'):
+  (x.related_version?' / '+x.related_version:'')+'\n  '+String(x.body||'').replace(/\n/g,'\n  ')).join('\n'):
   'pending/blocked 기록 없음. 이것은 실제 Windows 현장 테스트 완료의 증거가 아닙니다.';
  const journal=records.map(x=>'## #'+x.id+' '+x.title+'\n- 작성: '+x.created_at+
   '\n- 유형: '+x.category+' / 상태: '+x.status+' / 출처: '+x.source+
   '\n- 관련 버전: '+(x.related_version||'-')+'\n- 관련 링크: '+(x.reference_url||'-')+
   '\n\n'+x.body).join('\n\n---\n\n');
  return [
-  '# 88커머스 프로젝트 자동 인수인계',
+  '# 88 전체 프로젝트 자동 인수인계',
   '',
   '> 대시보드에서 다운로드할 때 서버 최신 릴리스, 서버 기준 문서, 누적 작업기록을 자동으로 읽어 만든 스냅샷입니다.',
   '> 새 채팅에서 최신 서버 상태를 다시 확인해야 하며 파일 생성 이후의 변경은 이 파일에 포함되지 않습니다.',
-  '> 이 파일은 Markdown 기록 스냅샷이며 설치 ZIP 또는 ChatGPT 전체 대화 원문이 아닙니다. 서버에 실제 저장된 기록만 포함합니다.',
+  '> 이 문서는 전체 프로젝트 인수인계 ZIP에 포함되는 서버 기록 스냅샷입니다. 과거 모든 대화 원문을 자동 수집하는 기능은 아닙니다. 확보된 과거 원문과 현재 소스·서버 문서·누적 작업기록을 함께 읽고, 누락 항목은 명시적으로 구분하세요.',
   '',
   '- 파일 생성 시각 (한국 시간): '+created,
-  '- 프로젝트: 88커머스 배송자동화',
+  '- 프로젝트: 약국 2개 업장 및 88커머스 전체 업무·홈쇼핑·공통 시스템',
   '- 대시보드: https://staffmanagement-iota.vercel.app/',
   '- GitHub: https://github.com/chicoon88/staff_management',
   '',
@@ -18984,7 +18984,7 @@ function commerceHandoffBuildMarkdown(latest,masters,records){
   ''
  ].join('\n');
 }
-async function commerceJournalFullText(){
+async function commerceHandoffCollect(){
  if(!isAppAdmin()||!isCommerceStore())throw Error('관리자 전용입니다.');
  const latest=await commerceHandoffLatestRelease();
  const {data:masters,error:masterError}=await sb.from('commerce_project_master')
@@ -19001,17 +19001,145 @@ async function commerceJournalFullText(){
   start+=1000;
  }
  if(!complete)throw Error('작업 기록이 너무 많아 전체 다운로드를 완료하지 못했습니다. 누락 파일 생성 중단');
- return commerceHandoffBuildMarkdown(latest,masters||[],records);
+ const docs=masters||[];
+ const required=['operating_rules','artifacts','automation_status','next_steps','full_project_handoff_scope','historical_full_project_20261120','historical_commerce_20260903','full_dashboard_source_map','full_database_schema'];
+ const absent=required.filter(key=>!docs.some(m=>m.document_key===key&&String(m.body||'').trim()));
+ if(absent.length)throw Error('전체 프로젝트 필수 기준문서 누락: '+absent.join(', '));
+ return {latest,masters:docs,records,md:commerceHandoffBuildMarkdown(latest,docs,records)};
+}
+async function commerceJournalFullText(){return (await commerceHandoffCollect()).md;}
+// Full-project handoff: read-only snapshot, no operational records, credentials or DOM/session data.
+let commerceHandoffExportBusy=false;
+async function commerceHandoffReadAll(table,columns,order){
+ const rows=[],size=200;
+ for(let offset=0;offset<200000;offset+=size){
+  const out=await sb.from(table).select(columns).eq('store_id',3).order(order,{ascending:true}).range(offset,offset+size-1);
+  if(out.error)throw Error(table+' 조회 실패: '+out.error.message);
+  const batch=out.data||[];rows.push(...batch);
+  if(batch.length<size)return rows;
+ }
+ throw Error(table+' 전체 기록 조회 한도 초과: 누락 ZIP 생성 중단');
+}
+function commerceHandoffSourceMap(source){
+ const lines=source.split('\n'),out=['# 다운로드 시점의 실제 dashboard source map','', '소스 총 '+lines.length+'줄. 정적 선언 위치 색인(후반 재정의/래퍼 및 이벤트 핸들러 별도 확인).','', '## 페이지'];
+ for(let i=0;i<lines.length;i++){const m=lines[i].match(/<section id="([^"]+Page)" class="page\b/);if(m)out.push('- '+(i+1)+': '+m[1]);}
+ out.push('','## 함수 선언');
+ for(let i=0;i<lines.length;i++){const m=lines[i].match(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/);if(m)out.push('- '+(i+1)+': '+m[1]);}
+ out.push('','## DB/Storage 참조');
+ out.push(...[...new Set([...source.matchAll(/\.from\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]))].sort().map(x=>'- '+x));
+ out.push('','## RPC 참조');
+ out.push(...[...new Set([...source.matchAll(/\.rpc\(['"]([^'"]+)['"]/g)].map(m=>m[1]))].sort().map(x=>'- '+x));
+ return out.join('\n');
+}
+function commerceHandoffCheckSource(source){
+ // Only static, publicly delivered source is packaged. Reject recognizable secret material.
+ if(/sb_secret_[A-Za-z0-9_-]{12,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(source))throw Error('소스에 비밀키 패턴 발견: 인수인계 생성 중단');
+ for(const jwt of source.match(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)||[]){
+  try{const p=jwt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const role=JSON.parse(atob(p.padEnd(Math.ceil(p.length/4)*4,'='))).role;if(role&&role!=='anon')throw Error('공개 anon 이외 토큰 발견: 인수인계 생성 중단');}catch(e){if(String(e.message).includes('인수인계 생성 중단'))throw e;}
+ }
+}
+async function commerceHandoffStaticSource(path){
+ const response=await fetch(new URL(path,location.origin),{cache:'no-store',credentials:'same-origin'});
+ if(!response.ok)throw Error(path+' 소스 조회 실패: '+response.status);
+ const source=await response.text();
+ if(source.length<100||!/<(?:html|!doctype html)/i.test(source))throw Error(path+' 소스 형식 오류');
+ commerceHandoffCheckSource(source);
+ return source;
+}
+function commerceHandoffSafeName(value){return String(value||'document').replace(/[^a-zA-Z0-9_.-]/g,'_').slice(0,110)||'document';}
+async function commerceHandoffBuildZip(){
+ if(!isAppAdmin()||!isCommerceStore())throw Error('88커머스 최고관리자 전용입니다.');
+ if(typeof JSZip==='undefined')throw Error('ZIP 라이브러리 로딩 실패');
+ const uid=currentSessionUser?.id,assertContext=()=>{if(!uid||currentSessionUser?.id!==uid||!isAppAdmin()||!isCommerceStore())throw Error('권한 또는 업장 변경: 인수인계 생성 중단');};
+ const collected=await commerceHandoffCollect();assertContext();
+ const {latest,masters,records,md}=collected;
+ const histories=await commerceHandoffReadAll('commerce_project_master_history','id,document_key,title,body,revision,replaced_at','id');assertContext();
+ const releases=await commerceHandoffReadAll('commerce_installer_releases','id,prepare_version,shipping_version,release_revision,storage_path,sha256,file_size,published_at','id');assertContext();
+ const sorted=releases.slice().sort(commerceReleaseCompare);
+ if(!sorted.length||Number(sorted[0].id)!==Number(latest.id))throw Error('발행 목록 변경됨: 다시 다운로드하세요.');
+ commerceHandoffSay('대시보드 실제 소스와 설치본 검증 중…');
+ const source=await commerceHandoffStaticSource('/index.html');assertContext();
+ const running=document.querySelector('meta[name="dashboard-build-version"]')?.content||'';
+ const version=source.match(/name="dashboard-build-version"\s+content="([^"]+)"/)?.[1]||'';
+ if(!running||version!==running||!source.includes('commerceHandoffBuildZip'))throw Error('실행 화면과 서버 소스 버전이 다릅니다. F5 후 다시 다운로드하세요.');
+ const helper=await commerceHandoffStaticSource('/prep-connect.html');assertContext();
+ const zip=new JSZip(),manifest=[],warnings=[];
+ const add=async (name,content)=>{
+  const bytes=typeof content==='string'?new TextEncoder().encode(content):content;
+  const hash=await commerceReleaseSha(bytes);
+  zip.file(name,bytes);manifest.push({path:name,bytes:bytes.byteLength,sha256:hash});
+ };
+ await add('01_CURRENT_HANDOFF.md',md);
+ await add('02_SOURCE_MAP.md',commerceHandoffSourceMap(source));
+ await add('source/index.html.txt',source);
+ await add('source/prep-connect.html.txt',helper);
+ for(const m of masters)await add('records/master/'+commerceHandoffSafeName(m.document_key)+'.md','# '+m.title+' (revision '+m.revision+')\n'+m.updated_at+'\n\n'+m.body);
+ await add('records/journal.json',JSON.stringify(records,null,2));
+ await add('records/master_history.json',JSON.stringify(histories,null,2));
+ await add('records/installer_releases.json',JSON.stringify(releases,null,2));
+ // Latest 2 published full packages and original known-working baseline when accessible.
+ const chosen=[...sorted.slice(0,2),...releases.filter(x=>Number(x.id)===7)].filter((r,i,a)=>a.findIndex(x=>Number(x.id)===Number(r.id))===i);
+ for(const r of chosen){
+  try{
+   const name=String(r.storage_path).split('/').pop();
+   if(!r.sha256||!Number(r.file_size))throw Error('발행 정보 누락');
+   const blob=await commercePackageVerifiedBlob(name,r.sha256);assertContext();
+   if(blob.size!==Number(r.file_size))throw Error('파일 크기 불일치');
+   await add('installers/'+name,new Uint8Array(await blob.arrayBuffer()));
+  }catch(e){if(Number(r.id)===Number(latest.id))throw Error('최신 설치본 포함 실패: '+e.message);warnings.push('과거 설치본 #'+r.id+' 미포함: '+e.message);}
+ }
+ const newest=await commerceHandoffLatestRelease();assertContext();
+ if(Number(newest.id)!==Number(latest.id)||newest.sha256!==latest.sha256)throw Error('생성 도중 설치본 변경: 다시 다운로드하세요.');
+ // Also detect a deployment change while fetching the records and installer.
+ const sourceAgain=await commerceHandoffStaticSource('/index.html');
+ if(sourceAgain!==source)throw Error('생성 도중 웹 배포 변경: F5 후 다시 다운로드하세요.');
+ assertContext();
+ const readme=[
+ '# 88 전체 프로젝트 — 새 채팅에서 먼저 읽기',
+ '',
+ '생성: '+new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}),
+ '대시보드 실제 버전: '+version,
+ '최신 설치본: '+commerceHandoffVersion(latest)+' / 서버 #'+latest.id,
+ '',
+ '이 ZIP 하나를 새 채팅에 첨부하고 “인수인계 확인, 기존 전체 88 프로젝트 이어서 작업”이라고 요청하면 된다.',
+ '설치/실행용 ZIP이 아니다. source의 .txt 파일은 정적 원본 보존용이며 실행하거나 운영 사이트에 덮어쓰지 않는다.',
+ '',
+ '## 읽는 순서',
+ '1. 01_CURRENT_HANDOFF.md: 사용자 최종 규칙, 현재 상태, 모든 누적 작업 및 미확인 이력.',
+ '2. records/master/: 약국 및 커머스 전체 요구, 과거 9월·11월 인수인계 원문, 현재 기준, 구조 분석, 서버 스키마.',
+ '3. records/journal.json / master_history.json: 누적 작업과 이전 기준문서 이력. 과거 취소/구버전 내용을 최신으로 복원하지 않는다.',
+ '4. 02_SOURCE_MAP.md 및 source/: 다운로드 시점 실제 운영 웹 소스와 연결 도우미.',
+ '5. installers/: 최신 통합 설치본 및 접근 가능한 이전본, records/installer_releases.json: 발행 기록. 실제 Windows 동작 검증 여부는 기록으로 구분.',
+ '6. 99_MANIFEST.json: 파일 크기와 SHA-256, 포함 범위/누락 항목.',
+ '',
+ '## 작업 원칙',
+ commerceHandoffStarterText(latest),
+ '',
+ '## 보존 및 제한',
+ '직원/고객의 실제 개인 자료, 원본 급여·매출·주문 데이터, 토큰·비밀키, 로그인 세션은 복제하지 않는다. 필요한 운영 자료는 권한 있는 서버에서 읽는다.',
+ '서버 DB 구조 문서는 작성 시점 스냅샷이다. SQL/RLS/Edge 코드 및 배포 변경 전에 실제 서버를 재조회한다. GitHub 전체 커밋과 과거 ChatGPT 대화 원문 전부를 자동 수집한 파일은 아니다. 확인된 과거 원문을 보존하며 미확보 채팅/첨부는 임의 재구성하지 않는다.',
+ '이 ZIP은 현재 프로젝트 작업 재개용이며 재난 복구용 전체 DB 백업은 아니다.',
+ '기준 문서 '+masters.length+'건 · 누적 작업 '+records.length+'건 · 기준 변경 이력 '+histories.length+'건 · 발행 기록 '+releases.length+'건.',
+ ...warnings.map(x=>'- 주의: '+x)
+ ].join('\n');
+ await add('00_READ_FIRST.md',readme);
+ zip.file('99_MANIFEST.json',JSON.stringify({generatedAt:new Date().toISOString(),dashboardVersion:version,latestRelease:latest,masterCount:masters.length,journalCount:records.length,masterHistoryCount:histories.length,releaseCount:releases.length,files:manifest,warnings,excluded:['unavailable historical chats/attachments','private operational rows, workbook originals, credentials','full GitHub commit history and live SQL/Edge implementation (re-query before editing)']},null,2));
+ const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}});assertContext();
+ if(blob.size<1000)throw Error('ZIP 생성 오류');
+ return {blob,version,warnings,files:manifest.length+1};
 }
 async function commerceJournalExport(){
+ if(commerceHandoffExportBusy)return;
+ commerceHandoffExportBusy=true;
  try{
-  commerceHandoffSay('서버 최신 발행본·기준 문서·누적 기록 수집 중…');
-  const md=await commerceJournalFullText();
-  const blob=new Blob([md],{type:'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='88_Commerce_Latest_Handoff.md';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  commerceHandoffSay('최신 인수인계 Markdown 생성 완료 · 새 채팅에 첨부하세요.');
+  commerceHandoffSay('전체 프로젝트 기준문서·작업기록·실제 소스 수집 중…');
+  const result=await commerceHandoffBuildZip();
+  const url=URL.createObjectURL(result.blob),a=document.createElement('a');
+  try{a.href=url;a.download='88_Project_Latest_Handoff.zip';document.body.appendChild(a);a.click();a.remove();}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  commerceHandoffSay('전체 프로젝트 인수인계 ZIP 생성 완료 · 웹 '+result.version+' · '+result.files+'개 파일'+(result.warnings.length?' · 과거 설치본 누락 '+result.warnings.length+'건(README 확인)':''));
  }catch(e){commerceHandoffSay('인수인계 생성 실패: '+e.message,true);}
+ finally{commerceHandoffExportBusy=false;}
 }
 async function commerceHandoffPromptCopy(){
  try{
@@ -19088,7 +19216,7 @@ async function commerceReleaseInspectZip(file){
  const digest=await commerceReleaseSha(bytes);
  return {prepare:info.prepare,shipping:info.shipping,sha256:digest,checked};
 }
-async function commercePackageDownload(name, expectedHash){
+async function commercePackageVerifiedBlob(name, expectedHash){
  if(!/^88_[a-zA-Z0-9_.-]+\.zip$/.test(String(name)))throw Error('잘못된 ZIP 파일명');
  const path='store_3/'+name, store=sb.storage.from(COMMERCE_PACKAGE_BUCKET);
  let blob=null, primaryError=null;
@@ -19124,6 +19252,10 @@ async function commercePackageDownload(name, expectedHash){
   const actual=await commerceReleaseSha(await blob.arrayBuffer());
   if(actual!==String(expectedHash).toLowerCase())throw Error('서버 파일 검증 실패: SHA-256 불일치');
  }
+ return blob;
+}
+async function commercePackageDownload(name, expectedHash){
+ const blob=await commercePackageVerifiedBlob(name,expectedHash);
  const href=URL.createObjectURL(blob);
  try{
   const a=document.createElement('a');a.href=href;a.download=name;a.style.display='none';
