@@ -310,3 +310,9 @@
 - User requires a platform-independent handoff usable by authorized ChatGPT/Claude/Claude Code clients. Dashboard 2026.12.15_4 includes connection runbook, offline tooling and version rules; Vercel deployment succeeded. Record each project-related request/decision/confirmation/issue in the private server journal, including no-code turns. Keep public worklog limited to non-sensitive summaries.
 - Current repository visibility is public: do not upload private installer or handoff archives, private journal contents or credentials. Use authorized private server publication. Existing GitHub release workflow is reference-only until a safe private release route is verified.
 - Current manifest-driven installer verified by exact known script checksum; legacy strict version validation and ZIP hashes remain required. Dashboard, Python validator and Edge validator aligned. No new installer version or operating records changed; actual external-client sign-in, full publication and Windows tests remain unverified.
+
+
+## 2026-12-16 — 대시보드 2026.12.16_1
+- 업장메모 월 필터: 전역 modal input width:100%!important가 월 선택을 한 줄 전체로 밀어냄. 범위 한정 CSS로 142px 월 선택, 38×36px 좌우 버튼, 월 이동/빠른 선택 묶음과 좁은 화면 줄바꿈, 현재/전체 기간 선택 표시. 기존 한국시간 월 범위, 조회·보존·권한 유지.
+- 배송자동화 영상: 5초 polling에서 기존 결과와 버튼 문구를 매번 초기화하던 코드 제거. ping/status 완료 후 한 번만 변경된 결과를 렌더링, single-flight 중복 방지, 수동 조회 버튼 상태 복원. 기존 5초 polling과 15분 추적 유지. 확장/DB 업무 자료 변경 없음.
+- index.html commit 4f2ebbad05d2c4754c96082503cd5470a09df0d2; main 버전 재조회 일치. Node 모의 테스트 통과(조회 중 기존 결과 유지, 중복 호출 방지, 동일 결과 DOM 변경 없음, 추적 표시, 오류/수동 버튼 복구). Vercel 확인 상태: success. 실제 사용자 PC 화면 및 반복 현상 해결 여부 현장 미검증. PREPARE 0.90.39 / SHIPPING 0.46.7 유지.
