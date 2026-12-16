@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.16_7</title>
-<meta name="dashboard-build-version" content="2026.12.16_7">
+<title>직원관리 대시보드 2026.12.16_8</title>
+<meta name="dashboard-build-version" content="2026.12.16_8">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2170,6 +2170,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div id="commerceGroupTabs" class="simpleTabs"></div>
  </div>
 
+ <div id="commerceMenuUnavailableV8" class="commerceView card hidden" role="status"></div>
  <div id="commerceDashboardView" class="commerceView">
   <div class="commerceKpis">
    <div class="card"><div class="k">선택월 매출</div><div class="v" id="commerceSalesTotal">0원</div></div>
@@ -14854,9 +14855,8 @@ switchStore=async function(...args){
 const commerceV9146SwitchMonth=switchMonth;
 switchMonth=async function(...args){
  const result=await commerceV9146SwitchMonth(...args);
- if(isCommerceStore()&&$('commercePage')?.classList.contains('active')){
-  const name=COMMERCE_V98_SHEETS.includes(commerceCurrentSheet)?commerceCurrentSheet:'매출입력';
-  try{await loadCommerceSheet(name)}catch(e){console.warn('88커머스 월 변경',e)}
+ if(isCommerceStore()&&$('commercePage')?.classList.contains('active')&&commerceNavReadyV8&&commerceWorkspaceSubView==='sheet'&&COMMERCE_V98_SHEETS.includes(commerceCurrentSheet)&&commerceMenuPresent(commerceSheetMenuKeyV8(commerceCurrentSheet))){
+  try{await loadCommerceSheet(commerceCurrentSheet)}catch(e){console.warn('88커머스 월 변경',e)}
  }
  return result;
 };
@@ -17732,7 +17732,7 @@ loadStores=async function(...args){
 /* Standalone 88커머스 workspace. No payroll, schedule or labor code is modified. */
 const COMMERCE_NAV_ALL=['비용지출','통장관리','지출상세내역','매입입력','매출입력','자료조회','automation','homeshop'];
 const COMMERCE_NAV_DEFAULT=[...COMMERCE_NAV_ALL];
-let commerceNavEnabled=[...COMMERCE_NAV_DEFAULT],commerceNavStore=0,commerceWorkspaceSubView='sheet',commerceMenuEditing=false;
+let commerceNavEnabled=[...COMMERCE_NAV_DEFAULT],commerceNavStore=0,commerceWorkspaceSubView='sheet',commerceMenuEditing=false,commerceNavReadyV8=false;
 const commerceNavigationNames={비용지출:'비용지출',통장관리:'통장관리',지출상세내역:'지출상세내역',매입입력:'매입입력',매출입력:'매출입력',자료조회:'자료조회 (매출·광고·매입)',automation:'자동화 관리 (PREPARE/SHIPPING)',homeshop:'홈쇼핑 건기식'};
 function workspaceCommerceId(){return [...commerceStoreIds].find(id=>stores.some(s=>Number(s.id)===id))||0}
 function workspacePharmacyId(){
@@ -17741,14 +17741,30 @@ function workspacePharmacyId(){
  return ids.includes(preferred)?preferred:ids[0]||0;
 }
 function commerceMenuPresent(key){return commerceNavEnabled.includes(key) && (key!=='homeshop'||canViewModule('homeshop'))}
-function commerceFirstMenuKey(){return ['매출입력',...COMMERCE_NAV_ALL].find(commerceMenuPresent)||'매출입력'}
+function commerceFirstMenuKey(){return ['매출입력',...COMMERCE_NAV_ALL].find(commerceMenuPresent)||null}
+function commerceSheetMenuKeyV8(sheet){return COMMERCE_REPORT_SHEETS.includes(sheet)?'자료조회':sheet}
+function commerceShowUnavailableV8(message){
+ commerceClearMenuEditor();commerceWorkspaceSubView='unavailable';showCommerceWorkspacePage();
+ showCommerceView('commerceMenuUnavailableV8');$('commerceGroupBar')?.classList.add('hidden');
+ $('commerceMenuUnavailableV8').textContent=message;
+ document.querySelectorAll('.commerceNavBtn,.commerceHomeshopBtn,.commerceMenuConfigBtn,.commerceAutoNavBtn').forEach(x=>x.classList.remove('active'));
+}
+function commerceOpenMenuV8(key=commerceFirstMenuKey()){
+ if(!isCommerceStore()||!canViewModule('commerce'))return;
+ if(!commerceNavReadyV8)return commerceShowUnavailableV8('표시 메뉴 설정을 확인하는 중이거나 조회에 실패했습니다. 88커머스를 다시 선택해 주세요.');
+ if(!key||!commerceMenuPresent(key))return commerceShowUnavailableV8('현재 표시할 수 있는 메뉴가 없습니다. 관리자에게 표시 메뉴 설정을 확인해 주세요.');
+ if(key==='automation')return openCommerceAutoCenter();
+ if(key==='homeshop')return openCommerceHomeShopping();
+ if(key==='자료조회')return openCommerceReportHub();
+ return openCommerceSheet(key);
+}
 function syncCommerceWorkspaceNavigation(){
  const commerce=isCommerceStore(),available=!!workspaceCommerceId()&&canViewModule('commerce'),pharm=!!workspacePharmacyId();
  const brand=document.querySelector('#app > .top .brand');if(brand){const main=brand.firstChild,subtitle=brand.querySelector('small');if(main&&main.nodeType===3)main.textContent=commerce?'88커머스 통합관리':'직원관리 대시보드';if(subtitle)subtitle.textContent=commerce?'매입 · 매출 · 비용 · 자료조회 · 홈쇼핑':'업장 · 스케줄 · 근로시간 · 급여';}
  document.querySelectorAll('[data-workspace="commerce"]').forEach(b=>{b.classList.toggle('active',commerce);b.style.display=available?'':'none'});
  document.querySelectorAll('[data-workspace="pharmacy"]').forEach(b=>{b.classList.toggle('active',!commerce);b.style.display=pharm?'':'none'});
  document.querySelectorAll('[data-commerce-menu]').forEach(b=>{
-   const enabled=commerce&&available&&commerceMenuPresent(b.dataset.commerceMenu);
+   const enabled=commerce&&available&&commerceNavReadyV8&&commerceMenuPresent(b.dataset.commerceMenu);
    b.classList.toggle('hidden',!enabled);
  });
  document.querySelectorAll('.commerceMenuConfigBtn').forEach(b=>{b.classList.toggle('hidden',!(commerce&&isAppAdmin()&&permissionSystemAvailable!==false))});
@@ -17767,12 +17783,9 @@ async function openCommerceWorkspace(){
   const pick=$('storeSelect'),opt=Array.from(pick.options).find(o=>Number(o.value)===id);if(opt){opt.disabled=false;opt.hidden=false}
   pick.value=String(id);await switchStore();
  }
- commerceWorkspaceSubView='sheet';commerceMenuEditing=false;
- showCommerceWorkspacePage();
- const key=commerceFirstMenuKey();
- if(key==='homeshop')openCommerceHomeShopping();
- else if(key==='자료조회')openCommerceReportHub();
- else openCommerceSheet(key);
+ if(!isCommerceStore())return;
+ if(!commerceNavReadyV8)await loadCommerceNavigationPreferences();
+ commerceClearMenuEditor();commerceOpenMenuV8();
  syncCommerceWorkspaceNavigation();
 }
 async function openPharmacyWorkspace(){
@@ -17821,7 +17834,7 @@ function openCommerceMenuSettings(){
  $('commerceMenuSaveStatus').textContent='저장하면 모든 기기의 88커머스 메뉴 구성이 바뀝니다.';
  syncCommerceWorkspaceNavigation();
 }
-function closeCommerceMenuSettings(){commerceClearMenuEditor();commerceWorkspaceSubView='sheet';showCommerceWorkspacePage();const key=commerceFirstMenuKey();if(key==='homeshop')openCommerceHomeShopping();else if(key==='자료조회')openCommerceReportHub();else openCommerceSheet(key)}
+function closeCommerceMenuSettings(){commerceClearMenuEditor();commerceOpenMenuV8();syncCommerceWorkspaceNavigation()}
 function resetCommerceMenuSettings(){
  if(!isAppAdmin())return;
  document.querySelectorAll('#commerceMenuCheckboxes input[type="checkbox"]').forEach(b=>b.checked=COMMERCE_NAV_DEFAULT.includes(b.dataset.commerceChoice));
@@ -17836,17 +17849,19 @@ async function saveCommerceMenuSettings(){
  try{
   const r=await sb.from('commerce_nav_preferences').upsert({store_id:sid,enabled_keys:enabled,updated_at:new Date().toISOString(),updated_by:currentSessionUser?.id||null},{onConflict:'store_id'});
   if(r.error)throw r.error;
-  commerceNavEnabled=enabled;commerceNavStore=sid;syncCommerceWorkspaceNavigation();
+  commerceNavEnabled=enabled;commerceNavStore=sid;commerceNavReadyV8=true;syncCommerceWorkspaceNavigation();
   st.textContent='저장 완료 · 모든 기기에 동일하게 적용됩니다.';
  }catch(e){console.error(e);st.textContent='저장 실패: '+(e?.message||e.message);alert('메뉴 설정 저장 실패: '+(e?.message||e))}
 }
 async function loadCommerceNavigationPreferences(){
- const sid=workspaceCommerceId();commerceNavEnabled=[...COMMERCE_NAV_DEFAULT];commerceNavStore=sid;
+ const sid=workspaceCommerceId();commerceNavReadyV8=false;commerceNavEnabled=[];commerceNavStore=sid;
  if(!sid)return;
  try{
   const q=await sb.from('commerce_nav_preferences').select('enabled_keys').eq('store_id',sid).maybeSingle();if(q.error)throw q.error;
-  if(Array.isArray(q.data?.enabled_keys)){const items=[...new Set(q.data.enabled_keys)].filter(k=>COMMERCE_NAV_ALL.includes(k));if(items.length)commerceNavEnabled=items}
- }catch(e){console.warn('88커머스 메뉴 환경설정 조회 실패 · 기본 표시 적용',e)}
+  if(workspaceCommerceId()!==sid||commerceNavStore!==sid)return;
+  commerceNavEnabled=Array.isArray(q.data?.enabled_keys)?[...new Set(q.data.enabled_keys)].filter(k=>COMMERCE_NAV_ALL.includes(k)):[...COMMERCE_NAV_DEFAULT];
+  commerceNavReadyV8=true;
+ }catch(e){console.warn('88커머스 메뉴 환경설정 조회 실패 · 숨김 메뉴 자동 열기 방지',e)}
  syncCommerceWorkspaceNavigation();
 }
 // Keep original commerce Excel builders, imports and reports intact.
@@ -17854,14 +17869,21 @@ const v27_5PriorCommerceStoreLoader=loadCommerceStoreSettings;
 loadCommerceStoreSettings=async function(...args){const result=await v27_5PriorCommerceStoreLoader(...args);return result};
 const v27_5PriorLoadStores=loadStores;
 loadStores=async function(...args){
+ commerceNavReadyV8=false;
  const result=await v27_5PriorLoadStores(...args);
  await loadCommerceNavigationPreferences();
+ if(isCommerceStore()&&canViewModule('commerce'))commerceOpenMenuV8();
  const id=storeId();if(id&&!commerceStoreIds.has(id))localStorage.setItem('staff_dashboard_last_pharmacy_store_id',String(id));
  syncCommerceWorkspaceNavigation();return result;
 };
 const v27_5PriorOpenCommerceSheet=window.openCommerceSheet;
 window.openCommerceSheet=function(sheet,...args){
- if(isCommerceStore()){commerceWorkspaceSubView='sheet';commerceClearMenuEditor();showCommerceWorkspacePage()}
+ if(isCommerceStore()){
+  if(!canViewModule('commerce'))return;
+  if(!commerceNavReadyV8)return commerceShowUnavailableV8('표시 메뉴 설정 확인 필요');
+  if(!COMMERCE_V98_SHEETS.includes(sheet)||!commerceMenuPresent(commerceSheetMenuKeyV8(sheet)))return commerceOpenMenuV8();
+  commerceWorkspaceSubView='sheet';commerceClearMenuEditor();showCommerceWorkspacePage();
+ }
  const r=v27_5PriorOpenCommerceSheet.call(this,sheet,...args);syncCommerceWorkspaceNavigation();return r;
 };
 const v27_5PriorOpenCommerceNav=openCommerceNav;
@@ -17871,16 +17893,28 @@ openCommerceNav=function(...args){
 };
 const v27_5PriorApplyStoreModeUI=applyStoreModeUI;
 applyStoreModeUI=function(...args){
- const was=commerceWorkspaceSubView,ret=v27_5PriorApplyStoreModeUI(...args);
- if(isCommerceStore()){
-  if(was==='homeshop'&&commerceMenuPresent('homeshop'))openCommerceHomeShopping();
-  else if(was==='settings'&&isAppAdmin())openCommerceMenuSettings();
- }else if($('homeshopPage')?.classList.contains('active')){
+ if(isCommerceStore()&&canViewModule('commerce')){
+  document.body.classList.toggle('commerceStoreMode',true);
+  const was=commerceWorkspaceSubView;
+  if(was==='settings'&&isAppAdmin()&&commerceNavReadyV8)openCommerceMenuSettings();
+  else if(was==='homeshop'&&commerceNavReadyV8&&commerceMenuPresent('homeshop'))openCommerceHomeShopping();
+  else if(was==='automation'&&commerceNavReadyV8&&commerceMenuPresent('automation'))openCommerceAutoCenter();
+  else if(was==='sheet'&&commerceNavReadyV8&&COMMERCE_V98_SHEETS.includes(commerceCurrentSheet)&&commerceMenuPresent(commerceSheetMenuKeyV8(commerceCurrentSheet)))openCommerceSheet(commerceCurrentSheet);
+  else commerceOpenMenuV8();
+  syncCommerceWorkspaceNavigation();return;
+ }
+ const ret=v27_5PriorApplyStoreModeUI(...args);
+ if(!isCommerceStore()&&$('homeshopPage')?.classList.contains('active')){
   commerceWorkspaceSubView='sheet';
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   $('homePage')?.classList.add('active');
  }
  syncCommerceWorkspaceNavigation();return ret;
+};
+const commerceInitialPageV8=selectInitialPermittedPage;
+selectInitialPermittedPage=function(...args){
+ if(isCommerceStore()&&canViewModule('commerce'))return commerceOpenMenuV8();
+ return commerceInitialPageV8(...args);
 };
 const v27_5PriorPermissionUI=applyPermissionUI;
 applyPermissionUI=function(...args){const ret=v27_5PriorPermissionUI(...args);syncCommerceWorkspaceNavigation();return ret};
