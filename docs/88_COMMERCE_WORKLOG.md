@@ -423,3 +423,10 @@
 - 기준 PREPARE 0.90.46 / SHIPPING 0.46.10. 신규 작업만 invoice_stock_v47.js에 등록하여 기존 SHIPPING journal done 주문만 주문별 차감. attempted/실패/이전 주문 제외. 기존 전량 챙김 자동 차감과 중복 제거. 한 로컬 쓰기 및 기존 revision 서버 저장, 주문별 차감 이력 보호, 부족/불명확 재고는 보류(4단계), 실제 챙김 확인 후 수량 반영. 재고 전용 복원 시 신규 이력 보호.
 - PREPARE 0.90.47 / SHIPPING 0.46.10 R34, release 42, journal 108. ZIP 821844 bytes SHA256 086d6eae5af713ecd45bb8b78240685c7fe0eb22324b7d5b7143f86ea3f1e933. 서버 저장 해시/크기 독립 재조회 일치. 61 파일, 57 checksums, 기존 53 파일 동일. 신규 모의 30/30, 1단계 재검증 15/15, JS 문법/CRC 검사 통과. 기존 인쇄 서식·SHIPPING·대시보드 및 운영자료 변경 없음.
 - 실제 Windows CMD/Chrome/Cafe24 및 일괄 성공 판정 현장 미검증. 3단계 직접 수정 우선순위와 PC 동시성 보강 전 중간 설치본 혼용 금지. 4단계 마이너스 정산, 이후 이월·출력 등 순차 구현. 기존 취소 주문 재처리 금지.
+
+
+## 2026-12-17 — 재고·미출고 개선 10단계 중 3단계
+- 기준 PREPARE 0.90.47 / SHIPPING 0.46.10 서버 release 42 및 실제 ZIP SHA256 일치. 3단계 사용자 승인 범위만 수정.
+- panel.js: physicalLockV48/physicalGateV48/physicalCommitV48, 재고관리와 첫 팝업 직접 입력의 동일 88-physical-stock 잠금·서버 연결 확인·revision 저장 응답 검증·직접수정 audit. product_manager.js 서버 저장 확인 표시. tracking.js 서버 lease 확인 후 스냅샷 재조회. shared_writer.js 기준 marker revision 및 응답 token 검증. shared_bridge.js 서버 취득·적용 잠금, baseline 설정 순서, 보호 이력 비교. 기존 invoiceReconcileV47 재사용. 실재고 직접 수정 후 기존 완료 주문 재차감 금지. 저장 미확인 시 재연결 후 최신값 확인, 같은 증감 재입력 금지. 혼합 PREPARE 운영 금지.
+- DB migration 20261216185816 commerce_inventory_guard_stage03_v48 적용: public.commerce_inventory_guard_v48 및 invoker trigger, 기존 V47 차감 이력/신규 작업 및 credited/직접수정 audit 보호, 중복 주문·기존 일괄차감 경로·신규 송장 증거/수량 검증. anon/authenticated 직접 실행권 없음. SQL fixture 9개 통과, trigger 활성 확인. 운영 snapshot rev490 유지. 업무 저장 함수 기존 권한 및 PC 전환 방식 유지.
+- Node 모의테스트 13개 + 기존 45개 회귀 테스트 통과. ZIP 61개 CRC/57개 체크섬, 변경 9개/52개 동일, SHIPPING 및 인쇄 서식 유지. PREPARE 0.90.48 SHIPPING 0.46.10 R35 release id43, 825262 bytes SHA256 cbc1fdc2a1f898bf5abf5d04e7eb6a605f646ac28f9fc2aff1869fb3623a9d4e. 서버 실제 바이트/해시 재조회 일치. 대시보드 2026.12.16_10 유지. Windows/Chrome 실제 PC 동시 접속, 실제 송장/인쇄 미검증. 재고 부족 음수 처리 4단계 예정. 운영 주문, 재고, 직원/급여 데이터 변경 없음.
