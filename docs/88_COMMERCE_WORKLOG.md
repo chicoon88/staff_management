@@ -329,3 +329,8 @@
 - 원인: 기존 merged 조건은 고유 주문번호 2개 이상이므로 동일 주문번호의 다상품행은 합배송 표시 누락. 기존 printGroups/deliveryKey(수령인·우편번호·주소) 유지, 그룹 상품행 2개 이상에 combinedV41 적용. panel.js/panel.html 전용 CSS: 2.5px 빨간 테두리, 1px 좌우 여백, 16px 굵은 합배송 글씨 절대위치. 기존 역사 문서 combinedGroup 스타일 보존. 제외 필터 후 한 상품행만 남으면 CSS로 표기 제거. 송장/재고/주문 처리 변경 없음.
 - Node 구문 및 실제 렌더 모의검증: 동일 번호 2행, 상이 마켓/번호 동일 배송지 3행, 다른 주소 및 누락 주소 비묶음, 8개 행 보존. Chromium HTML 모의검증: 그룹 2/3행, 이름 비겹침, 모든 셀 좌표·크기 기존과 동일, 단일행 표시 없음; 테스트 PDF 생성 성공. Windows 실제 확장/인쇄와 여러 페이지를 넘기는 초대형 묶음 미검증.
 - 0.90.40 ZIP 기준 60개 중 5개 변경(panel.js, panel.html, PREPARE manifest, README, integrity), 55개 원문 동일, SHIPPING 무변경. CRC 및 내부 SHA 56건, 발행 검증기 통과. Supabase 신규 발행 ID36, 793930 bytes, SHA256 a4ef168e4d102f81064ecfd10f55b27d696646ce02e35c02492a2023a3c9af3f. 별도 서버 재조회 size/hash 일치. Journal ID79. 기존 릴리스 및 운영 데이터 변경 없음. 최신 통합 설치 후 실제 PC 미리보기 확인 필요.
+
+
+## 2026-12-16 — PREPARE V0.90.42 / SHIPPING V0.46.8
+- 확정 합배송 정책: 로젠 원본 엑셀·개별 송장 발행 수 유지. 현재 추적 대상의 동일 배송인/주소/공통 연락처 및 접수일 확인 후 가장 낮은 발행 송장번호를 공통 사용. 모든 송장 출력 확인 전 대기, 기존 등록번호 충돌 또는 일부 처리 이력 시 자동등록 보류. 주문수집 단계 생략하지 않으며 기존 완료건 재실행 금지.
+- PREPARE tracking.js, SHIPPING background.js·linked_shipping.js·panel.js, 양쪽 manifest/panel.html, README, integrity 변경. 원본 0.90.41/0.46.7 대비 60개 중 10개 수정, 50개 내용 동일. 사용자 제공/이미 설치한 파일 그대로, CRC 및 내부 SHA 56개 일치. 서버 release ID37/revision29, 797255 bytes, SHA256 3b499f50a57eeab471880d422122935899327ddb81790fed00399daa9a9320ef. 최초 전송 해시 불일치로 등록 중단 후 재시도 성공, 독립 서버 재조회 크기/해시 일치. 운영 자료 변경 없음. 대시보드 최신 발행 동적 조회 유지, ZIP 인수인계 포함. 사용자 설치 보고됨, 실제 Windows/Chrome 실행 버전 및 Cafe24/로젠 실동작은 미검증. 배포·기록을 빼먹지 말고 매 작업 완료 전 확인할 것.
