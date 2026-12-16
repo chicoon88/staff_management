@@ -381,3 +381,10 @@
 
 ## 2026-12-16 — 수동 서버 연결 직후 자동추적 재개 확인
 - 연결 버튼을 누른 직후 15분 예약이 복구되어 실제 조회 시작 확인. 원본 tracking.js: 공통 세션 lease 부재 시 주기 alarm 및 watchdog 제거, native wake 활성 여부는 alarm 존재에 종속. Chrome 재시작 시 session 인증/lease 소실; 기존 승인된 자동 인증 및 동기화는 PREPARE panel 초기화 경로에 존재. Windows wake는 기존 Chrome 프로세스 존재 시 종료. 자동추적 의사·Windows 예약과 연결 상태를 분리하고 승인된 자동 인증/최신 서버 동기화 및 실패 재시도를 연결해야 함. 명시적 정지, 다중 PC, 기존 작업/저널/중복방지 보호 필수. 소스 조사만 완료, 설치본 및 운영자료 변경 없음. PREPARE 0.90.43 / SHIPPING 0.46.9 유지.
+
+
+## 2026-12-16 — PREPARE V0.90.44 / SHIPPING V0.46.10 로컬 테스트본 (서버 미발행)
+- 사용자 재연결 후 추적 5건 중 2건 완료, 3건 확인 필요. 3건은 서버 송장 처리 저널 없음에도 기존 재전송금지 사유로 표시. 최초 대조 실패의 상세 원인은 이전 코드의 사유 덮어쓰기 때문에 미확정. 사용자 화면상 동일 배송지 2건과 다른 배송지 1건 구분, 아래 신규 2건은 이번 작업 대상 외.
+- 0.90.43/0.46.9 원본 해시 검증. tracking.js/shared_writer.js/shared_external.js: 추적 의사와 Chrome alarm/Windows 예약을 연결 세션에서 분리, 실제 인증된 기존 동일 PC의 fenced lease metadata만 로컬 보존(인증 토큰 영구저장 금지), 기존 대시보드 origin/nonce/실제 helper tab 검증 유지, 정확한 기존 기준 해시/리비전 일치 및 resume_tracking_r13 RPC 성공 때만 복구. 다른 PC/서버 변경/미저장 차이는 차단하고 예약 유지. 최초 정상 연결 필요, 명시적 PC 전환 정지는 유지. paired SHIPPING >=0.46.10 필요.
+- logen_audit.js, SHIPPING background.js/linked_shipping.js: 원문 주소 비교(명시적 우편번호/행정구역 표기 및 공백 정규화, 숫자 하이픈·동호수 보호), 모든 지정 상품행과 실제 저널 확인, journal-free blocked 재대조, 실제 attempted/done 유지, 입력/대조 실패 사유 보존. 주문 수집·재고·로젠 발행·이전 저널 미변경. 기존 그룹 합배송 최소 송장 및 전체 상품행 제출 검증 유지.
+- 60개 ZIP entry 중 12개 변경/48개 uncompressed 내용 동일. 전체 JS 구문, 12개 모의 시나리오 그룹 및 Chromium fixture 4개 상품행/3주문/rowspan/수령인 별도행 통과, CRC·기존 발행 검증기·내부 manifest SHA 일치. 후보 ZIP 810130 bytes, SHA256 80ed4b7b3fcdcfafa6b70009bf3c1f59d565eef4ea1e4b6acd58eab482a3669e. 다운로드 파일 88_COMMERCE_UNIFIED_PREPARE09044_SHIPPING04610.zip. 실제 Windows 재시작/Chrome 알람/카페24·로젠 자동등록 미검증. 로컬 바이너리를 현재 Supabase 연결로 직접 전송할 수 없어 서버 최신 0.90.43/0.46.9 유지, 신규 후보 미발행 및 동적 ZIP에 파일 미포함. 운영 데이터 미변경. 완전 배포 완료로 표시 금지.
