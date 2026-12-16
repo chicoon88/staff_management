@@ -410,3 +410,10 @@
 
 ## 2026-12-16 — PREPARE 0.90.45 / SHIPPING 0.46.10 로젠 로그인 검증 개선 및 서버 발행
 - 사용자 자동추적 중 로젠 로그인 경고 발생, 확인 후 기존 아이디/비밀번호 표시 보고. 이번 두 이미지 파일은 도구에서 조회되지 않아 경고 문구 및 원인 확정 불가. 기존 V0.90.44 코드: 추적에서 폼 이벤트 동기화 전/후 활성화 순서 불완전, 최종 검사가 임의 입력란만 확인하고 이전 좌표 사용. V0.90.45 수정: 실제 로젠 origin/활성 탭/전경 창/문서 포커스 및 정확한 단일 ID/PW/로그인 버튼 확인, 자동완성 5회 안정 확인, 동일 값 input/change 이벤트 재반영 후 대기, debugger 연결 후 fresh hit test와 실제 클릭 최대 1회, 불확실한 클릭 재시도 금지, 페이지 검사/마우스 이벤트 타임아웃. 기존 수동 실행 로그인 경로도 동일 검사 사용, 인증 토큰 보호 및 기존 자동조회 예약/공통서버/중복방지/주문·재고 로직 유지. 60개 ZIP 중 6개 변경, SHIPPING 파일 전부 동일. JS 구문 전체, CRC/56개 manifest checksum, Chromium 로컬 모의 폼(실제 사이트 아님, fixture에서만 origin 검사 분리) 빈칸/지연/입력 이벤트/이동 버튼/overlay/잘못된 입력란 검증 통과. 서버 private exact delta 331 instructions transaction 발행 및 독립 payload size/hash 재검증 완료. PREPARE 0.90.45 SHIPPING 0.46.10 R32, 808023 bytes, SHA256 3921e0f3822833d3ae002516d7358b7534e2b962efbd156e20692bcc63b534ac. 대시보드 2026.12.16_10 유지. 사용자 취소한 3건 재처리 금지, 내일 신규 주문에서 실제 Windows/Chrome/로젠/카페24 및 관리자 화면 확인 예정. 운영 데이터 변경 없음. 실제 브라우저 다운로드/로그인/송장등록 미검증.
+
+
+## 2026-12-17 — 재고·미출고 개선 10단계 중 1단계
+- 사용자 승인: 단계별 발행, 기존 인쇄 서식 유지(필요한 줄·칸만 추가), 기존 운영자료 유지. 기준 PREPARE 0.90.45 / SHIPPING 0.46.10.
+- 실제 설치본 `88_PREPARE/extension/inventory.js`에 읽기 전용 `invOrderFoundationV46`, `prepStockAuditStage1` 구현. 기존 prepSummary/invKey/invGroupOrders 재사용, 주문별 정확한 필요량, 기존 적용 이력 및 배송보류 분류, 충돌 시 차감 후보 차단. 아직 실행 경로 미연결(2단계에서 송장 성공 차감 연결). 기존 소스 동작 및 출력 서식 유지.
+- PREPARE 0.90.46 / SHIPPING 0.46.10 전체 ZIP 발행, 809072 bytes, SHA256 a3173c4c703bf36212dd9bb3648fedda51f859ef91fb6025689c833d74e975c9. 서버 실제 저장 바이트 및 최신 등록 독립 재조회 일치. 변경 5개(재고 JS, PREPARE manifest 및 panel 버전 표기, README, integrity), 나머지 55개 동일. 서버 journal 107.
+- Node 모의검증 15개, JS 문법 검사, ZIP 60개 CRC 및 체크섬 검사 통과. Windows CMD/Chrome 실제 설치 및 현장 작동 미검증. 운영 주문, 재고, 인쇄 서식, SHIPPING, 대시보드 변경 없음. 다음 2단계는 카페24 성공 증거와 차감 이력·서버 원자성 연결. 기존 준비완료 차감과 이중 반영 방지. 과거 취소 주문 재처리 금지.
