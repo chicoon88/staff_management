@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.16_9</title>
-<meta name="dashboard-build-version" content="2026.12.16_9">
+<title>직원관리 대시보드 2026.12.16_10</title>
+<meta name="dashboard-build-version" content="2026.12.16_10">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -1747,7 +1747,7 @@ body.commerceStoreMode #renameStoreBtn{display:none!important}
 
 
 #commerceGroupBar,#commerceDashboardView{display:none!important}
-.commerceStoreMode .side>.nav:not(.commerceOnlyNav),.commerceStoreMode .side>.sideDivider{display:none!important}
+.commerceStoreMode .side>.nav:not(.commerceOnlyNav):not(.sharedAdminNavV10),.commerceStoreMode .side>.sideDivider:not(#adminNavDivider){display:none!important}
 .commerceHero{margin-bottom:14px}
 .commerceSheetNameBadge{background:#eaf2ff!important;color:#175cd3!important;border:1px solid #cfe0ff!important}
 .commerceSheetToolbar{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0}
@@ -1805,7 +1805,7 @@ body.commerceStoreMode #renameStoreBtn{display:none!important}
 .commerceOnlyNav .navIcon{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px}
 .commerceOnlyNav .navIcon svg{width:20px;height:20px}
 .commerceOnlyNav .navText{display:block;min-width:0;white-space:nowrap}
-body.commerceStoreMode .mobileNav .nav:not(.commerceOnlyNav){display:none!important}
+body.commerceStoreMode .mobileNav .nav:not(.commerceOnlyNav):not(.sharedAdminNavV10){display:none!important}
 body:not(.commerceStoreMode) #commercePage{display:none!important}
 body.commerceStoreMode .commerceOnlyNav:not(.hidden){display:flex}
 
@@ -2048,7 +2048,7 @@ body:not(.laborPrivateAuthorized) #hoursPage > #laborPage.laborInlinePage{displa
 .workspaceDivider{border-top:1px solid #e4e7ec;margin:3px 0 10px}
 body.commerceStoreMode .side>.workspaceSwitchers,body.commerceStoreMode .side>.workspaceDivider{display:grid!important}
 body:not(.commerceStoreMode) .side>.workspaceSwitchers{display:grid!important}
-body.commerceStoreMode .side>.nav:not(.commerceOnlyNav){display:none!important}
+body.commerceStoreMode .side>.nav:not(.commerceOnlyNav):not(.sharedAdminNavV10){display:none!important}
 body.commerceStoreMode .side>.nav.commerceMenuConfigBtn,body.commerceStoreMode .side>.nav.commerceHomeshopBtn{display:flex}
 body:not(.commerceStoreMode) .side .commerceOnlyNav{display:none!important}
 body.commerceStoreMode #homeshopPage.active{display:block}
@@ -2145,8 +2145,8 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  <button class="nav" data-page="stores"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span><span class="navText">업장관리</span></button>
  <button class="nav" data-page="holidays"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7L12 17.8l-6.3 3.3 1.2-7-5-4.9 7-.9Z"/></svg></span><span class="navText">공휴일관리</span></button>
  <div id="adminNavDivider" class="sideDivider"></div>
- <button class="nav" data-page="users"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16a4 4 0 0 1 7 0"/></svg></span><span class="navText">사용자 / 권한</span></button>
- <button class="nav" data-page="audit"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v6h6M12 7v5l3 2"/></svg></span><span class="navText">접속 / 수정이력</span></button>
+ <button class="nav sharedAdminNavV10" data-page="users"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16a4 4 0 0 1 7 0"/></svg></span><span class="navText">사용자 / 권한</span></button>
+ <button class="nav sharedAdminNavV10" data-page="audit"><span class="navIcon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v6h6M12 7v5l3 2"/></svg></span><span class="navText">접속 / 수정이력</span></button>
 </aside>
 <main class="main">
 <div id="globalContextToolbar" class="toolbar" style="margin-bottom:12px">
@@ -2862,9 +2862,9 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
   <div class="toolbar"><button class="btn gray" onclick="openIpLabelManager()">IP 이름 관리</button><button class="btn" onclick="loadAuditPage()">새로고침</button></div>
  </div>
  <div id="auditSummaryV3" class="auditSummaryV3"></div><div class="card auditPanelV3" style="margin-top:12px">
-   <div class="auditFilterV3"><div><h3 style="margin:0">전체 활동이력</h3><div class="help">스케줄 수정은 파란색, 로그인은 초록색, 로그아웃은 주황색으로 구분합니다. 수정이력은 DB 트리거 기록이라 기본근무 채우기·개별수정·비우기도 남습니다.</div></div>
-   <div class="toolbar auditToolbarV9"><label>조회 기간 <select id="auditPeriodV9" onchange="loadAuditPage()"><option value="1">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="month">상단 선택 월</option></select></label><label>검색 <input id="auditSearchV9" placeholder="직원명 / 날짜 / 변경내용" oninput="renderAuditLogs()"></label><label>정렬 <select id="auditGroupV9" onchange="renderAuditLogs()"><option value="group">업장 → 사용자별</option><option value="time">최신 시간순</option></select></label><select id="auditTypeFilter" onchange="renderAuditLogs()"><option value="">전체 활동</option><option value="edit">수정만</option><option value="access">접속만</option></select><select id="auditStoreFilter" onchange="renderAuditLogs();renderAccessSessions()"><option value="">전체 업장</option></select><select id="auditUserFilter" onchange="renderAuditLogs();renderAccessSessions()"><option value="">전체 사용자</option></select></div></div>
-   <div id="auditLoadV9" class="help" role="status" aria-live="polite"></div><div id="auditGroupsV9" class="auditGroupsV9"></div><div id="auditPagerV9" class="row"></div><div class="tablewrap" style="margin-top:10px;max-height:65vh"><table class="auditCompactV3 auditTableV9"><colgroup><col style="width:15%"><col style="width:13%"><col style="width:13%"><col style="width:15%"><col style="width:26%"><col style="width:12%"><col style="width:6%"></colgroup><thead><tr><th>활동 / 일시</th><th>업장</th><th>수정한 사용자</th><th>대상 / 날짜</th><th>변경내용</th><th>접속 위치 / IP</th><th>복구</th></tr></thead><tbody id="auditLogBody"></tbody></table></div>
+   <div class="auditFilterV3"><div><h3 style="margin:0">전체 활동이력</h3><div class="help">업장과 사용자를 선택하면 해당 기록만 최신 시간순으로 표시합니다. 전체 기록은 그대로 보존됩니다.</div></div>
+   <div class="toolbar auditToolbarV9"><label>조회 기간 <select id="auditPeriodV9" onchange="loadAuditPage()"><option value="1">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="month">상단 선택 월</option></select></label><label>업장 <select id="auditStoreFilter" onchange="renderAuditLogs();renderAccessSessions()"><option value="">전체 업장</option></select></label><label>사용자 <select id="auditUserFilter" onchange="renderAuditLogs();renderAccessSessions()"><option value="">전체 사용자</option></select></label><label>활동 <select id="auditTypeFilter" onchange="renderAuditLogs()"><option value="">전체 활동</option><option value="edit">수정만</option><option value="access">접속만</option></select></label><label>검색 <input id="auditSearchV9" placeholder="직원명 / 날짜 / 변경내용" oninput="renderAuditLogs()"></label><button type="button" class="btn gray small" onclick="auditResetFiltersV10()">필터 초기화</button></div></div>
+   <div id="auditLoadV9" class="help" role="status" aria-live="polite"></div><div id="auditPagerV9" class="row"></div><div class="tablewrap" style="margin-top:10px;max-height:65vh"><table class="auditCompactV3 auditTableV9"><colgroup><col style="width:15%"><col style="width:13%"><col style="width:13%"><col style="width:15%"><col style="width:26%"><col style="width:12%"><col style="width:6%"></colgroup><thead><tr><th>활동 / 일시</th><th>업장</th><th>수정한 사용자</th><th>대상 / 날짜</th><th>변경내용</th><th>접속 위치 / IP</th><th>복구</th></tr></thead><tbody id="auditLogBody"></tbody></table></div>
  </div>
  <div class="card" style="margin-top:12px">
    <div class="row"><div><h3 style="margin:0">로그인 / 접속 상태</h3><div class="accessSessionHelp">로그인 후 <b>1분마다 생존신호</b>를 저장합니다. 마지막 신호가 3분 이내면 ‘현재 접속중’, 신호가 끊기면 종료로 추정합니다. 로그아웃 버튼은 정확한 종료시각으로 기록하고, 창 닫기 신호가 남은 경우에는 ‘창 닫음 추정’으로 구분합니다. 컴퓨터 강제종료·전원OFF·인터넷 단절은 마지막 생존신호 시각 기준으로 표시됩니다.</div><div class="sessionLegend"><span class="sessionStatus live">현재 접속중</span><span class="sessionStatus closed">정상 로그아웃</span><span class="sessionStatus pageleft">창 닫음 추정</span><span class="sessionStatus stale">PC종료/연결끊김 추정</span></div></div></div>
@@ -2872,7 +2872,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  </div>
  <div class="card" style="margin-top:12px">
    <h3 style="margin-top:0">접속 상세기록</h3>
-   <div class="help" style="margin-bottom:8px">선택 기간 최근 300개 접속 이벤트를 원본 순서대로 표시합니다. 전체 활동이력에서 나머지 기록도 조회할 수 있습니다.</div>
+   <div class="help" style="margin-bottom:8px">선택한 업장·사용자의 접속 이벤트를 최근 300건까지 표시합니다. 전체 활동이력에서 나머지 기록도 조회할 수 있습니다.</div>
    <div class="tablewrap"><table><thead><tr><th>일시</th><th>사용자</th><th>구분</th><th>업장</th><th>IP / 위치이름</th><th>기기</th></tr></thead><tbody id="accessLogBody"></tbody></table></div>
  </div>
 </section>
@@ -3632,6 +3632,16 @@ let auditPageV9=1,auditLoadingV9=false,auditSeqV9=0,auditPeriodLabelV9='오늘';
 function auditStoreV9(x){return x.store_name||stores.find(s=>Number(s.id)===Number(x.store_id))?.name||(x.store_id==null?'업장 미기록':'업장 #'+x.store_id)}
 function auditActorV9(x){return x.actor_name||adminUsers.find(u=>String(u.user_id)===String(x.user_id))?.display_name||x.actor_email||'사용자 미기록'}
 function auditColorV9(id){return ['#475569','#155e75','#7c3aed','#047857','#9a3412'][Math.abs(Number(id)||0)%5]}
+function auditResetFiltersV10(){
+ for(const id of ['auditStoreFilter','auditUserFilter','auditTypeFilter','auditSearchV9'])if($(id))$(id).value='';
+ renderAuditLogs();renderAccessSessions();
+}
+function auditRenderRawV10(){
+ const host=$('accessLogBody');if(!host)return;
+ const sf=$('auditStoreFilter')?.value||'',uf=$('auditUserFilter')?.value||'';
+ const rows=accessLogs.filter(x=>(!sf||String(x.store_id)===sf)&&(!uf||String(x.user_id)===uf));
+ host.innerHTML=rows.slice(0,300).map(x=>'<tr><td>'+esc(fmtDateTime(x.created_at))+'</td><td>'+esc(auditActorV9(x))+'</td><td class="accessEvent"><span class="activityBadge '+esc(accessEventClass(x.event_type))+'" title="'+esc(laborAccessEventDetail(x))+'">'+esc(accessEventLabel(x.event_type))+'</span></td><td>'+esc(auditStoreV9(x))+'</td><td class="ipCell">'+ipDisplayHtml(x.ip_address)+'</td><td>'+esc(x.device||'-')+'</td></tr>').join('')||'<tr><td colspan="6" style="padding:20px">조건에 맞는 접속기록이 없습니다.</td></tr>';
+}
 function renderAuditLogs(keepPage=false){
  if(auditLoadingV9)return;
  if(!keepPage)auditPageV9=1;
@@ -3641,17 +3651,11 @@ function renderAuditLogs(keepPage=false){
  let laborActivities=accessLogs.filter(x=>(!sf||String(x.store_id)===sf)&&(!uf||String(x.user_id)===uf)&&String(x.event_type||'').startsWith('labor_workbook_')).map(x=>({kind:'labor',ts:x.created_at,row:x}));
  let rows=(tf==='edit'?[...edits,...laborActivities]:tf==='access'?access:[...edits,...access,...laborActivities]).sort((a,b)=>new Date(b.ts)-new Date(a.ts));
 
- const keyword=String($('auditSearchV9')?.value||'').trim().toLowerCase(), grouped=$('auditGroupV9')?.value!=='time';
+ const keyword=String($('auditSearchV9')?.value||'').trim().toLowerCase();
  if(keyword)rows=rows.filter(item=>{const x=item.row;return [auditStoreV9(x),auditActorV9(x),x.employee_name,x.target_date,x.created_at,item.kind==='edit'?scheduleAuditSummary(x).replace(/<[^>]+>/g,''):accessEventLabel(x.event_type)].some(v=>String(v??'').toLowerCase().includes(keyword))});
- const groups=new Map();
- const key=x=>JSON.stringify([String(x.store_id??''),String(x.user_id??''),x.user_id?null:auditActorV9(x)]);
- for(const item of rows){const k=key(item.row);if(!groups.has(k))groups.set(k,{row:item.row,edits:0,access:0});const g=groups.get(k);if(item.kind==='access')g.access++;else g.edits++;}
- const entries=[...groups.entries()].sort((a,b)=>auditStoreV9(a[1].row).localeCompare(auditStoreV9(b[1].row),'ko')||auditActorV9(a[1].row).localeCompare(auditActorV9(b[1].row),'ko'));
- const order=new Map(entries.map(([k],i)=>[k,i]));if(grouped)rows.sort((a,b)=>order.get(key(a.row))-order.get(key(b.row)));
- const groupHost=$('auditGroupsV9');if(groupHost){groupHost.replaceChildren();for(const [k,g] of entries){const btn=document.createElement('button');btn.type='button';btn.className='auditGroupV9';btn.style.borderLeftColor=auditColorV9(g.row.store_id);btn.textContent=auditStoreV9(g.row)+' · '+auditActorV9(g.row)+' | 수정 '+g.edits.toLocaleString()+' · 접속 '+g.access.toLocaleString();btn.onclick=()=>{if(g.row.store_id!=null)$('auditStoreFilter').value=String(g.row.store_id);if(g.row.user_id)$('auditUserFilter').value=String(g.row.user_id);renderAuditLogs();renderAccessSessions();};groupHost.append(btn)}}
  const pages=Math.max(1,Math.ceil(rows.length/60));auditPageV9=Math.min(auditPageV9,pages);
- const pager=$('auditPagerV9');if(pager)pager.innerHTML='<b>조회 '+rows.length.toLocaleString()+'건 · '+groups.size+'개 업장/사용자 조합</b><div class="toolbar"><button class="btn gray small" '+(auditPageV9===1?'disabled':'')+' onclick="auditPageV9--;renderAuditLogs(true)">이전</button><span>'+auditPageV9+' / '+pages+'</span><button class="btn gray small" '+(auditPageV9===pages?'disabled':'')+' onclick="auditPageV9++;renderAuditLogs(true)">다음</button></div>';
- rows=rows.slice((auditPageV9-1)*60,auditPageV9*60);let previous='';
+ const pager=$('auditPagerV9');if(pager)pager.innerHTML='<b>조회 '+rows.length.toLocaleString()+'건</b><div class="toolbar"><button class="btn gray small" '+(auditPageV9===1?'disabled':'')+' onclick="auditPageV9--;renderAuditLogs(true)">이전</button><span>'+auditPageV9+' / '+pages+'</span><button class="btn gray small" '+(auditPageV9===pages?'disabled':'')+' onclick="auditPageV9++;renderAuditLogs(true)">다음</button></div>';
+ rows=rows.slice((auditPageV9-1)*60,auditPageV9*60);
  const host=$('auditSummaryV3'),today=isoToday(),isToday=x=>new Date(x.created_at).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})===today;
  const same=x=>(!sf||String(x.store_id)===sf)&&(!uf||String(x.user_id)===uf);
  const live=new Set(buildAccessSessions().filter(x=>same(x)&&accessSessionPresentation(x).status.includes('sessionStatus live')).map(x=>x.user_id||x.actor_name));
@@ -3661,9 +3665,9 @@ function renderAuditLogs(keepPage=false){
   const x=item.row,edit=item.kind==='edit',labor=item.kind==='labor',kind=edit?'edit':labor?'edit':accessEventClass(x.event_type),label=edit?(x.action_type==='INSERT'?'추가':x.action_type==='DELETE'?'삭제':'수정'):accessEventLabel(x.event_type);
   const store=auditStoreV9(x),detail=edit?scheduleAuditSummary(x):labor?esc(laborAccessEventDetail(x)||label):accessEventSummary(x);
   const target=edit?x.employee_name||'-':labor?'노무사파일':'접속',date=edit?x.target_date||'':labor?x.details?.report_month||'':'';
-  const k=key(x),g=groups.get(k),header=grouped&&k!==previous?'<tr class="auditGroupHeaderV9"><td colspan="7">'+esc(store)+' · '+esc(auditActorV9(x))+' <span>수정 '+g.edits.toLocaleString()+'건 / 접속 '+g.access.toLocaleString()+'건</span></td></tr>':'';previous=k;
-  return header+'<tr><td><span class="activityBadge '+esc(kind)+'">'+esc(label)+'</span><div class="auditSecondaryV3">'+esc(fmtDateTime(x.created_at))+'</div></td><td><span class="auditStoreLabelV9" style="color:'+auditColorV9(x.store_id)+';border-left-color:'+auditColorV9(x.store_id)+'">'+esc(store)+'</span></td><td><b>'+esc(auditActorV9(x))+'</b></td><td>'+esc(target)+'<div class="auditSecondaryV3">'+esc(date)+'</div></td><td class="auditChange">'+detail+'</td><td class="ipCell">'+ipDisplayHtml(x.ip_address)+'</td><td>'+(edit&&isAppAdmin()?'<button class="btn gray small auditUndoBtn" onclick="undoScheduleAudit('+Number(x.id)+')">복구</button>':'—')+'</td></tr>';
+  return '<tr><td><span class="activityBadge '+esc(kind)+'">'+esc(label)+'</span><div class="auditSecondaryV3">'+esc(fmtDateTime(x.created_at))+'</div></td><td><span class="auditStoreLabelV9" style="color:'+auditColorV9(x.store_id)+';border-left-color:'+auditColorV9(x.store_id)+'">'+esc(store)+'</span></td><td><b>'+esc(auditActorV9(x))+'</b></td><td>'+esc(target)+'<div class="auditSecondaryV3">'+esc(date)+'</div></td><td class="auditChange">'+detail+'</td><td class="ipCell">'+ipDisplayHtml(x.ip_address)+'</td><td>'+(edit&&isAppAdmin()?'<button class="btn gray small auditUndoBtn" onclick="undoScheduleAudit('+Number(x.id)+')">복구</button>':'—')+'</td></tr>';
  }).join('')||'<tr><td colspan="7" style="padding:20px">조건에 맞는 활동이력이 없습니다.</td></tr>';
+ auditRenderRawV10();
 }
 function accessSessionIdFromLog(x){let d=x?.details||{};return String(d.access_session_id||d.session_id||'').trim()}
 function currentAccessSessionId(){return String(sessionStorage.getItem('staff_access_session_id')||'').trim()}
@@ -3827,7 +3831,7 @@ async function loadAuditPage(){
  auditPeriodLabelV9=range.label;auditLoadingV9=false;
  $('auditLoadV9').textContent=range.label+' 전체 수정 '+auditLogs.length.toLocaleString()+'건 · 접속/기타 '+accessLogs.length.toLocaleString()+'건 조회 완료';
  renderAuditLogs();renderAccessSessions();
- $('accessLogBody').innerHTML=accessLogs.slice(0,300).map(x=>`<tr><td>${fmtDateTime(x.created_at)}</td><td>${esc(x.actor_name||x.actor_email||'-')}</td><td class="accessEvent"><span class="activityBadge ${accessEventClass(x.event_type)}" title="${esc(laborAccessEventDetail(x))}">${esc(accessEventLabel(x.event_type))}</span></td><td>${esc(stores.find(s=>s.id===Number(x.store_id))?.name||'-')}</td><td class="ipCell">${ipDisplayHtml(x.ip_address)}</td><td>${esc(x.device||'-')}</td></tr>`).join('')||'<tr><td colspan="6" style="padding:20px">접속기록이 없습니다.</td></tr>';
+
 }catch(err){if(seq!==auditSeqV9)return;auditLoadingV9=false;$('auditLoadV9').textContent='조회 실패: '+(err.message||err)+' (이전 조회 결과가 남아 있을 수 있음)';console.warn('활동이력 조회 실패',err)}
 }
 
@@ -17817,7 +17821,10 @@ function syncCommerceWorkspaceNavigation(){
  const pick=$('storeSelect'); if(pick){
   Array.from(pick.options).forEach(opt=>{const same=commerceStoreIds.has(Number(opt.value))===commerce;opt.hidden=!same;opt.disabled=!same});
  }
- if($('globalContextToolbar'))$('globalContextToolbar').style.display=commerce&&commerceWorkspaceSubView==='homeshop'?'none':'';
+ const activePage=document.querySelector('.page.active')?.id;
+ document.querySelectorAll('.sharedAdminNavV10').forEach(b=>{const permitted=canViewModule(b.dataset.page);b.style.display=permitted?'':'none';b.classList.toggle('active',permitted&&activePage===b.dataset.page+'Page')});
+ if($('adminNavDivider'))$('adminNavDivider').style.display=(canViewModule('users')||canViewModule('audit'))?'':'none';
+ if($('globalContextToolbar'))$('globalContextToolbar').style.display=activePage==='homeshopPage'?'none':'';
 }
 async function openCommerceWorkspace(){
  if(!canViewModule('commerce'))return alert('88커머스 보기 권한이 없습니다.');
@@ -17939,6 +17946,8 @@ const v27_5PriorApplyStoreModeUI=applyStoreModeUI;
 applyStoreModeUI=function(...args){
  if(isCommerceStore()&&canViewModule('commerce')){
   document.body.classList.toggle('commerceStoreMode',true);
+  const adminPage=document.querySelector('.page.active')?.id;
+  if((adminPage==='usersPage'&&canViewModule('users'))||(adminPage==='auditPage'&&canViewModule('audit'))){syncCommerceWorkspaceNavigation();return;}
   const was=commerceWorkspaceSubView;
   if(was==='settings'&&isAppAdmin()&&commerceNavReadyV8)openCommerceMenuSettings();
   else if(was==='homeshop'&&commerceNavReadyV8&&commerceMenuPresent('homeshop'))openCommerceHomeShopping();
@@ -19992,4 +20001,4 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
 </script>
 <style id="auditLayoutV3">#auditPage .auditSummaryV3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}#auditPage .auditStatV3{background:#fff;border:1px solid #e0e5ed;border-radius:12px;padding:14px 18px;display:grid;gap:6px}#auditPage .auditStatV3 span{color:#64748b;font-size:12px;font-weight:700}#auditPage .auditStatV3 b{font-size:25px;color:#172033}#auditPage .auditFilterV3{display:flex;flex-direction:column;align-items:flex-start;gap:12px}#auditPage .auditFilterV3 .toolbar{justify-content:flex-start;flex-wrap:wrap}#auditPage .auditCompactV3{width:100%;min-width:790px;table-layout:fixed;border-collapse:collapse}#auditPage .auditCompactV3 th{text-align:left;padding:11px 12px;background:#f5f7fa;font-size:12px}#auditPage .auditCompactV3 td{padding:9px 12px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #edf0f4;font-size:13px;background:white}#auditPage .auditCompactV3 tr:hover td{background:#f8fafc}#auditPage .auditSecondaryV3{font-size:11px;color:#64748b;margin-top:4px}#auditPage .auditCompactV3 .ipDisplay{display:flex;flex-direction:column;align-items:flex-start;gap:3px}#auditPage .auditCompactV3 .auditChange{white-space:normal}#auditPage .auditPanelV3{width:100%;min-width:0}#auditPage .auditUndoBtn{white-space:nowrap}@media(max-width:700px){#auditPage .auditSummaryV3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <style id="shiftCompactStyleV4">#scheduleReasonPopover.shiftCompactV4{width:min(370px,calc(100vw - 16px))}#scheduleReasonPopover .shiftTotalsV4{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#f4f7fb;border-radius:8px;padding:8px;margin-bottom:9px}#scheduleReasonPopover .shiftTotalsV4 div{font-size:10px;color:#64748b}#scheduleReasonPopover .shiftTotalsV4 b{display:block;font-size:19px;color:#172033}#scheduleReasonPopover .shiftTotalsV4 .shiftWarnV4{color:#b45309}#scheduleReasonPopover textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #cbd6e6;border-radius:7px;padding:7px;font:inherit}#scheduleReasonPopover .srpGrid{gap:7px}</style>
-<style>.bulkTargetsV6{display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow:auto;margin:8px 0 12px}.bulkTargetsV6 span{background:#eef3f9;border-radius:5px;padding:4px 7px;font-size:12px}.bulkGridV6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.bulkGridV6 label input[type=checkbox]{width:auto;height:auto}.bulkWideV6{grid-column:1/-1}.bulkLeaveV6,.bulkDaysV6{display:flex;gap:8px;align-items:center}.bulkLeaveV6 input{min-width:0;width:33%}.bulkDaysV6 label{display:flex;align-items:center;gap:4px}@media(max-width:650px){.bulkGridV6{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style id="auditGroupV9CSS">#auditPage .auditToolbarV9{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#auditPage .auditToolbarV9 label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:#475569}#auditPage .auditGroupsV9{display:flex;gap:8px;flex-wrap:wrap;max-height:160px;overflow:auto;margin:12px 0}#auditPage .auditGroupV9{border:1px solid #e2e8f0;border-left:4px solid #475569;border-radius:7px;background:#f8fafc;padding:9px 12px;text-align:left;color:#172033;font-size:12px;font-weight:700;cursor:pointer}#auditPage .auditGroupHeaderV9 td{background:#e8eef6!important;font-weight:900;border-top:2px solid #cbd5e1}#auditPage .auditGroupHeaderV9 span{font-size:12px;font-weight:500;color:#475569;margin-left:12px}#auditPage .auditStoreLabelV9{border-left:3px solid;padding:3px 6px;font-weight:800;display:inline-block}#auditPage .auditTableV9{min-width:950px}#auditPage .auditTableV9 th{position:sticky;top:0;z-index:5}#auditPagerV9{font-size:13px;margin:8px 0}#auditPagerV9 button:disabled{opacity:.45;cursor:default}</style></body></html>
+<style>.bulkTargetsV6{display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow:auto;margin:8px 0 12px}.bulkTargetsV6 span{background:#eef3f9;border-radius:5px;padding:4px 7px;font-size:12px}.bulkGridV6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.bulkGridV6 label input[type=checkbox]{width:auto;height:auto}.bulkWideV6{grid-column:1/-1}.bulkLeaveV6,.bulkDaysV6{display:flex;gap:8px;align-items:center}.bulkLeaveV6 input{min-width:0;width:33%}.bulkDaysV6 label{display:flex;align-items:center;gap:4px}@media(max-width:650px){.bulkGridV6{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style id="auditGroupV9CSS">#auditPage .auditToolbarV9{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#auditPage .auditToolbarV9 label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:#475569}#auditPage .auditStoreLabelV9{border-left:3px solid;padding:3px 6px;font-weight:800;display:inline-block}#auditPage .auditTableV9{min-width:950px}#auditPage .auditTableV9 th{position:sticky;top:0;z-index:5}#auditPagerV9{font-size:13px;margin:8px 0}#auditPagerV9 button:disabled{opacity:.45;cursor:default}body.commerceStoreMode .side>#adminNavDivider{margin-top:12px}</style></body></html>
