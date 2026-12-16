@@ -461,3 +461,12 @@
 ## 2026-12-17 — 재고·미출고 개선 10단계 중 8단계
 - 기준 PREPARE0.90.53 / SHIPPING0.46.10 R40 release48. carryNeedV54/carryMergeSummaryV54/carryAllocateV54: 최초 작업일 및 주문번호 순으로 이월 우선 예약, 불충분한 이월의 확보분도 신규에 배정 금지, 주문/합배송 전체 출고 원칙 유지. 남는 수량만 신규 완전출고 최대화. 이미 정산한 부족분과 신규 수요 중복 제외, 기존 BOX/최소단위 확인 및 유리수 계산. 차용·결제리스트 기존 열/CSS 유지 및 수량 안내 추가. 이월만 있는 날도 기존 준비+포장 양식 인쇄, 송장/XLSX 신규 생성 없음. 실제 챙김 확인 또는 아직 미준비 계획 취소, 기존 재고 예약은 입고/결제로 집계하지 않음. 기존 V47/V49 기록 재사용, 반복 확인·중복 정산 차단. 결제 실행 기능 아님. 기존 준비 후 실제 수량이 다르면 미준비 계획 취소 후 재확인. 실제 출고 완료는 전량 확보 및 기존 송장 증거 필요.
 - 변경 7개 (panel.js, panel.html, manifest, prepare_list.js, native/host.ps1, README, integrity), 54개 동일, ZIP61 CRC/57 checksums. Node 신규21+회귀117, Chromium fixture8 통과. 서버 기존 V48/V49 guard 5개 합성 전이(10호출) 통과, 운영자료 직접 변경 없음. PREPARE0.90.54 SHIPPING0.46.10 R41 release49, 879109 bytes SHA256 0ab4d612855e4bb76c39ef6262482587257d271749ac2b62582b0b640a2881ab; 첫 발행 자료 JS 구문 오류 후 정상 발행/서버 실제 바이트 해시 재조회 일치. 운영 snapshot rev490/history5/carry0, DB schema/SHIPPING/대시보드2026.12.16_10 유지. 실제 Windows/Native/Cafe24/Logen 및 다중PC 통합 검증은 9~10단계 필요. 중간 버전 운영 및 혼용 금지. 취소 주문 3건 재처리 금지.
+
+
+## 2026-12-17 — 9단계 전체·추가 자동화 통합 검증
+- 기준 PREPARE0.90.54 SHIPPING0.46.10 R41 release49, 실제 서버/로컬 ZIP SHA 일치. 기존 운영자료 및 인쇄 서식 유지.
+- panel.js: 기존 runAll 전체/추가 경로에서 일요일 출하 자동화 보류, 공통 서버 및 재고관리 활성화 확인. 이월 우선 배정 관련 carryScopeV55로 같은 날 신규 미출고 의무도 함께 조회. carryBeforeInvoiceV55: 새 송장재고 등록 전에 기존 실제 확보 재고를 오래된 이월 부족분에 정산, 신규 작업 opening/sources 갱신(기존 V49 부족 정산 이력 재사용, 입고/결제 아님). 주문 전체 행/내용 및 기존 이월·보류 제외를 로젠 업로드 직전 재검증. 추적 등록 실패 또는 서버 저장 미확인은 명확한 중단/재대조 복구 상태, 자동 재전송 금지. 실제 준비완료 체크 시 미출고/합배송 일부 선택 금지. 전체 백업에 이월 및 송장 저널 추가.
+- invoice_stock_v47.js/panel.html: 실제 전량 준비된 주문이 없어도 저장된 이번 실제 챙김 계획과 동일 수량이면 별도 명시 확인 가능(invoiceReceiptOnlyV55, __receiptOnlyV55 timestamp in existing credited map); 실제 출고/챙김 주문 상태와 구분. 기존 차감/저널 규칙 사용. 실제 가져온 확인일 표시(정산 시각 별도). 계획 수량과 다른 실제 챙김은 임의 확정하지 않음.
+- 기존 미출고 송장 미확인/전송 결과 불확실은 확인 후 복구 필요(자동 신규 송장 재등록하지 않음). 서버 schema/SHIPPING/대시보드 및 실제 인쇄 HTML 템플릿 변경 없음. 기존 취소 주문 3건 재처리 금지.
+- Node 신규 17개(실제 runAll/registerTracking 함수 및 외부 어댑터 모의시험 9개 포함), 기존 회귀 138개, Chromium fixture 8개 통과. JS 문법, ZIP61 CRC 및 57 체크섬, 변경6개(manifest, panel.html, panel.js, invoice_stock_v47.js, README, integrity) 나머지55개 동일. 실제 Windows/Chrome 확장·Native 프린터·카페24·로젠·다중PC end-to-end 미검증. 중간판 운영·혼용 금지. 
+- PREPARE0.90.55 SHIPPING0.46.10 R42 release50, 885398 bytes SHA256 8d10fe571a67bb2a8da16ce51b60f209c2f9d753cc609c0dcf18e13bf8818834. 서버 실제 저장 파일 재조회 일치. 운영 snapshot revision490/history5/carry0 유지. 10단계: 요구사항 전수 대조, 예외 복구 및 일관성 검사, 기존 인쇄 서식 유지 확인, 최종 통합판 발행; 현장 검증은 별도 표시.
