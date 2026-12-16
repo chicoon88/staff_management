@@ -417,3 +417,9 @@
 - 실제 설치본 `88_PREPARE/extension/inventory.js`에 읽기 전용 `invOrderFoundationV46`, `prepStockAuditStage1` 구현. 기존 prepSummary/invKey/invGroupOrders 재사용, 주문별 정확한 필요량, 기존 적용 이력 및 배송보류 분류, 충돌 시 차감 후보 차단. 아직 실행 경로 미연결(2단계에서 송장 성공 차감 연결). 기존 소스 동작 및 출력 서식 유지.
 - PREPARE 0.90.46 / SHIPPING 0.46.10 전체 ZIP 발행, 809072 bytes, SHA256 a3173c4c703bf36212dd9bb3648fedda51f859ef91fb6025689c833d74e975c9. 서버 실제 저장 바이트 및 최신 등록 독립 재조회 일치. 변경 5개(재고 JS, PREPARE manifest 및 panel 버전 표기, README, integrity), 나머지 55개 동일. 서버 journal 107.
 - Node 모의검증 15개, JS 문법 검사, ZIP 60개 CRC 및 체크섬 검사 통과. Windows CMD/Chrome 실제 설치 및 현장 작동 미검증. 운영 주문, 재고, 인쇄 서식, SHIPPING, 대시보드 변경 없음. 다음 2단계는 카페24 성공 증거와 차감 이력·서버 원자성 연결. 기존 준비완료 차감과 이중 반영 방지. 과거 취소 주문 재처리 금지.
+
+
+## 2026-12-17 — 재고·미출고 개선 10단계 중 2단계
+- 기준 PREPARE 0.90.46 / SHIPPING 0.46.10. 신규 작업만 invoice_stock_v47.js에 등록하여 기존 SHIPPING journal done 주문만 주문별 차감. attempted/실패/이전 주문 제외. 기존 전량 챙김 자동 차감과 중복 제거. 한 로컬 쓰기 및 기존 revision 서버 저장, 주문별 차감 이력 보호, 부족/불명확 재고는 보류(4단계), 실제 챙김 확인 후 수량 반영. 재고 전용 복원 시 신규 이력 보호.
+- PREPARE 0.90.47 / SHIPPING 0.46.10 R34, release 42, journal 108. ZIP 821844 bytes SHA256 086d6eae5af713ecd45bb8b78240685c7fe0eb22324b7d5b7143f86ea3f1e933. 서버 저장 해시/크기 독립 재조회 일치. 61 파일, 57 checksums, 기존 53 파일 동일. 신규 모의 30/30, 1단계 재검증 15/15, JS 문법/CRC 검사 통과. 기존 인쇄 서식·SHIPPING·대시보드 및 운영자료 변경 없음.
+- 실제 Windows CMD/Chrome/Cafe24 및 일괄 성공 판정 현장 미검증. 3단계 직접 수정 우선순위와 PC 동시성 보강 전 중간 설치본 혼용 금지. 4단계 마이너스 정산, 이후 이월·출력 등 순차 구현. 기존 취소 주문 재처리 금지.
