@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.16_6</title>
-<meta name="dashboard-build-version" content="2026.12.16_6">
+<title>직원관리 대시보드 2026.12.16_7</title>
+<meta name="dashboard-build-version" content="2026.12.16_7">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2820,7 +2820,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
      <span id="employeeSortState" class="saveState saved">연번순</span>
      <button class="btn gray small" onclick="selectAllEmployeeRows(true)">전체선택</button>
      <button class="btn gray small" onclick="selectAllEmployeeRows(false)">선택해제</button>
-     <button id="bulkConditionBtnV6" class="btn small" onclick="openBulkConditionV6()">근무조건 일괄 적용</button><button class="btn gray small" id="bulkOwnerSelectV6" onclick="selectOwnerConditionV6()">대표자 전용 선택</button><button class="btn red small" onclick="deleteSelectedEmployees()">선택 직원 삭제</button>
+     <button id="bulkConditionBtnV6" class="btn small" onclick="openBulkConditionV6()">근무조건 일괄 적용</button><button class="btn red small" onclick="deleteSelectedEmployees()">선택 직원 삭제</button>
      <button id="employeeSensitiveToggle" class="btn gray small" onclick="auditToggleSensitive()" aria-pressed="false">개인정보 가리기</button> <button id="employeeCompactBtn" class="btn gray small" onclick="toggleCompactTable('employee')" aria-pressed="false">핵심 열만 보기</button>
      <button class="btn gray small" onclick="resetEmployeeColumnWidths()">표 폭 초기화</button>
    </div>
@@ -7616,7 +7616,7 @@ function renderEmployees(){
  let dragEnabled=employeeView==='active'&&employeeActiveSort==='manual';
  updateEmployeeSortControls();
  if($('bulkConditionBtnV6'))$('bulkConditionBtnV6').hidden=employeeView!=='active'||!isAppAdmin()||!canEditModule('employees');
- if($('bulkOwnerSelectV6'))$('bulkOwnerSelectV6').hidden=employeeView!=='active'||!isAppAdmin();
+
 
  $('employeeBody').innerHTML=list.map((e,idx)=>{
    let employeeRefDate=(employeeView==='retired'&&e.resign_date)?e.resign_date:isoToday();
@@ -12828,10 +12828,7 @@ async function autoFillSelectedMonthV5(r,token,sid){
 }
 
 let bulkConditionContextV6=null;
-function selectOwnerConditionV6(){
- if(!isAppAdmin()||employeeView!=='active')return;
- employeeDeleteSelection.clear();employeeManagementActiveEmployees().filter(e=>e.owner_schedule_only===true).forEach(e=>employeeDeleteSelection.add(e.id));renderEmployees();
-}
+
 function openBulkConditionV6(){
  if(!isAppAdmin()||!requireModuleEdit('employees')||employeeView!=='active')return;
  const list=employeeManagementActiveEmployees(),targets=list.filter(e=>employeeDeleteSelection.has(e.id));
