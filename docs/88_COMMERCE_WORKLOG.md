@@ -470,3 +470,10 @@
 - 기존 미출고 송장 미확인/전송 결과 불확실은 확인 후 복구 필요(자동 신규 송장 재등록하지 않음). 서버 schema/SHIPPING/대시보드 및 실제 인쇄 HTML 템플릿 변경 없음. 기존 취소 주문 3건 재처리 금지.
 - Node 신규 17개(실제 runAll/registerTracking 함수 및 외부 어댑터 모의시험 9개 포함), 기존 회귀 138개, Chromium fixture 8개 통과. JS 문법, ZIP61 CRC 및 57 체크섬, 변경6개(manifest, panel.html, panel.js, invoice_stock_v47.js, README, integrity) 나머지55개 동일. 실제 Windows/Chrome 확장·Native 프린터·카페24·로젠·다중PC end-to-end 미검증. 중간판 운영·혼용 금지. 
 - PREPARE0.90.55 SHIPPING0.46.10 R42 release50, 885398 bytes SHA256 8d10fe571a67bb2a8da16ce51b60f209c2f9d753cc609c0dcf18e13bf8818834. 서버 실제 저장 파일 재조회 일치. 운영 snapshot revision490/history5/carry0 유지. 10단계: 요구사항 전수 대조, 예외 복구 및 일관성 검사, 기존 인쇄 서식 유지 확인, 최종 통합판 발행; 현장 검증은 별도 표시.
+
+
+## 2026-12-17 — 10단계 최종 전수검사 및 통합 설치본 발행
+- 실제 기준 release50 PREPARE0.90.55 SHIPPING0.46.10, local/server SHA256 일치. 최초 8개 요구와 단계별 추가 요구(완전 출고 최대화, 동일 건수 FIFO, 오래된 이월 우선, 일요일 제외, 기존 서식 줄/칸만 추가) 전수 대조. 기존 운영자료 및 취소 주문 3건 변경 없음.
+- panel.js 최종 수정: printPacking 보관 자료는 신규 주문만 있는 경우에도 승인된 실제 HTML 사용. receiptOutstandingV56/receiptCandidatesV56 및 stage9ConfirmReceiptV55: 실제 챙김 확인과 재고 정산 완료 분리, 미정산 과거 회차 선택, 이미 확인한 회차는 재입고하지 않고 정산 재확인, 취소 시 저장/재확인 없이 종료. 과거 회차는 불변 등록 수량만 명시 확인; 실제 이전 입고일·수량이 다른 경우 임의 소급 확정 금지. 정산되지 않은 상품은 확인 필요 표시. 기존 인쇄 템플릿/SHIPPING/대시보드/DB 스키마 변경 없음.
+- Node 총163개(1~9단계155개 + 신규8개), Chromium fixture8개 통과, 총171개; 실제 외부 사이트/프린터는 mock. ZIP61 CRC 및 57 checksums, 5개 변경(panel.js, panel.html, manifest, README, integrity), 56개 동일. PREPARE0.90.56 SHIPPING0.46.10 R43 release51, 887292 bytes SHA256 ab0fd267ed94952ba2eed7b1305c5fec7573c8943361820fe2145060c8add127. 실제 서버 payload 크기/해시 독립 재조회 일치. 기존 release50 보존. snapshot revision490/history5/carry0 유지. V48/V49/V52 trigger 활성 재확인.
+- 10단계 개발/모의검증/서버 발행 완료. 현장 Windows CMD 설치/Chrome 확장·Cafe24·Logen·Native 인쇄/복수 PC 실제 작동은 미검증; 모든 작업 PC 동일 버전 설치 후 첫 실제 신규 주문 소량으로 확인. 기존 송장 미확인/실제 물품확보 수량·날짜 불일치/과거 작업은 자동 추정 금지 및 확인 대상으로 유지. 복잡한 주문 조합 탐색 한도 안내 유지. 인쇄/송장입력은 실제 발송 완료 아님. 구버전 혼용 금지, 운영 주문/재고/직원 및 급여 데이터 변경 없음. 롤백은 신규 이력과 서버 보호 규칙을 보존해야 하며 단순 구버전 재설치 금지. 실제 현장 결과 기록 후 검증 상태 갱신.
