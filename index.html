@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.16_3</title>
-<meta name="dashboard-build-version" content="2026.12.16_3">
+<title>직원관리 대시보드 2026.12.16_4</title>
+<meta name="dashboard-build-version" content="2026.12.16_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -3577,7 +3577,7 @@ async function saveUserPermissionEditor(uid){
  let d2=await sb.from('user_permissions').delete().eq('user_id',uid);if(d2.error)return alert(d2.error.message);let i2=await sb.from('user_permissions').insert(permRows);if(i2.error)return alert(i2.error.message);closeModal();await loadUsersAdminPage();await loadAuditPage();
 }
 function fmtDateTime(v){if(!v)return '-';let d=new Date(v);if(isNaN(d))return String(v);return d.toLocaleString('ko-KR',{year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
-function scheduleAuditSummary(x){let b=x.before_value||{},a=x.after_value||{},op=x.action_type;if(op==='DELETE')return `<span class="auditBefore">${esc(b.work_code||'-')}</span><span class="auditArrow">→</span><span class="auditAfter">삭제</span>`;if(op==='INSERT')return `<span class="auditBefore">빈칸</span><span class="auditArrow">→</span><span class="auditAfter">${esc(a.work_code||'-')}</span>`;let parts=[];[['work_code','코드'],['worked_hours','근무'],['start_time','출근'],['end_time','퇴근'],['break_minutes','휴게'],['memo','사유']].forEach(([k,l])=>{if(String(b[k]??'')!==String(a[k]??''))parts.push(`${l} ${esc(b[k]??'-')} → <b>${esc(a[k]??'-')}</b>`)});return parts.join(' · ')||'값 저장'}
+function scheduleAuditSummary(x){let b=x.before_value||{},a=x.after_value||{},op=x.action_type;if(op==='DELETE')return `<span class="auditBefore">${esc(b.work_code||'-')}</span><span class="auditArrow">→</span><span class="auditAfter">삭제</span>`;if(op==='INSERT')return `<span class="auditBefore">빈칸</span><span class="auditArrow">→</span><span class="auditAfter">${esc(a.work_code||'-')}</span>${scheduleReasonValue(a)?' · 사유 '+esc(scheduleReasonValue(a)):''}`;let parts=[];[['work_code','코드'],['worked_hours','근무'],['start_time','출근'],['end_time','퇴근'],['break_minutes','휴게'],['memo','사유']].forEach(([k,l])=>{if(String(b[k]??'')!==String(a[k]??''))parts.push(`${l} ${esc(b[k]??'-')} → <b>${esc(a[k]??'-')}</b>`)});return parts.join(' · ')||'값 저장'}
 function ipKey(v){return String(v||'').trim()}
 function ipLabelFor(v){return ipAddressLabels.get(ipKey(v))||''}
 function ipDisplayHtml(v){
@@ -5714,7 +5714,7 @@ function renderWeeklyPlanner(){
    }).join('');
    return head+`<div class="tablewrap scheduleGridScroll"><table class="weekTable"><thead>${th}</thead><tbody>${body}</tbody></table></div></div>`;
  }).join('');
- applyScheduleEditState();updateScheduleOrderHint();renderScheduleRosterPanel();scheduleViewportHeaderRequest();stripScheduleReasonNativeTitles();document.querySelectorAll('#schedulePage #schBody input[data-emp],#schedulePage #weeklyPlanner input[data-emp]').forEach(el=>{if(el.closest('#monthlyScheduleWrap')&&el.closest('#monthlyScheduleWrap').classList.contains('hidden'))return;const e=allEmployees().find(x=>x.id===Number(el.dataset.emp));if(specialScheduleReasonCode(sched(e,el.dataset.date)?.work_code))refreshScheduleReasonVisual(Number(el.dataset.emp),el.dataset.date)});
+ applyScheduleEditState();updateScheduleOrderHint();renderScheduleRosterPanel();scheduleViewportHeaderRequest();stripScheduleReasonNativeTitles();document.querySelectorAll('#schedulePage #schBody input[data-emp],#schedulePage #weeklyPlanner input[data-emp]').forEach(el=>{if(el.closest('#monthlyScheduleWrap')&&el.closest('#monthlyScheduleWrap').classList.contains('hidden'))return;const e=allEmployees().find(x=>x.id===Number(el.dataset.emp));refreshScheduleReasonVisual(Number(el.dataset.emp),el.dataset.date)});
 }
 function refreshWeeklyRow(employeeId,date){
  if(scheduleView!=='weekly')return;
@@ -5911,14 +5911,9 @@ function scheduleReasonValue(row){
    if(meta){const extra=raw.match(/(?:^|\s)사유:\s*(.*)$/);return meta.label+(extra&&extra[1]?' · '+extra[1].trim():'')}
    return raw.replace(/^\[\[CEREMONY:[^\]]+\]\]\s*/,'').trim();
  }
- if(['결','병'].includes(row.work_code))return raw.replace(/^\[\[ABSENCE_REASON\]\]\s*/,'').trim();
- return '';
+ return raw.replace(/^\[\[ABSENCE_REASON\]\]\s*/,'').trim();
 }
-function scheduleReasonTooltip(row){
- if(!specialScheduleReasonCode(row?.work_code))return '';
- let name=row.work_code==='병'?'병가':row.work_code==='결'?'결근':row.work_code==='경'?'경조휴가(결혼)':'경조휴가(상례)';
- return `${name}\n사유: ${scheduleReasonValue(row)||'미입력 (더블클릭하여 작성)'}`;
-}
+function scheduleReasonTooltip(row){return scheduleReasonValue(row);}
 function showScheduleReasonTip(evt){
  const input=evt?.currentTarget;if(!input)return;
  const id=Number(input.dataset.emp),date=input.dataset.date,row=sched(allEmployees().find(e=>e.id===id),date);
@@ -5931,7 +5926,7 @@ function showScheduleReasonTip(evt){
 }
 function hideScheduleReasonTip(){const tip=document.getElementById('scheduleReasonFloatingTip');if(tip)tip.style.display='none'}
 function refreshScheduleReasonVisual(id,date){
- const row=sched(allEmployees().find(e=>e.id===id),date);if(!row)return;
+ const row=sched(allEmployees().find(e=>e.id===id),date);
  document.querySelectorAll('#schedulePage input[data-emp="'+id+'"][data-date="'+date+'"]').forEach(input=>{
   input.removeAttribute('title');
   const td=input.closest('td');if(td){
@@ -6269,7 +6264,8 @@ function commitScheduleInput(id,date,raw,input,isWeekly=false){
  let payload=schedulePayload(id,date,code);
  // Preserve user's memo, but never retain the automatic pattern marker on manual edits.
  let priorMemo=existing?.memo;
- if(priorMemo==='[[AUTO_EMP_PATTERN]]'||(specialScheduleReasonCode(existing?.work_code)&&code!==String(existing?.work_code||'')))payload.memo=null;
+ if(code!==String(existing?.work_code||'')&&code!==''&&!isNaN(Number(code))&&code!=='0') {payload.start_time=null;payload.end_time=null;payload.break_minutes=0;}
+ if(priorMemo==='[[AUTO_EMP_PATTERN]]'||code!==String(existing?.work_code||''))payload.memo=null;
  else if(priorMemo!==undefined)payload.memo=priorMemo;
  input.value=code;
  let outside=input.classList.contains('outsideEmploymentInput')?' outsideEmploymentInput':'';
@@ -6308,6 +6304,7 @@ async function scheduleBlur(id,date,input){
    }
  }
  await flushScheduleQueue();
+ if(!activeScheduleReasonEditor&&input.isConnected&&input.value&&input.value!=='0'&&!isNaN(Number(input.value))){const cond=workConditionForDate(e,date),normal=Number(conditionWorkedDayHours(cond,date)||cond.daily_hours||8),row=sched(e,date);if(Math.abs(Number(input.value)-normal)>.001&&!scheduleReasonValue(row)&&input.dataset.reasonPromptedV4!==input.value){input.dataset.reasonPromptedV4=input.value;openShift(id,date);}}
 }
 async function quickSave(id,date,raw){
  if(!requireEmployeeScheduleDay(id,date))return;
@@ -6335,11 +6332,33 @@ window.addEventListener('pagehide',()=>{keepalivePageLeft()});
 window.addEventListener('pageshow',()=>{if(currentSessionUser&&accessSessionTableAvailable===true)touchAccessSession(false)});
 window.addEventListener('beforeunload',()=>{commitVisibleScheduleEdits();if(scheduleSaveQueue.size)flushScheduleQueue()});
 function mins(t){if(!t)return null;let [h,m]=t.slice(0,5).split(':').map(Number);return h*60+m}function hoursBetween(a,b,br){let x=mins(a),y=mins(b);if(x==null||y==null)return 0;if(y<x)y+=1440;return Math.max(0,(y-x-Number(br||0))/60)}
-function openShift(id,date){if(!requireEmployeeScheduleDay(id,date))return;let e=employees.find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),s=sched(e,date)||{},start=(s.start_time||rule.start||'').slice(0,5),end=(s.end_time||rule.end||'').slice(0,5),br=(s.start_time||s.end_time)?(s.break_minutes??rule.break_minutes??60):(rule.break_minutes??60);modal(`<h2>${esc(e.name)} · ${date}</h2><div class="formgrid"><div class="field"><label>구분</label><select id="mCode"><option value="work">근무</option><option value="leave">연차</option><option value="half_leave">반차(반)</option><option value="sick">무급병가(개근 불인정)</option><option value="absence">결근</option><option value="deemed">법정 출근간주</option><option value="reserve">예비군(연차 차감 없음)</option><option value="ceremony_death">유급 경조휴가(상)</option><option value="ceremony_marriage">유급 경조휴가(결혼)</option><option value="off">휴무</option></select></div><div class="field"><label>출근</label><input id="mStart" type="time" value="${start}"></div><div class="field"><label>퇴근</label><input id="mEnd" type="time" value="${end}"></div><div class="field"><label>휴게(분)</label><input id="mBreak" type="number" value="${br}"></div><div class="field"><label>반차 실근로(h)</label><input id="mHalfWorked" type="number" min="0" step="0.1" value="${s.work_code==='반'?Number(s.worked_hours||0):Math.max(0,Math.round((Number(rule.daily_hours||cond.daily_hours||8)-halfLeaveHoursAt(e,date))*100)/100)}"></div></div><div class="help">이 날짜에 적용되는 근무조건(${esc(workTypeForDate(e,date))}) 기준입니다. 반차는 1일 연차시간의 0.5개만 차감하며 남은 소정근무시간을 기본 근무로 기록합니다. 실제 근무가 다르면 위 반차 실근로(h)를 수정해 저장하세요. 소정 ${rule.daily_hours||cond.daily_hours||8}h를 넘는 부분은 연장으로 표시합니다.</div><div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" onclick="saveShiftDetail(${id},'${date}')">저장</button></div>`);$('mCode').value=s.status||((s.work_code==='연')?'leave':(s.work_code==='반')?'half_leave':(s.work_code==='병')?'sick':(s.work_code==='결')?'absence':(s.work_code==='법')?'deemed':(s.work_code==='예')?'reserve':(s.work_code==='상')?'ceremony_death':(s.work_code==='경')?'ceremony_marriage':(s.work_code==='0')?'off':'work')}
+function openShift(id,date){
+ if(!requireEmployeeScheduleDay(id,date))return;
+ const e=allEmployees().find(x=>Number(x.id)===Number(id));if(!e)return;
+ const anchor=[...document.querySelectorAll('#schedulePage input[data-emp][data-date]')].find(el=>Number(el.dataset.emp)===Number(id)&&el.dataset.date===date&&!el.disabled&&el.getClientRects().length);if(!anchor)return;
+ closeScheduleReasonInline();hideScheduleReasonTip();
+ const cond=workConditionForDate(e,date),rule=conditionTimesForDate(cond,date),s=sched(e,date)||{},base=Number(rule.daily_hours||cond.daily_hours||8),normal=Number(conditionWorkedDayHours(cond,date)||base),code=String(s.work_code||''),status=({'연':'leave','반':'half_leave','병':'sick','결':'absence','법':'deemed','예':'reserve','상':'ceremony_death','경':'ceremony_marriage','0':'off'})[code]||'work';
+ const start=String(s.start_time||rule.start||'').slice(0,5),br=s.start_time&&s.end_time?Number(s.break_minutes??rule.break_minutes??60):Number(rule.break_minutes??60);
+ let end=String(s.end_time||rule.end||'').slice(0,5);
+ // Numeric cells are authoritative; inferred clock times are preview only.
+ const numeric=code!==''&&code!=='0'&&Number.isFinite(Number(code)),actual=numeric?Number(s.worked_hours??code):normal;
+ if(numeric&&start&&(!s.start_time||!s.end_time||Math.abs(hoursBetween(start,end,br)-actual)>.001)){let m=(Math.round(mins(start)+actual*60+br)%1440+1440)%1440;end=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+ const p=document.createElement('div');p.id='scheduleReasonPopover';p.className='shiftCompactV4';p.setAttribute('role','dialog');p.setAttribute('aria-label','근무 상세');
+ p.innerHTML='<div class="srpTitle"><b>'+esc(e.name)+' · '+esc(date)+'</b><button type="button" class="srpClose" onclick="closeScheduleReasonInline()">×</button></div><div class="shiftTotalsV4"><div>기본 근무<b>'+normal+'h</b></div><div>실제 근무<b id="shiftActualV4">—</b></div><div>차이<b id="shiftDiffV4">—</b></div></div><div class="srpGrid"><label class="srpFull">구분<select id="mCode" onchange="updateShiftCompactV4()"><option value="work">일반 근무</option><option value="leave">연차</option><option value="half_leave">반차</option><option value="sick">무급병가</option><option value="absence">결근</option><option value="deemed">법정 출근간주</option><option value="reserve">예비군</option><option value="ceremony_death">상례 유급휴가</option><option value="ceremony_marriage">결혼 유급휴가</option><option value="off">휴무</option></select></label><label>출근<input id="mStart" type="time" value="'+esc(start)+'" oninput="updateShiftCompactV4()"></label><label>퇴근<input id="mEnd" type="time" value="'+esc(end)+'" oninput="updateShiftCompactV4()"></label><label>휴게(분)<input id="mBreak" type="number" min="0" value="'+br+'" oninput="updateShiftCompactV4()"></label><label id="shiftHalfV4">반차 실근로(h)<input id="mHalfWorked" type="number" min="0" step="0.1" value="'+(code==='반'?Number(s.worked_hours||0):Math.max(0,base-halfLeaveHoursAt(e,date)))+'" oninput="updateShiftCompactV4()"></label><label class="srpFull"><span id="shiftReasonLabelV4">사유 (선택)</span><textarea id="shiftMemoV4" rows="2" maxlength="180" placeholder="변경 사유를 입력하세요">'+esc(scheduleReasonValue(s))+'</textarea></label></div><div class="srpError" id="shiftErrorV4" aria-live="polite"></div><div class="srpActions"><button class="btn gray small" onclick="closeScheduleReasonInline()">닫기</button><button class="btn small" id="shiftSaveV4" onclick="saveShiftDetail('+Number(id)+',\''+date+'\')">저장</button></div>';
+ document.body.appendChild(p);activeScheduleReasonEditor={id,date,anchor,employee:e,code,shift:true,normal,base,original:{...s},initial:{start,end,br,status}};
+ $('mCode').value=status;updateShiftCompactV4();positionScheduleReasonPopover();
+}
+function updateShiftCompactV4(){
+ const ed=activeScheduleReasonEditor;if(!ed?.shift||!$('mCode'))return;
+ const st=$('mCode').value,h=st==='work'?Math.round(hoursBetween($('mStart').value,$('mEnd').value,Number($('mBreak').value||0))*100)/100:st==='half_leave'?Number($('mHalfWorked').value||0):st==='reserve'?ed.base:0;
+ $('shiftHalfV4').style.display=st==='half_leave'?'':'none';$('shiftActualV4').textContent=h+'h';let diff=Math.round((h-ed.normal)*100)/100;
+ $('shiftDiffV4').textContent=st==='work'?(diff>0?'+':'')+diff+'h':'—';$('shiftDiffV4').classList.toggle('shiftWarnV4',st==='work'&&diff!==0);
+ $('shiftReasonLabelV4').textContent='사유 '+((st==='work'&&diff!==0||st==='sick'||st==='absence')?'(필수)':'(선택)');positionScheduleReasonPopover();
+}
 async function saveShiftDetail(id,date){
  if(!requireEmployeeScheduleDay(id,date))return;
- let e=employees.find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),st=$('mCode').value,start=$('mStart').value,end=$('mEnd').value,br=Number($('mBreak').value||0),base=Number(rule.daily_hours||cond.daily_hours||8),detailHours=Math.round(hoursBetween(start,end,br)*100)/100,decision=leaveUseHoursDecision(e,date),leaveH=decision.source==='weekly32-seven-hour-policy'?decision.hours:(detailHours>0?detailHours:Number(decision.hours||0)),worked=0,scheduled=0,ot=0,code='0';
- if(st==='ceremony_death'||st==='ceremony_marriage'){closeModal();openCeremonyLeave(id,date,st==='ceremony_marriage'?'경':'상');return;} // 명시적인 상세편집에서 선택한 경우에만 기존 등록창
+ let e=allEmployees().find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),st=$('mCode').value,start=$('mStart').value,end=$('mEnd').value,br=Number($('mBreak').value||0),base=Number(rule.daily_hours||cond.daily_hours||8),detailHours=Math.round(hoursBetween(start,end,br)*100)/100,decision=leaveUseHoursDecision(e,date),leaveH=decision.source==='weekly32-seven-hour-policy'?decision.hours:(detailHours>0?detailHours:Number(decision.hours||0)),worked=0,scheduled=0,ot=0,code='0';
+ if(st==='ceremony_death'||st==='ceremony_marriage'){closeScheduleReasonInline();openCeremonyLeave(id,date,st==='ceremony_marriage'?'경':'상');return;} // 명시적인 상세편집에서 선택한 경우에만 기존 등록창
  if(st==='leave'||st==='half_leave'){
    if(!(leaveH>0))leaveH=Number(workConditionForDate(e,date)?.leave_day_hours||e?.leave_day_hours||e?.daily_hours||0);
    if(!(leaveH>0))return alert('직원관리에서 1일 소정근로시간을 설정해 주세요.');
@@ -6352,11 +6371,25 @@ async function saveShiftDetail(id,date){
  if(st==='absence'){scheduled=detailHours>0?detailHours:base;code='결'}
  if(st==='deemed'){scheduled=detailHours>0?detailHours:base;code='법'}
  if(st==='reserve'){scheduled=base;worked=base;ot=0;code='예'}
- let previous=sched(e,date);let safeMemo=String(previous?.work_code||'')===code?(previous?.memo??null):null;
+ const ed=activeScheduleReasonEditor,reason=String($('shiftMemoV4')?.value||'').trim(),error=m=>{if($('shiftErrorV4'))$('shiftErrorV4').textContent=m;else alert(m)};
+ if(!ed?.shift||ed.id!==id||ed.date!==date)return;
+ if((st==='work'&&Math.abs(worked-ed.normal)>.001||st==='absence'||st==='sick')&&!reason)return error('변경 사유를 입력하세요.');
+ if(st==='work'&&(!start||!end||!Number.isFinite(br)||br<0||worked<=0))return error('출퇴근시간과 휴게시간을 확인하세요.');
+ const button=$('shiftSaveV4');if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+ await flushScheduleQueue();if(scheduleSaveQueue.size)throw Error('기존 저장이 완료되지 않았습니다.');
+ const current=sched(e,date)||{},initial=ed.initial,unchanged=st===initial.status&&start===initial.start&&end===initial.end&&br===initial.br&&(st!=='half_leave'||Number($('mHalfWorked').value)===Number(ed.original.worked_hours||0));
+ let safeMemo=reason||null;
+ if(unchanged&&ed.original.work_code){
+ const res=await sb.from('schedules').update({memo:safeMemo}).eq('employee_id',id).eq('work_date',date).eq('work_code',ed.original.work_code).select('id');
+ if(res.error||res.data?.length!==1)throw Error(res.error?.message||'기록이 변경되었습니다. 다시 열어 주세요.');
+ applyLocalSchedule({...current,memo:safeMemo});refreshScheduleReasonVisual(id,date);stampRecentAuditIp(storeId());closeScheduleReasonInline();return;
+ }
  let q=await sb.from('schedules').upsert({employee_id:id,work_date:date,work_code:code,scheduled_hours:scheduled,worked_hours:worked,overtime_hours:ot,start_time:start||null,end_time:end||null,break_minutes:br,status:st,memo:safeMemo},{onConflict:'employee_id,work_date'});
- if(q.error)return alert(q.error.message);
+ if(q.error)throw q.error;
  stampRecentAuditIp(storeId());
- closeModal();refreshAll();
+ closeScheduleReasonInline();await refreshAll();
+ }catch(err){error(err?.message||String(err));}finally{if(button)button.disabled=false;}
 }
 async function fillDefaults(){
  if(!requireScheduleDateEdit($('monthSelect').value+'-01'))return;
@@ -19769,4 +19802,5 @@ async function changeOwnerScheduleFilterV2(v){if(!isAppAdmin())return;if(!await 
 async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=findEmployeeAny(id);if(!e)return;if(on&&e.hide_monthly_schedule===true){input.checked=false;return alert('스케줄·근로 제외를 먼저 해제하세요.')}let q=await sb.from('employees').update({owner_schedule_only:!!on}).eq('id',id).select('id');if(q.error||!q.data?.length){input.checked=!!e.owner_schedule_only;return alert(q.error?.message||'저장 실패')}e.owner_schedule_only=!!on;await refreshAll()}
 </script>
 <style id="auditLayoutV3">#auditPage .auditSummaryV3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}#auditPage .auditStatV3{background:#fff;border:1px solid #e0e5ed;border-radius:12px;padding:14px 18px;display:grid;gap:6px}#auditPage .auditStatV3 span{color:#64748b;font-size:12px;font-weight:700}#auditPage .auditStatV3 b{font-size:25px;color:#172033}#auditPage .auditFilterV3{display:flex;flex-direction:column;align-items:flex-start;gap:12px}#auditPage .auditFilterV3 .toolbar{justify-content:flex-start;flex-wrap:wrap}#auditPage .auditCompactV3{width:100%;min-width:790px;table-layout:fixed;border-collapse:collapse}#auditPage .auditCompactV3 th{text-align:left;padding:11px 12px;background:#f5f7fa;font-size:12px}#auditPage .auditCompactV3 td{padding:9px 12px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #edf0f4;font-size:13px;background:white}#auditPage .auditCompactV3 tr:hover td{background:#f8fafc}#auditPage .auditSecondaryV3{font-size:11px;color:#64748b;margin-top:4px}#auditPage .auditCompactV3 .ipDisplay{display:flex;flex-direction:column;align-items:flex-start;gap:3px}#auditPage .auditCompactV3 .auditChange{white-space:normal}#auditPage .auditPanelV3{width:100%;min-width:0}#auditPage .auditUndoBtn{white-space:nowrap}@media(max-width:700px){#auditPage .auditSummaryV3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style id="shiftCompactStyleV4">#scheduleReasonPopover.shiftCompactV4{width:min(370px,calc(100vw - 16px))}#scheduleReasonPopover .shiftTotalsV4{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#f4f7fb;border-radius:8px;padding:8px;margin-bottom:9px}#scheduleReasonPopover .shiftTotalsV4 div{font-size:10px;color:#64748b}#scheduleReasonPopover .shiftTotalsV4 b{display:block;font-size:19px;color:#172033}#scheduleReasonPopover .shiftTotalsV4 .shiftWarnV4{color:#b45309}#scheduleReasonPopover textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #cbd6e6;border-radius:7px;padding:7px;font:inherit}#scheduleReasonPopover .srpGrid{gap:7px}</style>
 </body></html>
