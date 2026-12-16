@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.16_4</title>
-<meta name="dashboard-build-version" content="2026.12.16_4">
+<title>직원관리 대시보드 2026.12.16_5</title>
+<meta name="dashboard-build-version" content="2026.12.16_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -4061,6 +4061,8 @@ async function refreshAll(){
      }
    }
    if(canViewModule('schedule')){
+     try{await autoFillSelectedMonthV5(r,token,sid)}catch(err){console.warn('고정요일 자동채우기',err);setSaveState('error','자동채우기 오류');}
+     if(token!==refreshToken||sid!==storeId())return;
      renderSchedule();
      if(scheduleView==='weekly')renderWeeklyPlanner();
    }
@@ -6411,7 +6413,7 @@ async function fillDefaults(){
      let wd=new Date(r.y,r.mo-1,d).getDay(),on=days.includes(wd),rule=conditionTimesForDate(cond,date),worked=on?hoursBetween(rule.start,rule.end,rule.break_minutes):0;
      if(on&&!worked)worked=conditionWorkedDayHours(cond,date);
      let base=Number(rule.daily_hours||cond.daily_hours||8);
-     rows.push({employee_id:e.id,work_date:date,work_code:on?String(worked):'0',scheduled_hours:on?Math.min(worked,base):0,worked_hours:on?worked:0,overtime_hours:on?Math.max(0,worked-base):0,start_time:on?rule.start:null,end_time:on?rule.end:null,break_minutes:on?Number(rule.break_minutes||0):0,status:on?'work':'off'});
+     rows.push({employee_id:e.id,work_date:date,work_code:on?String(worked):'0',scheduled_hours:on?Math.min(worked,base):0,worked_hours:on?worked:0,overtime_hours:on?Math.max(0,worked-base):0,start_time:on?rule.start:null,end_time:on?rule.end:null,break_minutes:on?Number(rule.break_minutes||0):0,status:on?'work':'off',memo:'[[AUTO_EMP_PATTERN]]'});
    }
  });
  if(rows.length){let q=await sb.from('schedules').upsert(rows,{onConflict:'employee_id,work_date'});if(q.error)return alert(q.error.message);stampRecentAuditIp(storeId())}
@@ -12757,7 +12759,7 @@ async function openWorkConditionHistory(employeeId,presetDate='',presetNote='',p
     <div id="wcRuleSummaryV82" style="margin-top:8px;padding:8px 10px;background:#fff;border-radius:9px;font-size:12px"></div>
    </div>
   </div>
-  <label style="display:flex;align-items:flex-start;gap:8px;margin-top:11px;padding:10px;border:1px solid #cfe5d9;background:#f3fff8;border-radius:10px;font-weight:800"><input id="wcSyncScheduleV82" type="checkbox" ${presetRules.length?'checked':''} onchange="wcScheduleSyncToggleV82()"><span>저장 후 <b>현재 선택월(${$('monthSelect')?.value||isoToday().slice(0,7)}) 스케줄표</b>의 일반 근무칸도 상세규칙대로 즉시 맞추기<div id="wcSyncScheduleHelpV82" class="help" style="margin-top:3px">숫자 근무칸/빈칸은 상세시간으로 맞추고, 연차·병가·결근·법정휴가·예비군·명시적 휴무(0)는 그대로 유지합니다.</div></span></label>
+  <div class="help" style="margin-top:8px">직접입력: 기존 스케줄 유지. 고정요일 자동채우기: 적용일부터 자동 생성 기록 재계산 및 빈칸 생성 (수기·휴가·마감 보호).</div>
   <div class="help" style="margin-top:8px"><b>반영:</b> 상세규칙을 저장하면 주간 목표시간·연차·근로시간은 즉시 새 값으로 계산됩니다. 위 스케줄 동기화를 체크하면 현재 보고 있는 달의 스케줄표에도 바로 반영됩니다.</div>
   <div class="modalActions"><button class="btn" onclick="addWorkCondition(${employeeId})">${editConditionId?'최종 수정값 저장':presetCondition?'확인 후 직원관리에 적용':'이 조건 등록'}</button></div></div>
   <div id="workConditionList" class="historyList"><div class="help">불러오는 중...</div></div>`);
@@ -12784,6 +12786,40 @@ async function loadWorkConditionHistory(employeeId){
  }).join(''):'<div class="help" style="padding:16px">아직 별도 근무조건 이력이 없습니다. 현재 직원 기본값이 그대로 사용됩니다.</div>';
 }
 
+async function syncFixedPatternV5(e,start,end,conditionId=null,recalculate=false){
+ if(!canEditModule('schedule')||!e||!start||!end||start>end)return {updated:0,preserved:0,locked:0};
+ if(scheduleLockTableAvailable!==true)throw Error('월 마감 상태를 확인할 수 없습니다.');
+ if(e.owner_schedule_only&&currentAppUser?.is_admin!==true)return {updated:0,preserved:0,locked:0};
+ const sid=Number(e.store_id||storeId()),rows=await fetchScheduleRowsComplete([e.id],start,end);
+ if(sid!==storeId())throw Error('업장이 변경되었습니다.');
+ const map=new Map(rows.map(x=>[x.work_date,x])),inserts=[],updates=new Map();let preserved=0,locked=0,updated=0;
+ for(let d=start;d<=end;d=addDaysIso(d,1)){
+  if(!employedOn(e,d))continue;
+  const c=workConditionForDate(e,d),days=normalizedWorkDays(c.work_days);
+  if(conditionScheduleMode(c)!=='auto'||!days.length||(conditionId&&Number(c._history_id)!==Number(conditionId)))continue;
+  if(isScheduleMonthLocked(scheduleMonthKey(d))){locked++;continue}
+  const old=map.get(d);if(old&&(!recalculate||old.memo!=='[[AUTO_EMP_PATTERN]]'||!['work','off'].includes(old.status)||!/^[0-9]+(?:\.[0-9]+)?$/.test(String(old.work_code)))){preserved++;continue}
+  const on=days.includes(new Date(d+'T12:00:00').getDay()),t=conditionTimesForDate(c,d),base=Number(t.daily_hours||c.daily_hours||0),h=on?hoursBetween(t.start,t.end,t.break_minutes):0;
+  if(on&&(!(h>0)||!(base>0)))continue;
+  const v={work_code:on?String(Math.round(h*100)/100):'0',scheduled_hours:on?Math.min(h,base):0,worked_hours:h,overtime_hours:on?Math.max(0,h-base):0,start_time:on?t.start:null,end_time:on?t.end:null,break_minutes:on?Number(t.break_minutes||0):0,status:on?'work':'off',memo:'[[AUTO_EMP_PATTERN]]'};
+  if(!old){inserts.push({employee_id:e.id,work_date:d,...v});continue}
+  const same=Object.keys(v).every(k=>['start_time','end_time'].includes(k)?String(old[k]||'').slice(0,5)===String(v[k]||'').slice(0,5):String(old[k]??'')===String(v[k]??''));
+  if(same)continue;
+  const key=JSON.stringify(v);if(!updates.has(key))updates.set(key,{v,ids:[]});updates.get(key).ids.push(old.id);
+ }
+ for(let i=0;i<inserts.length;i+=200){const q=await sb.from('schedules').upsert(inserts.slice(i,i+200),{onConflict:'employee_id,work_date',ignoreDuplicates:true}).select('*');if(q.error)throw q.error;updated+=(q.data||[]).length;for(const x of q.data||[]){if(x.work_date>=plannerRange().start&&x.work_date<=plannerRange().end&&!schedules.some(y=>y.employee_id===x.employee_id&&y.work_date===x.work_date))schedules.push(x)}}
+ for(const {v,ids} of updates.values())for(let i=0;i<ids.length;i+=100){const q=await sb.from('schedules').update(v).in('id',ids.slice(i,i+100)).eq('employee_id',e.id).eq('memo','[[AUTO_EMP_PATTERN]]').select('*');if(q.error)throw q.error;updated+=(q.data||[]).length;for(const x of q.data||[]){const j=schedules.findIndex(y=>y.employee_id===x.employee_id&&y.work_date===x.work_date);if(j>=0)schedules[j]=x}}
+ if(updated)stampRecentAuditIp(sid);return {updated,preserved,locked,month:start+' ~ '+end};
+}
+async function autoFillSelectedMonthV5(r,token,sid){
+ if(!canEditModule('schedule')||scheduleLockTableAvailable!==true||isScheduleMonthLocked(r.m)||scheduleSaveQueue.size||scheduleFlushPromise)return;
+ const start=r.m+'-01',end=r.m+'-'+String(r.days).padStart(2,'0');
+ for(const e of scheduleManagedEmployees(r.m)){
+  if(token!==refreshToken||sid!==storeId())return;
+  if(!workConditionRowsForEmployee(e.id).some(c=>c.effective_from<=end&&conditionScheduleMode(c)==='auto'))continue;
+  await syncFixedPatternV5(e,start,end,null,false);
+ }
+}
 async function addWorkCondition(employeeId){
  let e=findEmployeeAny(employeeId);if(!e)return;
  let raw=$('wcEffective')?.value||'',effective=normalizeCompactDateInput(raw);if(!effective)return alert('적용 시작일을 8자리로 입력하세요. 예: 20260801');
@@ -12808,12 +12844,12 @@ async function addWorkCondition(employeeId){
  await loadEmployeeWorkConditions(storeId());
  let saved=workConditionRowsForEmployee(employeeId).find(x=>String(x.effective_from||'')===effective)||null,syncResult=null;
  if(!saved||String(saved.default_start_time||'').slice(0,5)!==String(payload.default_start_time||'').slice(0,5)||String(saved.default_end_time||'').slice(0,5)!==String(payload.default_end_time||'').slice(0,5)||Number(saved.break_minutes)!==Number(payload.break_minutes))return alert('서버 근무조건 재조회 값이 입력값과 다릅니다. 저장 상태를 확인해 주세요.');
- if(syncSchedule&&dayRules.length){try{syncResult=await syncCurrentMonthScheduleFromRulesV82(employeeId,saved?.id||null)}catch(err){console.warn(err);alert('근무조건은 저장했지만 스케줄표 동기화 중 오류가 있었습니다:\n'+(err?.message||err));}}
+ if(conditionScheduleMode(saved)==='auto'){try{await flushScheduleQueue();if(scheduleSaveQueue.size)throw Error('스케줄 저장 대기 중');await loadScheduleMonthLocks(storeId());const ym=[isoToday().slice(0,7),$('monthSelect')?.value||'',effective.slice(0,7)].sort().pop(),[yy,mm]=ym.split('-').map(Number),end=ym+'-'+String(new Date(yy,mm,0).getDate()).padStart(2,'0');syncResult=await syncFixedPatternV5(e,effective,end,saved.id,true)}catch(err){console.warn(err);alert('근무조건은 저장했지만 자동편성 동기화 중 오류가 있었습니다:\n'+(err?.message||err));}}
  await refreshFinalManualDataV7(employeeId,{syncLeave:true});
  closeModal();
  let msg='근무조건 최종 수정값을 저장했습니다.\n주간목표·연차·근로시간에 새 상세규칙이 반영됩니다.';
- if(syncResult)msg+=`\n${syncResult.month} 스케줄 일반 근무칸 ${syncResult.updated}건 반영 · 휴가/휴무 등 ${syncResult.preserved}건 유지`;
- else if(dayRules.length)msg+='\n스케줄표 즉시 반영은 선택하지 않았습니다. 이후 기본근무 채우기와 목표시간에는 새 규칙이 사용됩니다.';
+ if(syncResult)msg+=`\n${syncResult.month} 자동편성 ${syncResult.updated}건 반영 · 수기/휴가 ${syncResult.preserved}건 보호 · 마감 ${syncResult.locked}일 제외`;
+ else if(conditionScheduleMode(saved)!=='auto')msg+='\n직접입력 모드: 기존 스케줄을 그대로 유지했습니다.';
  alert(msg);
 }
 
