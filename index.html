@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.17_1</title>
-<meta name="dashboard-build-version" content="2026.12.17_1">
+<title>직원관리 대시보드 2026.12.17_2</title>
+<meta name="dashboard-build-version" content="2026.12.17_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -20002,15 +20002,34 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
 <style id="auditLayoutV3">#auditPage .auditSummaryV3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}#auditPage .auditStatV3{background:#fff;border:1px solid #e0e5ed;border-radius:12px;padding:14px 18px;display:grid;gap:6px}#auditPage .auditStatV3 span{color:#64748b;font-size:12px;font-weight:700}#auditPage .auditStatV3 b{font-size:25px;color:#172033}#auditPage .auditFilterV3{display:flex;flex-direction:column;align-items:flex-start;gap:12px}#auditPage .auditFilterV3 .toolbar{justify-content:flex-start;flex-wrap:wrap}#auditPage .auditCompactV3{width:100%;min-width:790px;table-layout:fixed;border-collapse:collapse}#auditPage .auditCompactV3 th{text-align:left;padding:11px 12px;background:#f5f7fa;font-size:12px}#auditPage .auditCompactV3 td{padding:9px 12px;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #edf0f4;font-size:13px;background:white}#auditPage .auditCompactV3 tr:hover td{background:#f8fafc}#auditPage .auditSecondaryV3{font-size:11px;color:#64748b;margin-top:4px}#auditPage .auditCompactV3 .ipDisplay{display:flex;flex-direction:column;align-items:flex-start;gap:3px}#auditPage .auditCompactV3 .auditChange{white-space:normal}#auditPage .auditPanelV3{width:100%;min-width:0}#auditPage .auditUndoBtn{white-space:nowrap}@media(max-width:700px){#auditPage .auditSummaryV3{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <style id="shiftCompactStyleV4">#scheduleReasonPopover.shiftCompactV4{width:min(370px,calc(100vw - 16px))}#scheduleReasonPopover .shiftTotalsV4{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#f4f7fb;border-radius:8px;padding:8px;margin-bottom:9px}#scheduleReasonPopover .shiftTotalsV4 div{font-size:10px;color:#64748b}#scheduleReasonPopover .shiftTotalsV4 b{display:block;font-size:19px;color:#172033}#scheduleReasonPopover .shiftTotalsV4 .shiftWarnV4{color:#b45309}#scheduleReasonPopover textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #cbd6e6;border-radius:7px;padding:7px;font:inherit}#scheduleReasonPopover .srpGrid{gap:7px}</style>
 <style>.bulkTargetsV6{display:flex;flex-wrap:wrap;gap:5px;max-height:90px;overflow:auto;margin:8px 0 12px}.bulkTargetsV6 span{background:#eef3f9;border-radius:5px;padding:4px 7px;font-size:12px}.bulkGridV6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.bulkGridV6 label input[type=checkbox]{width:auto;height:auto}.bulkWideV6{grid-column:1/-1}.bulkLeaveV6,.bulkDaysV6{display:flex;gap:8px;align-items:center}.bulkLeaveV6 input{min-width:0;width:33%}.bulkDaysV6 label{display:flex;align-items:center;gap:4px}@media(max-width:650px){.bulkGridV6{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style id="auditGroupV9CSS">#auditPage .auditToolbarV9{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#auditPage .auditToolbarV9 label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:#475569}#auditPage .auditStoreLabelV9{border-left:3px solid;padding:3px 6px;font-weight:800;display:inline-block}#auditPage .auditTableV9{min-width:950px}#auditPage .auditTableV9 th{position:sticky;top:0;z-index:5}#auditPagerV9{font-size:13px;margin:8px 0}#auditPagerV9 button:disabled{opacity:.45;cursor:default}body.commerceStoreMode .side>#adminNavDivider{margin-top:12px}</style><script>
-/* 2026.12.17_1 — automatic tracking settings, saved desired values only until compatible PREPARE installed. */
+/* 2026.12.17_2 — tracking settings plus versioned PC acknowledgement. */
 (function(){
  const id='commerceTrackingSettingsV57',table='commerce_tracking_settings_v57',allowed=[5,10,15,30,45,60,90,120];
- let row=null, seq=0;
+ let row=null, seq=0, statusTimer=null;
  const el=s=>document.getElementById(id+s);
  const allowedHere=()=>Number(storeId())===3&&isCommerceStore()&&canViewModule('commerce')&&currentAppUser?.is_admin===true;
  const minute=s=>s==='24:00'?1440:/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s)?Number(s.slice(0,2))*60+Number(s.slice(3)):NaN;
  const status=s=>{if(el('Status'))el('Status').textContent=s;};
  const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ function reportText(rev,reports,now=Date.now()){
+  const recent=reports.filter(x=>Number.isFinite(Date.parse(x.reported_at))&&now-Date.parse(x.reported_at)>=-60000&&now-Date.parse(x.reported_at)<=7*60000);
+  const matched=recent.filter(x=>Number(x.revision)===Number(rev)),old=recent.filter(x=>Number(x.revision)!==Number(rev));
+  const errors=matched.filter(x=>x.state==='native_error'),ready=matched.filter(x=>x.state!=='native_error');
+  const next=ready.map(x=>Date.parse(x.next_at)).filter(t=>Number.isFinite(t)&&t>now).sort((a,b)=>a-b)[0];
+  const headline=!matched.length?'PC 적용 확인 대기 · 설정 R'+rev+' 수신 보고 없음':errors.length?'PC 설정 R'+rev+' 수신 · Windows 연결 오류 '+errors.length+'대':'PC 설정 R'+rev+' 수신 확인 · 최근 보고 '+ready.length+'대';
+  const details=' · 구버전/이전 설정 보고 '+old.length+'대'+(next?' · 다음 보고된 예약 '+new Date(next).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):' · 다음 보고된 예약 없음')+' · 확인되지 않은 PC는 별도 설치/확인 필요';
+  return headline+details;
+ }
+ async function refreshPC(){
+  if(!row||!allowedHere()||!el('PC'))return;
+  const revision=row.revision,n=seq;
+  try{
+   const q=await sb.from('commerce_tracking_pc_status_v57').select('device,revision,state,next_at,reported_at').eq('store_id',3).order('reported_at',{ascending:false}).limit(100);
+   if(n!==seq||!row||Number(row.revision)!==Number(revision)||!allowedHere())return;
+   if(q.error)throw Error(q.error.message);
+   el('PC').textContent=reportText(revision,q.data||[]);
+  }catch(e){if(n===seq&&allowedHere()&&el('PC'))el('PC').textContent='PC 적용 확인 조회 실패: '+e.message;}
+ }
  function preview(){
   const a=minute(el('Start').value),b=minute(el('End').value),i=Number(el('Interval').value);
   if(!el('Enabled').checked){el('Preview').textContent='예약 조회 중지 설정';return;}
@@ -20019,14 +20038,14 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
   el('Preview').textContent='평일 1일 '+slots.length+'회 예정 · '+slots.slice(0,6).join(' / ')+(slots.length>6?' … / '+slots.at(-1):'');
  }
  async function load(){
-  const n=++seq;row=null;el('Save').disabled=true;status('공통 설정 조회 중…');
+  const n=++seq;row=null;el('Save').disabled=true;status('공통 설정 조회 중…');el('PC').textContent='PC 상태 확인 중…';
   try{
    if(!allowedHere())throw Error('최고관리자 권한 필요');
    const q=await sb.from(table).select('enabled,start_time,end_time,interval_minutes,revision,updated_at').eq('store_id',3).single();
    if(n!==seq||!allowedHere())return;
    if(q.error||!q.data)throw Error(q.error?.message||'설정 조회 실패');
    row=q.data;el('Enabled').checked=row.enabled;el('Start').value=row.start_time;el('End').value=row.end_time;el('Interval').value=String(row.interval_minutes);
-   el('Save').disabled=false;preview();status('공통 서버 저장값 R'+row.revision+' · PC 적용 대기');
+   el('Save').disabled=false;preview();status('공통 서버 저장값 R'+row.revision);await refreshPC();
   }catch(e){if(n===seq)status('설정 조회 실패: '+e.message);}
  }
  async function save(){
@@ -20039,16 +20058,16 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
    const q=await sb.from(table).update({enabled,start_time:start,end_time:end,interval_minutes:interval,revision:revision+1}).eq('store_id',3).eq('revision',revision).select('revision').maybeSingle();
    if(n!==seq||!allowedHere())return;
    if(q.error||!q.data)throw Error(q.error?.message||'다른 PC에서 변경됨 · 다시 조회 필요');
-   await load();if(row&&allowedHere())status('공통 서버 설정 저장 완료 · R'+row.revision+' · 기존 PC에는 아직 미적용');
+   await load();if(row&&allowedHere())status('공통 서버 설정 저장 완료 · R'+row.revision+' · 아래 PC 수신 상태 확인');
   }catch(e){if(n===seq)status('저장 실패: '+e.message+' · 다시 조회하세요');}
  }
  window.mountCommerceTrackingSettingsV57=function(){
   const root=document.getElementById('commerceAutomationView');if(!root)return;
-  let div=el('');if(!allowedHere()){seq++;row=null;if(div)div.hidden=true;return;}
-  if(div){div.hidden=false;void load();return;}
+  let div=el('');if(!allowedHere()){seq++;row=null;if(div)div.hidden=true;if(statusTimer){clearInterval(statusTimer);statusTimer=null;}return;}
+  if(div){div.hidden=false;if(!statusTimer)statusTimer=setInterval(()=>{if(!document.hidden&&!div.hidden&&div.getClientRects().length&&allowedHere())void refreshPC();},30000);void load();return;}
   div=document.createElement('section');div.id=id;div.style.cssText='background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:14px;margin:12px 0';
-  div.innerHTML='<h3 style="margin:0 0 10px">송장 자동추적 설정</h3><div style="padding:9px;background:#fff7ed;border-radius:6px;color:#9a3412;margin-bottom:10px;font-size:13px"><b>PC 적용 대기</b> · 현재 정식 PREPARE V0.90.56은 기존 15분 주기로 작동합니다. 아래 설정은 서버에 보관되며 호환 설치본 적용 전에는 PC 동작이 바뀌지 않습니다.</div><label><input type="checkbox" id="'+id+'Enabled"> 자동추적 사용</label><div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0"><label>시작 시간 <input id="'+id+'Start" placeholder="09:00" maxlength="5" style="width:85px"></label><label>종료 시간 <input id="'+id+'End" placeholder="18:00" maxlength="5" style="width:85px"></label><label>새로고침 주기 <select id="'+id+'Interval">'+allowed.map(i=>'<option value="'+i+'">'+i+'분</option>').join('')+'</select></label></div><div style="font-size:13px;color:#475569;margin:6px 0">한국시간 · 월~금 출하 · 토/일/국가공휴일(대체·임시 포함) 제외 예정</div><div id="'+id+'Preview" style="font-size:13px;margin:6px 0"></div><div id="'+id+'Status" role="status" style="font-size:13px;margin:8px 0">조회 중</div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>공통 설정 저장</button>';
-  root.prepend(div);el('Load').onclick=load;el('Save').onclick=save;for(const suffix of ['Enabled','Start','End','Interval'])el(suffix).onchange=preview;void load();
+  div.innerHTML='<h3 style="margin:0 0 10px">송장 자동추적 설정</h3><div style="padding:9px;background:#fff7ed;border-radius:6px;color:#9a3412;margin-bottom:10px;font-size:13px"><b>PREPARE V0.90.57 이상 필요</b> · 최신 통합 설치 후 공통 서버에 연결하면 설정을 조회합니다. 실제 설정 수신은 아래 PC 보고로 확인하세요. 기존 V0.90.56은 적용되지 않습니다.</div><label><input type="checkbox" id="'+id+'Enabled"> 자동추적 사용</label><div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0"><label>시작 시간 <input id="'+id+'Start" placeholder="09:00" maxlength="5" style="width:85px"></label><label>종료 시간 <input id="'+id+'End" placeholder="18:00" maxlength="5" style="width:85px"></label><label>새로고침 주기 <select id="'+id+'Interval">'+allowed.map(i=>'<option value="'+i+'">'+i+'분</option>').join('')+'</select></label></div><div style="font-size:13px;color:#475569;margin:6px 0">한국시간 · 자동추적 토/일/공휴일 제외 · 주문 준비/이월 공휴일 전체 연동은 별도 검증 중</div><div id="'+id+'Preview" style="font-size:13px;margin:6px 0"></div><div id="'+id+'Status" role="status" style="font-size:13px;margin:8px 0">조회 중</div><div id="'+id+'PC" role="status" style="font-size:13px;padding:8px;margin:8px 0;background:#eff6ff;border-radius:6px">PC 적용 확인 대기</div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>공통 설정 저장</button>';
+  root.prepend(div);el('Load').onclick=load;el('Save').onclick=save;for(const suffix of ['Enabled','Start','End','Interval'])el(suffix).onchange=preview;statusTimer=setInterval(()=>{if(!document.hidden&&!div.hidden&&div.getClientRects().length&&allowedHere())void refreshPC();},30000);void load();
  };
 })();
 </script></body></html>
