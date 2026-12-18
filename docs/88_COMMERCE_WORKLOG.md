@@ -610,3 +610,10 @@
 
 ## 2026-12-18 — V0.90.78 현장 설치 파일 잠금
 - DIRECT_DOWNLOADS에서 양쪽 디스크 manifest 목표 버전 일치 후 PREPARE native 폴더 파일 잠금으로 실패, ROLLED_BACK_OR_UNCHANGED. V78 설치기 원문 검토: mutable host.json 제외 무결성 검사 후 동일 파일도 staging/backup, Move-Item 폴더 교체 수행. Native Messaging 등 실행 프로세스 잠금 가능, 실제 PID·실패 명령 미확인. 작업 종료 및 Chrome 정상 종료 후 재시도 안내. 향후 동일 파일 검증 후 폴더 교체 생략/잠금 사전 확인 검토. 설치본 변경 없음, 실제 런타임 확인 대기. 비공개 서버 journal #191.
+
+
+## 2026-12-18 — PREPARE V0.90.79 설치·포장지시 화면 수정
+- V78 보고: 직접 압축해제 후 CMD 지연, Chrome 새로고침 시 manifest 경로 소실 및 확장 오류, 이후 수동 서버 재연결, 주문번호 열이 한 글자씩 줄바꿈. V78 ZIP 해시 확인 후 변경. 포장지시 7개 열 colgroup 고정, 주문/수령인 16%, 표 최소 1020px·가로 스크롤·헤더 고정. 미출고 체크 로직 유지.
+- direct Downloads 기존 파일 무결성 확인 후 폴더 교체 생략; 별도 폴더 추출 시 변경 파일 백업/원자 교체(manifest 마지막), 새 설치만 폴더 이동. 설정 백업 복원, 기존 경로 유지, 런타임 확인 대기 65→22초. 직접 압축 해제 이전 상태는 CMD 복원 불가. 서버 동기화 중 이전 renew 상태 반영 방지, 동시 실행 안전 규칙 유지.
+- V78 독립 미출고·실물챙김·재고 테스트 3종, JS 문법, 정적 7열/너비, CRC 및 해시 확인. Linux 환경에서 Windows PowerShell/Chrome 실제 화면 및 자동 연결은 미검증. 업무 자료 및 SHIPPING 변경 없음.
+- 16:55 KST 정식 배포, release 69 revision 62, 432245 bytes, SHA256 bc0f9f6e46ed9d3ef595002b88cbc6cf6c09bcb9af6be7f73cc419e926e94eb4 서버 실파일 독립 검증 일치. 이전 V78 보존. 대시보드 다운로드 최신 선택. 현장에서는 별도 폴더 압축 해제 후 CMD 권장, 기존 확장 삭제/재고 초기화 금지.
