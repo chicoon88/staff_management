@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_18</title>
-<meta name="dashboard-build-version" content="2026.12.19_18">
+<title>직원관리 대시보드 2026.12.19_19</title>
+<meta name="dashboard-build-version" content="2026.12.19_19">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2404,6 +2404,43 @@ td,th{border-right-color:#e6ebe5}
  #modalBox.employeeEditModal .modalActions{position:static;flex:none;margin:0;padding:8px 12px}
 }
 </style>
+<style id="mobileStaffControls">
+.mobileActiveEmployeesLabel{display:none}
+@media screen and (max-width:640px){
+ #employeesPage .employeeListCard>.row .empTabs{display:none}
+ #employeesPage .mobileActiveEmployeesLabel{display:block;font-size:14px;align-self:center}
+ #employeesPage .mobileAddEmployee{box-sizing:border-box;height:44px;min-height:44px;padding:0 11px;line-height:1}
+ #employeesPage #mobileEmployeeAdvanced summary{font-size:12px;padding:6px 2px;min-height:34px}
+ #app .main:has(#employeesPage.active) #globalContextToolbar{align-items:start;gap:8px}
+ #app .main:has(#employeesPage.active) #globalContextToolbar .auditMonthPicker{display:block;min-width:0;height:44px}
+ #app .main:has(#employeesPage.active) #globalContextToolbar :is(#storeSelect,#monthSelect){
+  display:block;box-sizing:border-box!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  padding:0 8px!important;margin:0!important;border:1px solid var(--edge);border-radius:8px;font-size:16px;line-height:normal
+ }
+ #app .main:has(#employeesPage.active) #monthSelect{-webkit-appearance:none;appearance:none;color:var(--text);text-align:center}
+ #app .main:has(#employeesPage.active) #monthSelect::-webkit-date-and-time-value{min-height:0;margin:0;text-align:center}
+ .modalBack>.modal.storeMemoModal:has(#storeMemoInboxList) .storeMemoMonthBar{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border:0;background:none;padding:0;margin:8px 0
+ }
+ .modalBack>.modal.storeMemoModal .storeMemoMonthNav{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:stretch;width:100%
+ }
+ .modalBack>.modal.storeMemoModal .storeMemoMonthBar #storeMemoFilterMonth{
+  -webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%!important;max-width:100%!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 6px!important;margin:0;font-size:16px;
+  color:var(--text);text-align:center;line-height:normal
+ }
+ .modalBack>.modal.storeMemoModal #storeMemoFilterMonth::-webkit-date-and-time-value{margin:0;text-align:center}
+ .modalBack>.modal.storeMemoModal .storeMemoMonthArrow{width:44px!important;height:44px!important;min-height:44px!important;padding:0;display:grid;place-items:center;line-height:1}
+ .modalBack>.modal.storeMemoModal .storeMemoMonthQuick{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+ .modalBack>.modal.storeMemoModal .storeMemoMonthQuick .btn,
+ .modalBack>.modal.storeMemoModal .memoFilterDisclosure>.storeMemoFilter:not(.storeMemoMonthBar) :is(button,select){
+  min-width:0;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0
+ }
+ .modalBack>.modal.storeMemoModal .storeMemoMonthQuick .btn[aria-pressed="true"]{background:var(--soft);color:var(--blue)}
+ .modalBack>.modal.storeMemoModal #storeMemoMonthCount{font-size:11px;line-height:1.3}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2507,7 +2544,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_18</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_19</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -3130,7 +3167,7 @@ td,th{border-right-color:#e6ebe5}
  <div class="card employeeListCard" style="margin-top:13px">
   <div class="row" style="margin-bottom:10px">
    <div class="empTabs"><button id="activeEmpTab" class="empTab active" onclick="setEmployeeView('active')">재직자</button><button id="retiredEmpTab" class="empTab" onclick="setEmployeeView('retired')">퇴사자</button></div>
-   <button type="button" class="btn mobileAddEmployee" onclick="openEmployee()">+ 직원 추가</button>
+   <strong class="mobileActiveEmployeesLabel">재직 직원</strong><button type="button" class="btn mobileAddEmployee" onclick="openEmployee()">+ 직원 추가</button>
    <div class="toolbar" style="margin-left:auto">
      <button id="employeeManualSortBtn" class="btn small" onclick="setEmployeeActiveSort('manual')">재직 연번순</button>
      <button id="employeeHireSortBtn" class="btn gray small" onclick="setEmployeeActiveSort('hire_asc')">재직 입사일 ↑</button>
@@ -7439,6 +7476,7 @@ function renderPayroll(){
 }
 
 function setEmployeeView(v){
+ if(v==='retired'&&matchMedia('(max-width:640px)').matches)v='active';
  employeeView=v;
  employeeDeleteSelection.clear();$('activeEmpTab')?.classList.toggle('active',v==='active');$('retiredEmpTab')?.classList.toggle('active',v==='retired');renderEmployees();
 }
@@ -20792,6 +20830,9 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
  $('msReturnV11').onclick=()=>{closeScheduleReasonInline();host.dataset.open='true';show()};
  new MutationObserver(show).observe($('app'),{attributes:true,attributeFilter:['class']});
  for(const [id,delta] of [['msPrevV8',-1],['msNextV8',1]])$(id).onclick=async()=>{const select=$('monthSelect');if(select.disabled)return;closeScheduleReasonInline();const r=monthRange(),d=new Date(r.y,r.mo-1+delta,1);select.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');await switchMonth();show()};
- phone.addEventListener('change',show);
+ phone.addEventListener('change',()=>{
+  if(phone.matches&&employeeView==='retired')setEmployeeView('active');
+  show();
+ });
 })();
 </script></body></html>
