@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_2</title>
-<meta name="dashboard-build-version" content="2026.12.19_2">
+<title>직원관리 대시보드 2026.12.19_3</title>
+<meta name="dashboard-build-version" content="2026.12.19_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2096,7 +2096,11 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  <div class="loginCard"><h1>직원관리</h1><div class="sub">관리자가 만들어 준 개인 아이디로 로그인합니다.</div><div class="field" style="margin-top:16px"><label>아이디</label><input id="loginEmail" type="text" autocomplete="username" placeholder="예: 김현지" style="width:100%"></div><div class="field" style="margin-top:10px"><label>비밀번호</label><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%"></div><button class="btn" style="width:100%;margin-top:14px" onclick="signIn()">로그인</button><div class="help" style="margin-top:9px;line-height:1.5">이메일을 외울 필요 없이 <b>이름 아이디 + 비밀번호</b>로 접속할 수 있습니다.</div><div id="loginMsg" class="help" style="margin-top:8px"></div></div>
 </section>
 
-<section id="app" class="app hidden">
+<section id="app" class="app hidden"><div id="mobileScheduleV8" data-open="true" aria-label="직원별 월간 스케줄">
+<div class="msRow"><strong class="msTitle">월간 스케줄</strong></div>
+<div class="msRow"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
+<div class="msRow"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
+<div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div>
 <header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div></header>
 <div id="storeMemoNotice" class="storeMemoNotice" style="display:none" role="status" aria-live="polite"></div>
 <div id="storeMemoAlertPopup" class="storeMemoAlertPopup" role="alertdialog" aria-label="미확인 메모 알림" aria-live="polite" style="display:none"></div>
@@ -2184,7 +2188,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_2</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_3</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -2559,12 +2563,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  </div>
 </section>
 
-<section id="schedulePage" class="page"><button type="button" class="btn small" id="mobileScheduleOpenV8">모바일 달력 열기</button>
-<div id="mobileScheduleV8" data-open="true" aria-label="직원별 월간 스케줄">
-<div class="msRow"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msBackV8">메뉴로</button></div>
-<div class="msRow"><span id="msStoreV8"></span><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
-<div class="msRow"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
-<div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div>
+<section id="schedulePage" class="page">
  <div class="row">
   <div><h1 class="title">스케줄 관리</h1><div class="sub">주간 편성에서 월~일 기준으로 근무시간을 맞추고, 월간표에서는 한 달 전체를 확인합니다. 두 화면은 같은 스케줄 데이터를 사용합니다.</div></div>
   <div class="toolbar">
@@ -20240,12 +20239,12 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
 @media(max-width:720px){#commerceAutomationView{padding:4px 0 14px}#commerceAutomationView .commerceAutoIntro h2{font-size:22px}#commerceAutomationView .commerceAutoIntro>div{gap:3px 8px}#commerceAutomationView .commerceAutoSummaryV77{grid-template-columns:1fr;gap:11px;padding-bottom:14px}#commerceAutomationView .commerceSummaryTileV77{padding:10px 0 0;border-left:0;border-top:1px solid #e5eaf1}#commerceAutomationView .commerceSummaryTileV77:first-child{padding-top:0;border-top:0}#commerceAutomationView .commerceSettingsGridV77{grid-template-columns:1fr;gap:10px}#commerceAutomationView #commerceAutoExtensionCard{gap:10px}#commerceAutomationView .commerceControlV77,#commerceAutomationView .commerceSettingsGridV77>section,#commerceAutomationView #commerceLatestInstaller,#commerceAutomationView .commerceAdminV77{padding:14px!important}#commerceAutomationView .commerceInstallerActionsV78{display:grid;grid-template-columns:1fr 1fr}#commerceAutomationView #commerceLatestInstaller .btn{width:100%;padding:9px 5px}}
 </style>
 <style>
-#mobileScheduleV8,#mobileScheduleOpenV8{display:none}
+#mobileScheduleV8{display:none}
 @media screen and (max-width:640px){
-#schedulePage.active #mobileScheduleOpenV8{display:inline-flex}
-#schedulePage.active #mobileScheduleV8[data-open="true"]{position:fixed;inset:0;z-index:490;display:flex;flex-direction:column;gap:8px;height:100dvh;background:#f6f7f2;color:#20372c;padding:calc(10px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
-body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidden!important}
+#app:not(.hidden) #mobileScheduleV8[data-open="true"]{position:fixed;inset:0;z-index:490;display:flex;flex-direction:column;gap:8px;height:100dvh;background:#f6f7f2;color:#20372c;padding:calc(10px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!important}
 #mobileScheduleV8 .msRow{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none}
+#mobileScheduleV8 [hidden]{display:none!important}
 #mobileScheduleV8 .msTitle{font-size:20px;font-weight:850}
 #mobileScheduleV8 select,#mobileScheduleV8 .msRow button{min-height:36px;border:1px solid #cad7ce;border-radius:8px;background:white;color:#20372c;padding:4px 8px;font:inherit}
 #mobileScheduleV8 #msGridV8{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:24px repeat(var(--weeks,6),minmax(0,1fr));border:1px solid #d2dbd2;border-radius:12px;overflow:hidden;background:#fff}
@@ -20294,13 +20293,21 @@ body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidd
  const round=h=>Math.round(h*100)/100;
  function show(){
   if(!phone.matches||!host||$('scheduleReasonPopover')?.classList.contains('mobileShiftV8'))return;
+  const storePicker=$('msStoreV8');
+  const allowed=[...$('storeSelect').options].filter(option=>option.value);
+  const active=String(storeId()||'');
+  if(Array.from(storePicker.options).map(o=>o.value).join('|')!==allowed.map(o=>o.value).join('|'))storePicker.replaceChildren(...allowed.map(o=>new Option(o.textContent,o.value)));
+  storePicker.value=active;
+  const available=!!active&&!isCommerceStore()&&canViewModule('schedule');
+  pick.hidden=!available;$('msGridV8').hidden=!available;
+  for(const id of ['msPrevV8','msNextV8','msMonthV8'])$(id).hidden=!available;
+  if(!available){$('msStatusV8').textContent=active?'이 업장에는 모바일 스케줄이 없습니다. 위에서 약국 업장을 선택하세요.':'접근 가능한 업장을 불러오는 중입니다.';return;}
   const r=monthRange();
   if(!r.m||!Number.isInteger(r.days))return;
   const list=monthlyScheduleEmployees(r.m), old=pick.value;
   pick.replaceChildren(...list.map(e=>new Option(e.name,e.id)));
   if(list.some(e=>String(e.id)===old))pick.value=old;
   const e=list.find(x=>String(x.id)===pick.value), offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
-  $('msStoreV8').textContent=stores.find(x=>Number(x.id)===Number(storeId()))?.name||'';
   $('msMonthV8').textContent=r.y+'년 '+r.mo+'월';
   $('msStatusV8').textContent=!e?'표시할 직원이 없습니다.':isScheduleMonthLocked(r.m)&&!isAppAdmin()?'마감월 · 조회만 가능':canEditModule('schedule')?'날짜를 눌러 수정':'조회 전용';
   grid.style.setProperty('--weeks',weeks);grid.replaceChildren();
@@ -20369,8 +20376,23 @@ body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidd
  const oldRender=renderSchedule;renderSchedule=function(...args){const result=oldRender.apply(this,args);show();return result};
  const oldSave=saveShiftDetail;saveShiftDetail=async function(...args){const isMobile=$('scheduleReasonPopover')?.classList.contains('mobileShiftV8');const result=await oldSave.apply(this,args);if(isMobile&&!$('scheduleReasonPopover'))show();return result};
  pick.addEventListener('change',()=>{closeScheduleReasonInline();show()});
- $('msBackV8').onclick=()=>{closeScheduleReasonInline();host.dataset.open='false'};
- $('mobileScheduleOpenV8').onclick=()=>{host.dataset.open='true';show()};
+ const oldLoadStores=loadStores;
+ loadStores=async function(...args){const result=await oldLoadStores.apply(this,args);show();return result};
+ const oldSwitchStore=switchStore;
+ switchStore=async function(...args){
+  try{return await oldSwitchStore.apply(this,args)}
+  finally{show()}
+ };
+ $('msStoreV8').onchange=async function(){
+  const button=this,requested=button.value,source=$('storeSelect');
+  const option=Array.from(source.options).find(o=>o.value===requested);
+  if(!option){show();return;}
+  closeScheduleReasonInline();button.disabled=true;
+  option.disabled=false;option.hidden=false;source.value=requested;
+  try{await switchStore()}
+  finally{button.disabled=false;show()}
+ };
+ new MutationObserver(show).observe($('app'),{attributes:true,attributeFilter:['class']});
  for(const [id,delta] of [['msPrevV8',-1],['msNextV8',1]])$(id).onclick=async()=>{const select=$('monthSelect');if(select.disabled)return;closeScheduleReasonInline();const r=monthRange(),d=new Date(r.y,r.mo-1+delta,1);select.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');await switchMonth();show()};
  phone.addEventListener('change',show);
 })();
