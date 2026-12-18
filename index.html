@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_16</title>
-<meta name="dashboard-build-version" content="2026.12.19_16">
+<title>직원관리 대시보드 2026.12.19_17</title>
+<meta name="dashboard-build-version" content="2026.12.19_17">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2345,6 +2345,40 @@ td,th{border-right-color:#e6ebe5}
  .storeMemoModal .storeMemoItemActions button{min-height:44px}
 }
 </style>
+<style id="mobileWorkPolish">
+.mobileEmployeeBack,.mobileAddEmployee{display:none}
+@media screen and (max-width:640px){
+ #app:has(#employeesPage.active) .mobileCategoryBar{display:none}
+ #app:has(#employeesPage.active) .top .mobileEmployeeBack{display:grid;place-items:center;padding:0;width:32px;height:44px;margin-left:-8px;border:0;box-shadow:none;background:transparent;font-size:28px;line-height:1}
+ #app:has(#employeesPage.active) .top{gap:4px}
+ .main:has(#employeesPage.active) #globalContextToolbar :is(#storeSelect,#monthSelect){box-sizing:border-box;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0}
+ #employeesPage:not(:has(#mobileEmployeeAdvanced[open]))>.row{display:none}
+ #employeesPage>.row .toolbar>button:last-child{display:none}
+ #employeesPage .employeeListCard>.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #employeesPage .employeeListCard>.row>.toolbar{grid-column:1/-1}
+ #employeesPage .mobileAddEmployee{display:block;height:44px;white-space:nowrap;font-size:13px}
+ #employeesPage .empTabs{padding:0}
+ #employeesPage #mobileEmployeeAdvanced summary{min-height:38px;padding:8px 2px}
+ #employeesPage #mobileEmployeeList>.mobileEmployeeRow{width:100%;color:var(--text);text-align:left;cursor:pointer}
+ #employeesPage .mobileEmployeeIdentity small{display:inline;font-size:11px;line-height:1.4}
+ #employeesPage .mobileEmployeeIdentity small+small::before{content:" · "}
+ #employeesPage .mobileEmployeeArrow{font-size:21px;color:var(--muted)}
+ #scheduleReasonPopover.mobileShiftV8{
+  width:min(calc(100% - 16px),464px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  padding:12px!important;border:1px solid #cbd8cd!important;border-radius:14px!important;color:var(--text)
+ }
+ #mobileScheduleV8 #msGridV8 .msDay[aria-current="date"] .msDate{background:transparent;outline:0;border-radius:0}
+ #scheduleReasonPopover.mobileShiftV8 .shiftTotalsV4,
+ #scheduleReasonPopover.mobileShiftV8 .srpActions button[onclick="closeScheduleReasonInline()"]{display:none!important}
+ #scheduleReasonPopover.mobileShiftV8 .srpTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;padding:0 0 8px;color:var(--text)}
+ #scheduleReasonPopover.mobileShiftV8 .srpClose{min-width:44px;min-height:44px;background:var(--soft);color:var(--text)}
+ #scheduleReasonPopover.mobileShiftV8 .msKindRow{grid-template-columns:44px minmax(0,1fr);border:0;padding:0;color:var(--muted)}
+ #scheduleReasonPopover.mobileShiftV8 .msKindRow select{height:44px;border-color:var(--edge);color:var(--text)}
+ #scheduleReasonPopover.mobileShiftV8 .msMemoToggle{min-height:44px;color:var(--muted)}
+ #scheduleReasonPopover.mobileShiftV8 .srpActions{gap:6px;margin-top:5px}
+ #scheduleReasonPopover.mobileShiftV8 .srpActions .btn{min-height:44px}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2356,7 +2390,7 @@ td,th{border-right-color:#e6ebe5}
 <div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
 <div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
-<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
+<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><button type="button" class="mobileEmployeeBack" aria-label="전체 메뉴" onclick="$('mobileCategoriesBack').click()">‹</button><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
 <details><summary>메시지 <span id="mobileMessageCount" hidden></span></summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;openStoreNoteInbox()">받은 메시지</button><button type="button" id="mobileComposeButton" onclick="this.closest('details').open=false;openStoreNoteComposer()">담당자에게 보내기</button></div></details>
 <details><summary>계정 ⌄</summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;signOut()">로그아웃</button></div></details>
 </div></header>
@@ -2448,7 +2482,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_16</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_17</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -3071,6 +3105,7 @@ td,th{border-right-color:#e6ebe5}
  <div class="card employeeListCard" style="margin-top:13px">
   <div class="row" style="margin-bottom:10px">
    <div class="empTabs"><button id="activeEmpTab" class="empTab active" onclick="setEmployeeView('active')">재직자</button><button id="retiredEmpTab" class="empTab" onclick="setEmployeeView('retired')">퇴사자</button></div>
+   <button type="button" class="btn mobileAddEmployee" onclick="openEmployee()">+ 직원 추가</button>
    <div class="toolbar" style="margin-left:auto">
      <button id="employeeManualSortBtn" class="btn small" onclick="setEmployeeActiveSort('manual')">재직 연번순</button>
      <button id="employeeHireSortBtn" class="btn gray small" onclick="setEmployeeActiveSort('hire_asc')">재직 입사일 ↑</button>
@@ -7956,11 +7991,11 @@ function renderEmployees(){
    if(!Number.isSafeInteger(id))return '';
    const description=[e.role,e.department].filter(Boolean).map(esc).join(' · ');
    const date=retired?e.resign_date:e.hire_date;
-   return `<article class="mobileEmployeeRow">
-    <div><strong>${esc(e.name||'이름 없음')}</strong>${description?'<small>'+description+'</small>':''}
-    ${date?'<small>'+ (retired?'퇴사 ':'입사 ')+esc(date)+'</small>':''}</div>
-    <button type="button" class="btn gray small" aria-label="${esc(e.name||'직원')} 상세" onclick="openEmployee(${id},${retired})">상세 보기</button>
-   </article>`;
+   return `<button type="button" class="mobileEmployeeRow" onclick="openEmployee(${id},${retired})">
+    <span class="mobileEmployeeIdentity"><strong>${esc(e.name||'이름 없음')}</strong>${description?'<small>'+description+'</small>':''}
+    ${date?'<small class="mobileEmployeeDate">'+ (retired?'퇴사 ':'입사 ')+esc(date)+'</small>':''}</span>
+    <span class="mobileEmployeeArrow" aria-hidden="true">›</span>
+   </button>`;
   }).join('')||'<p class="sub">표시할 직원이 없습니다.</p>';
  }
  $('employeeBody').innerHTML=list.map((e,idx)=>{
@@ -20652,6 +20687,9 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   openShift(e.id,date,anchor);
   const ed=$('scheduleReasonPopover');if(!ed||activeScheduleReasonEditor?.anchor!==anchor)return;
   ed.classList.add('mobileShiftV8');
+  const heading=ed.querySelector('.srpTitle b');
+  heading.textContent=Number(date.slice(5,7))+'월 '+Number(date.slice(8,10))+'일 · '+e.name;
+  ed.querySelector('.srpClose').setAttribute('aria-label','닫기');
   const grid=ed.querySelector('.srpGrid'), kind=$('mCode'), memo=$('shiftMemoV4');
   kind.parentElement.classList.add('msKindRow');memo.parentElement.classList.add('msMemo');memo.rows=1;
   const net=document.createElement('div');net.className='msNet';net.setAttribute('aria-live','polite');
