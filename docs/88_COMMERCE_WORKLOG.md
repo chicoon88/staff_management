@@ -625,3 +625,10 @@
 - 로젠 신규 탭 foreground, 로그인 시 포커스 재확인(제한), 실제 자동완성 입력란 2회까지 활성화, 로그인 제출 1회·인증 완료 확인, 새 50초 조회 화면 제한시간. Windows wake와 공통 정책은 유지. SHIPPING 확인 전용 과거 저널에 대해 불필요한 카페24 로그인 생략 및 재전송 금지 유지. 신규 처리 중 exact 프로모션 redirect에서 새 배송준비중 탭 생성 후 해당 프로모션 탭만 닫기, 최대 1회, 수신 동의 안 함. 일반 수동 카페24 경로도 동일 URL 우회. 기존 배송준비중 재조회 및 입력 확인 유지.
 - 검증: 실제 V80 소스 함수 VM(PDF 두 종류, native 실패, 체크 변경 보호, 프로모션 닫기/재연결·반복 차단·기존 목록 reload·확인 전용 브라우저 없음, cold-start foreground·65초 로그인 후 조회·포커스/단일 제출), FIFO/sync/server authority/ACK/예약/승인 출처/carry-only 회귀, 모든 JS 문법 및 ZIP CRC/manifest/해시. Windows PowerShell Native 실행, 실제 Chrome 자동완성 및 로젠/Cafe24 로그인, PDF 생성 실물 검증 미실시. 사용자 운영 데이터 및 예약 정책 변경 없음.
 - 17:34 KST 비공개 최신 정식 배포 및 재조회: release 70 revision 63, 435835 bytes, SHA256 a046f315fd69302f50718321c2cb021fd0af6278f92fdc301bc0b883be7f2eb7 일치. V79 보존. 대시보드 새로고침 후 새 통합 ZIP 다운로드, 기존 확장 삭제/자동화 재실행 불필요.
+
+
+## 2026-12-18 — PREPARE V0.90.81 좁은 창 로젠 자동 로그인 수정
+- 17:41:33 KST 추적 정책 시작 17:42 설정 수신 확인(R12). 17:43:45 Chrome TRACKING_FAILED/AUTH_REQUIRED. 현장 동영상에서 Chrome 자동 기동 후 로젠 로그인 화면 및 자동완성 표시, 좁은 창으로 로그인 버튼 중앙 부분 잘림 확인. V80의 중앙 좌표만 hit-test하는 방식 실패를 동일 형상 DOM fixture에서 재현. Windows wake 자체는 동영상에서 동작했으므로 예약 정책/스케줄러 변경 없음.
+- 확인된 공식 로그인 폼에서 필요한 경우 scrollIntoView, 보이는 교집합 좌표 hit-test, 오버레이 및 중복 버튼 차단. 브라우저 주소창 포커스 남아 있을 때 검증된 로그인 입력란 실제 클릭으로 페이지 포커스 복구. 기존 자동완성 값 검증/입력 이벤트, 제출 1회 및 인증 검증 유지. 개인정보 없는 실패 단계 분류 추가. 기존 PDF/미출고/서버/SHIPPING 경로 유지, 주문·재고·예약 설정 변경 없음.
+- VM 좌표 fixture(기존 clipped center 재현, 신규 scroll 및 부분 노출 hit-test, 페이지 포커스, 오버레이·중복 차단), V80 및 FIFO/sync/server authority/ACK/예약/승인/carry-only 회귀, 전체 JS 문법, ZIP CRC·해시 통과. 실제 Chromium 테스트는 실행 바이너리 부재로 수행 불가; 실제 Windows/Logen 자동완성·제출 검증 대기.
+- 17:47:57 KST 비공개 정식 배포, 서버 최신 ZIP 독립 검증 437066 bytes, SHA256 6a83c7d9a2623e83d62c46e29fa568d11a84dce43b318aeea2b8ead24b50c402 일치. 이전 V80 보존. 서버 journal #195. 대시보드에서 최신 통합 ZIP 선택. 기존 확장 삭제/재고 초기화/전체 실행 불필요.
