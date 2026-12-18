@@ -606,3 +606,7 @@
 - 코드는 panel.js, panel.html, inventory.js, invoice_stock_v47.js, history_print.js, PREPARE manifest 및 배포 문서/무결성. SHIPPING 및 설치기 동일. 업무 운영 자료/DB 구조 변경하지 않음.
 - 검증: actual-function synthetic 테스트 V78 (경옥 4건, 시작 0/준비5, 추가 180, 수동 미출고, 신규 receipt 전산 입고 없고 실제 8/계획5, 중복 방지), actual capture ACK/replay, 독립 packing save/carry/cancellation/shortage/stale stock, FIFO 13, 예약/ACK/기존 carry 10+19, 동기화/서버 권한/legacy/승인 출처/전체 JS/ZIP 무결성 통과. 이전 V75 ordinary capture 테스트는 동작 변경으로 V78 테스트로 대체. 기존 carry-only 테스트 통과. 실제 Windows/Chrome/Native PDF 생성/운영 서버 편집은 현장 미검증.
 - 16:41 KST 서버 정식 최신 등록, 430492 bytes, SHA256 bd398e57e72f718b6d7b60c3af9344e1bd6909711ea98e954d05e28ce6f0fbc7 독립 재조회 일치. 이전 V77 보존. Dashboard 2026.12.18_2 최신 자동 선택. 서버 journal #190. 기존 설치본 삭제 또는 자동화 재실행 금지; PC 설치 후 최근 작업 불러오기 → 수동 수정 → 통합 미리보기/PDF 확인 권장.
+
+
+## 2026-12-18 — V0.90.78 현장 설치 파일 잠금
+- DIRECT_DOWNLOADS에서 양쪽 디스크 manifest 목표 버전 일치 후 PREPARE native 폴더 파일 잠금으로 실패, ROLLED_BACK_OR_UNCHANGED. V78 설치기 원문 검토: mutable host.json 제외 무결성 검사 후 동일 파일도 staging/backup, Move-Item 폴더 교체 수행. Native Messaging 등 실행 프로세스 잠금 가능, 실제 PID·실패 명령 미확인. 작업 종료 및 Chrome 정상 종료 후 재시도 안내. 향후 동일 파일 검증 후 폴더 교체 생략/잠금 사전 확인 검토. 설치본 변경 없음, 실제 런타임 확인 대기. 비공개 서버 journal #191.
