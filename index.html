@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_6</title>
-<meta name="dashboard-build-version" content="2026.12.19_6">
+<title>직원관리 대시보드 2026.12.19_7</title>
+<meta name="dashboard-build-version" content="2026.12.19_7">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2140,13 +2140,41 @@ td,th{border-right-color:#e6ebe5}
   #mobileScheduleV8 .msMonthControls #msPrevV8,#mobileScheduleV8 .msMonthControls #msNextV8{width:60px;min-width:60px;min-height:44px;background:#e6efe7;color:#214e3a}
 }
 </style>
+<style id="mobileCategoryLayout">
+@media screen and (max-width:640px){
+ #app .mobileNav,#contractRenewalPopup,#contractRenewalTopBtn,#storeMemoNotice,#app #msReturnV11{display:none!important}
+ #app .top{height:auto;min-height:58px;flex-wrap:wrap;gap:8px;padding:10px 12px;position:relative}
+ #app .top .toolbar{gap:6px}
+ #app .top button{min-height:40px}
+ #app .mobileCategoryBar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+ #app[data-mobile-page="menu"] .mobileCategoryBar button,#app[data-mobile-page="menu"] .main{display:none}
+ #app[data-mobile-page="menu"] .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--bg);border:0;padding:12px}
+ #app[data-mobile-page="menu"] .side>.nav{display:flex;align-items:center;min-width:0;min-height:52px;margin:0;border:1px solid var(--line);background:white;border-radius:10px}
+ #app[data-mobile-page="menu"] .side>.nav.active{background:var(--soft)}
+ #app .side :is(.workspaceSwitchers,.workspaceDivider,.sideDivider,.commerceNavGroupTitle){grid-column:1/-1}
+ #app .side .workspaceSwitchers{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+ #app .side .workspaceLabel{grid-column:1/-1;padding:0}
+ #app .main :is(.grid2,.grid3,.formgrid,.commerceAutoGrid){grid-template-columns:minmax(0,1fr)}
+ #app .main :is(.cards,.commerceAutoStats){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .main :is(.toolbar,.row,.card,.tablewrap){min-width:0;max-width:100%}
+ #app .main :is(.toolbar,.modalActions){gap:6px;flex-wrap:wrap}
+ #app .main :is(button.btn,select,input:not([type=checkbox],[type=radio])){max-width:100%;min-height:40px}
+ #app .main .tablewrap{overflow-x:auto}
+ #modalBox{max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow:auto}
+ #modalBox :is(input:not([type=checkbox],[type=radio]),select,textarea){max-width:100%;font-size:16px}
+ #storeMemoAlertPopup{z-index:1150;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;width:auto;max-height:55dvh}
+ #storeMemoAlertPopup .storeMemoAlertActions button{min-height:44px}
+}
+@media screen and (min-width:641px){.mobileCategoryBar,#mobileCategoryStore{display:none}}
+@media screen and (max-width:640px){#mobileCategoryStore{grid-column:1/-1;min-width:0;min-height:44px;font-size:16px}}
+</style>
 </head>
 <body>
 <section id="login" class="login">
  <div class="loginCard"><h1>직원관리</h1><div class="sub">관리자가 만들어 준 개인 아이디로 로그인합니다.</div><div class="field" style="margin-top:16px"><label>아이디</label><input id="loginEmail" type="text" autocomplete="username" placeholder="예: 김현지" style="width:100%"></div><div class="field" style="margin-top:10px"><label>비밀번호</label><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%"></div><button class="btn" style="width:100%;margin-top:14px" onclick="signIn()">로그인</button><div class="help" style="margin-top:9px;line-height:1.5">이메일을 외울 필요 없이 <b>이름 아이디 + 비밀번호</b>로 접속할 수 있습니다.</div><div id="loginMsg" class="help" style="margin-top:8px"></div></div>
 </section>
 
-<section id="app" class="app hidden"><div id="mobileScheduleV8" data-open="true" aria-label="직원별 월간 스케줄">
+<section id="app" class="app hidden" data-mobile-page="menu"><div id="mobileScheduleV8" data-open="false" aria-label="직원별 월간 스케줄">
 <div class="msRow msHeading"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
 <div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
@@ -2155,6 +2183,7 @@ td,th{border-right-color:#e6ebe5}
 <div id="storeMemoNotice" class="storeMemoNotice" style="display:none" role="status" aria-live="polite"></div>
 <div id="storeMemoAlertPopup" class="storeMemoAlertPopup" role="alertdialog" aria-label="미확인 메모 알림" aria-live="polite" style="display:none"></div>
 <div id="contractRenewalPopup" class="contractRenewalPopup" role="region" aria-label="재계약 예정자 알림" aria-live="polite"></div>
+<div class="mobileCategoryBar"><button type="button" class="btn gray" id="mobileCategoriesBack">‹ 전체 메뉴</button><strong id="mobileCategoryTitle">업무 메뉴</strong></div>
 <div class="mobileNav">
 <button class="nav workspaceMobile" type="button" data-workspace="pharmacy" onclick="openPharmacyWorkspace()">약국 업무</button>
 <button class="nav workspaceMobile" type="button" data-workspace="commerce" onclick="openCommerceWorkspace()">88커머스</button>
@@ -2175,6 +2204,7 @@ td,th{border-right-color:#e6ebe5}
 <aside class="side">
 <div class="workspaceSwitchers" aria-label="업무 선택">
   <div class="workspaceLabel">업무 선택</div>
+  <select id="mobileCategoryStore" aria-label="업장 선택"></select>
   <button type="button" class="workspaceButton" data-workspace="pharmacy" onclick="openPharmacyWorkspace()">🏥 약국 업무</button>
   <button type="button" class="workspaceButton" data-workspace="commerce" onclick="openCommerceWorkspace()">🛒 88커머스</button>
 </div>
@@ -2238,7 +2268,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_6</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_7</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -13261,7 +13291,9 @@ function storeMemoPopupHide(){
 function storeMemoPopupLater(){storeMemoPopupHide();}
 function storeMemoPopupRender(){
  const popup=$('storeMemoAlertPopup');if(!popup||!currentSessionUser)return;
- const rows=storeMemoPopupRows;
+ const rows=matchMedia('(max-width:640px)').matches
+  ? storeMemoPopupRows.filter(row=>row.recipient_user_id===currentSessionUser.id)
+  : storeMemoPopupRows;
  if(!rows.length){storeMemoPopupHide();return}
  const r=rows.find(x=>Number(x.id)===Number(storeMemoPopupId))||rows[0];storeMemoPopupId=Number(r.id);
  const route=storeMemoDirection(r).name;
@@ -20355,6 +20387,11 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   const active=String(storeId()||'');
   if(Array.from(storePicker.options).map(o=>o.value).join('|')!==allowed.map(o=>o.value).join('|'))storePicker.replaceChildren(...allowed.map(o=>new Option(o.textContent,o.value)));
   storePicker.value=active;
+  const categoryStore=$('mobileCategoryStore');
+  if(categoryStore.options.length!==allowed.length||allowed.some((option,index)=>categoryStore.options[index]?.value!==option.value||categoryStore.options[index]?.text!==option.text)){
+   categoryStore.replaceChildren(...allowed.map(option=>new Option(option.text,option.value)));
+  }
+  categoryStore.value=active;
   const available=!!active&&!isCommerceStore()&&canViewModule('schedule');
   pick.hidden=!available;$('msGridV8').hidden=!available;
   for(const id of ['msPrevV8','msNextV8','msMonthV8'])$(id).hidden=!available;
@@ -20446,7 +20483,31 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   try{await switchStore()}
   finally{button.disabled=false;show()}
  };
- $('msMenuV11').onclick=()=>{closeScheduleReasonInline();host.dataset.open='false'};
+ $('mobileCategoryStore').onchange=$('msStoreV8').onchange;
+ const app=$('app');
+ const menuTitle=$('mobileCategoryTitle');
+ function openMobileCategories(){
+  closeScheduleReasonInline();
+  host.dataset.open='false';
+  app.dataset.mobilePage='menu';
+  menuTitle.textContent='업무 메뉴';
+  window.scrollTo(0,0);
+ }
+ $('msMenuV11').onclick=openMobileCategories;
+ $('mobileCategoriesBack').onclick=openMobileCategories;
+ app.querySelector('.side').addEventListener('click',event=>{
+  if(!phone.matches)return;
+  const button=event.target.closest('button.nav');
+  if(!button||button.disabled||button.dataset.workspace)return;
+  app.dataset.mobilePage='detail';
+  menuTitle.textContent=(button.querySelector('.navText')||button).textContent.trim();
+  host.dataset.open=button.dataset.page==='schedule'?'true':'false';
+  if(host.dataset.open==='true')show();
+  window.scrollTo(0,0);
+ });
+ new MutationObserver(()=>{
+  if(app.classList.contains('hidden'))openMobileCategories();
+ }).observe(app,{attributes:true,attributeFilter:['class']});
  $('msReturnV11').onclick=()=>{closeScheduleReasonInline();host.dataset.open='true';show()};
  new MutationObserver(show).observe($('app'),{attributes:true,attributeFilter:['class']});
  for(const [id,delta] of [['msPrevV8',-1],['msNextV8',1]])$(id).onclick=async()=>{const select=$('monthSelect');if(select.disabled)return;closeScheduleReasonInline();const r=monthRange(),d=new Date(r.y,r.mo-1+delta,1);select.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');await switchMonth();show()};
