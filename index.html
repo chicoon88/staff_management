@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.18_2</title>
-<meta name="dashboard-build-version" content="2026.12.18_2">
+<title>직원관리 대시보드 2026.12.18_3</title>
+<meta name="dashboard-build-version" content="2026.12.18_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2184,7 +2184,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.18_2</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.18_3</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>송장 추적 대기</span><strong id="commerceSummaryTrackingV77">조회 중</strong><small id="commerceSummaryTrackInfoV77">자동 추적 상태 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -17695,7 +17695,7 @@ for(const method of ['laborSetValue','laborCellChange','laborQueueEdit','laborSa
  if(typeof old!=='function')continue;
  // Preserve async returns for callers awaiting save/flush.
  globalThis[method]=function(...args){
-   if(!laborRequireEditV27())return method==='laborFlushSave'?Promise.resolve(!!laborDraft&&!laborDraft.dirty):method==='laborSaveMonth'?Promise.resolve(false):undefined;
+   if(!laborRequireEditV27())return method==='laborFlushSave'?Promise.resolve(!laborDraft?.dirty):method==='laborSaveMonth'?Promise.resolve(false):undefined;
    return old.apply(this,args);
  };
 }
