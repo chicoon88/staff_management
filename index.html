@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_15</title>
-<meta name="dashboard-build-version" content="2026.12.19_15">
+<title>직원관리 대시보드 2026.12.19_16</title>
+<meta name="dashboard-build-version" content="2026.12.19_16">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2296,6 +2296,55 @@ td,th{border-right-color:#e6ebe5}
 }
 @media screen and (min-width:641px){.employeeTimeControl{display:contents}}
 </style>
+<style id="compactMobileWork">
+.memoMobileTitle,.memoFilterDisclosure[open]>summary{display:none}
+@media screen and (max-width:640px){
+ #app:has(#employeesPage.active) #mobileCategoryTitle,
+ #employeesPage>.row .title{display:none}
+ #app:has(#employeesPage.active) .mobileCategoryBar{padding:0 12px 5px;border:0}
+ #app:has(#employeesPage.active) #mobileCategoriesBack{min-height:40px;background:transparent;box-shadow:none;padding-inline:4px}
+ .main:has(#employeesPage.active) #globalContextToolbar{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;
+  background:none;border:0;box-shadow:none;padding:0;margin-bottom:8px!important
+ }
+ .main:has(#employeesPage.active) #globalContextToolbar :is(.auditMonthButton,#auditMonthLabel,#scheduleStickyContextLabel){display:none!important}
+ .main:has(#employeesPage.active) #globalContextToolbar .auditMonthPicker{min-width:0;width:100%;padding:0;border:0;background:none}
+ .main:has(#employeesPage.active) #globalContextToolbar :is(#storeSelect,#monthSelect){width:100%;min-width:0;min-height:44px;font-size:16px}
+ #employeesPage>.row{justify-content:flex-end}
+ #employeesPage>.row>.toolbar .btn{min-height:44px;font-size:13px}
+ #employeesPage .empTabs{padding:3px;background:#e9eee7;border-radius:9px;gap:4px}
+ #employeesPage .empTabs .empTab{color:#486052;border:0;border-radius:7px;background:transparent}
+ #employeesPage .empTabs .empTab.active{background:#fff;color:#214e3a}
+ #mobileEmployeeList{gap:0;background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+ #mobileEmployeeList .mobileEmployeeRow{min-height:64px;border:0;border-radius:0;padding:7px 10px}
+ #mobileEmployeeList .mobileEmployeeRow+.mobileEmployeeRow{border-top:1px solid var(--line)}
+ #mobileEmployeeList .mobileEmployeeRow small{margin-top:1px}
+ #mobileEmployeeList .mobileEmployeeRow .btn{background:transparent;box-shadow:none;font-size:12px}
+ .modalBack>.modal.storeMemoModal:has(#storeMemoInboxList){
+  box-sizing:border-box;width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;
+  min-width:0!important;padding:12px!important;max-height:calc(100dvh - 32px);overflow-x:hidden
+ }
+ .storeMemoModal .storeMemoHead{gap:6px}
+ .storeMemoModal .storeMemoHead .toolbar{gap:4px}
+ .storeMemoModal .storeMemoHead button{min-height:44px;padding-inline:7px;font-size:12px}
+ .storeMemoModal .memoMobileTitle{display:inline}
+ .storeMemoModal .memoDesktopTitle{display:none}
+ .storeMemoModal .memoFilterDisclosure{margin:8px 0 10px}
+ .storeMemoModal .memoFilterDisclosure>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 9px;background:#eef2eb;border:1px solid var(--line);border-radius:8px;color:#214e3a;font-size:13px;font-weight:700;cursor:pointer}
+ .storeMemoModal .memoFilterDisclosure>summary::-webkit-details-marker{display:none}
+ .storeMemoModal .memoFilterDisclosure>summary span:last-child::after{content:" ▾"}
+ .storeMemoModal .memoFilterDisclosure[open]>summary span:last-child::after{content:" ▴"}
+ .storeMemoModal .memoFilterDisclosure>.storeMemoHelp{display:none}
+ .storeMemoModal .memoFilterDisclosure>.storeMemoFilter:not(.storeMemoMonthBar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .storeMemoModal .memoFilterDisclosure select{width:100%;max-width:100%;min-height:44px;font-size:16px}
+ .storeMemoModal .storeMemoItem{padding:9px}
+ .storeMemoModal .storeMemoItemHead{gap:4px 6px}
+ .storeMemoModal .storeMemoItemHead .storeMemoPriority.normal{display:none}
+ .storeMemoModal .storeMemoItemMeta{flex-basis:100%;font-size:11px}
+ .storeMemoModal .storeMemoCardText{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+ .storeMemoModal .storeMemoItemActions button{min-height:44px}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2399,7 +2448,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_15</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_16</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -13391,6 +13440,7 @@ function storeMemoMonthBounds(m){
 function storeMemoChangeMonth(m){
  storeMemoMonth=m===''?'':(storeMemoMonthBounds(m)?m:storeMemoMonthOf());
  const input=$('storeMemoFilterMonth');if(input)input.value=storeMemoMonth;
+ const summary=$('memoFilterSummary');if(summary)summary.textContent=storeMemoMonth||'전체 기간';
  $('storeMemoThisMonth')?.setAttribute('aria-pressed',String(storeMemoMonth===storeMemoMonthOf()));
  $('storeMemoAllMonths')?.setAttribute('aria-pressed',String(storeMemoMonth===''));
  void loadStoreNoteInbox();
@@ -13645,10 +13695,12 @@ async function openStoreNoteInbox(month){
  if(!currentSessionUser)return alert('로그인 후 이용해 주세요.');storeMemoCloseContext();
  if(typeof month==='string'&&(month===''||storeMemoMonthBounds(month)))storeMemoMonth=month;
  if(storeMemoMonth===null)storeMemoMonth=storeMemoMonthOf();
- modal(`<div class="storeMemoHead"><div><h2>${isAppAdmin()?'전체 업장 메모':'받은 메모 · 내가 쓴 메모'}</h2></div><div class="toolbar"><button type="button" class="btn small ${isAppAdmin()?'storeMemoSendAction':'gray'}" onclick="openStoreNoteComposer()">${isAppAdmin()?'✉ 담당자에게 보내기':'+ 새 메모'}</button><button type="button" class="btn gray small" onclick="closeModal()">닫기</button></div></div>
+ modal(`<div class="storeMemoHead"><div><h2><span class="memoMobileTitle">메시지</span><span class="memoDesktopTitle">${isAppAdmin()?'전체 업장 메모':'받은 메모 · 내가 쓴 메모'}</span></h2></div><div class="toolbar"><button type="button" class="btn small ${isAppAdmin()?'storeMemoSendAction':'gray'}" onclick="openStoreNoteComposer()">${isAppAdmin()?'✉ 담당자에게 보내기':'+ 새 메모'}</button><button type="button" class="btn gray small" onclick="closeModal()">닫기</button></div></div>
+ <details class="memoFilterDisclosure" ${matchMedia('(max-width:640px)').matches?'':'open'}><summary><span id="memoFilterSummary">${esc(storeMemoMonth||'전체 기간')}</span><span>조회 조건</span></summary>
  <div class="storeMemoFilter storeMemoMonthBar"><div class="storeMemoMonthNav"><button type="button" class="btn gray small storeMemoMonthArrow" aria-label="이전 달" title="이전 달" onclick="storeMemoMoveMonth(-1)">‹</button><input type="month" id="storeMemoFilterMonth" aria-label="메모 작성 월" value="${esc(storeMemoMonth)}" onchange="storeMemoChangeMonth(this.value)"><button type="button" class="btn gray small storeMemoMonthArrow" aria-label="다음 달" title="다음 달" onclick="storeMemoMoveMonth(1)">›</button></div><div class="storeMemoMonthQuick"><button type="button" class="btn gray small" id="storeMemoThisMonth" aria-pressed="${storeMemoMonth===storeMemoMonthOf()}" onclick="storeMemoChangeMonth(storeMemoMonthOf())">이번 달</button><button type="button" class="btn gray small" id="storeMemoAllMonths" aria-pressed="${storeMemoMonth===''}" onclick="storeMemoChangeMonth('')">전체 기간</button></div></div>
  <div class="storeMemoHelp">한국시간 작성 월 기준 · 확인 완료 메모도 보관됩니다. 중요 메모는 삭제하지 않고 월별로 다시 조회하세요.</div>
  <div class="storeMemoFilter">${isAppAdmin()?`<select id="storeMemoFilterStore" onchange="renderStoreMemoInbox()"><option value="">전체 업장</option>${stores.map(s=>`<option value="${Number(s.id)}">${esc(s.name)}</option>`).join('')}</select>`:''}<select id="storeMemoFilterDirection" onchange="renderStoreMemoInbox()"><option value="">받은·보낸 메모</option><option value="in">받은 메모</option><option value="out">보낸 메모</option></select><select id="storeMemoFilterStatus" onchange="renderStoreMemoInbox()"><option value="">전체 상태</option><option value="unread">미확인</option><option value="ack">확인 완료</option></select><button type="button" class="btn gray small" onclick="loadStoreNoteInbox()">새로고침</button><span id="storeMemoMonthCount" class="storeMemoHelp" style="margin:0 0 0 auto" aria-live="polite"></span></div>
+ </details>
  <div id="storeMemoInboxList" class="storeMemoList"><div class="storeMemoEmpty">메모를 불러오는 중입니다.</div></div>`);
  $('modalBox')?.classList.add('storeMemoModal');await loadStoreNoteInbox();
 }
