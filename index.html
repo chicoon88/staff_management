@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_13</title>
-<meta name="dashboard-build-version" content="2026.12.19_13">
+<title>직원관리 대시보드 2026.12.19_14</title>
+<meta name="dashboard-build-version" content="2026.12.19_14">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2399,7 +2399,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_13</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_14</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -20492,7 +20492,8 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
 #msGridV8>*{min-width:0;min-height:0;border:0;border-right:1px solid #e2e9e2;border-bottom:1px solid #e2e9e2;text-align:center}
 #msGridV8 .msWeek{display:grid;place-items:center;background:#e9eee8;font-size:11px}
 #msGridV8 .msDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;color:#2a3e30;padding:2px;font:inherit;min-height:0}
-#msGridV8 .msSat{background:#eef5fc;color:#285981}
+#msGridV8 .msDay.msSat,#msGridV8 .msDay.msSun{background:#fff1f2;color:#a4323d}
+#msGridV8 .msWeek.msSat,#msGridV8 .msWeek.msSun{background:#ffeaeb;color:#a4323d}
 #msGridV8 .msSun,#msGridV8 .msHoliday{background:#fff0ed;color:#9a3029}
 #msGridV8 .msDate{height:21px;min-width:21px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:750}
 #msGridV8 [aria-current="date"] .msDate{background:#ffda68;color:#493504;outline:1px solid #e7b431;outline-offset:1px}
