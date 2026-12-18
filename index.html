@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_8</title>
-<meta name="dashboard-build-version" content="2026.12.19_8">
+<title>직원관리 대시보드 2026.12.19_9</title>
+<meta name="dashboard-build-version" content="2026.12.19_9">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2169,6 +2169,40 @@ td,th{border-right-color:#e6ebe5}
 @media screen and (min-width:641px){.mobileCategoryBar,#mobileCategoryStore{display:none}}
 @media screen and (max-width:640px){#mobileCategoryStore{grid-column:1/-1;min-width:0;min-height:44px;font-size:16px}}
 </style>
+<style id="mobileListLayout">
+.mobileBrand,.mobileHeaderActions{display:none}
+@media screen and (max-width:640px){
+ #app .top{flex-wrap:nowrap;min-height:60px;padding:8px 16px;border:0}
+ #app .top>.brand,#app .top>.toolbar{display:none}
+ #app .mobileBrand{display:block;font-size:21px;letter-spacing:-.05em}
+ #app .mobileHeaderActions{display:flex;gap:4px;margin-left:auto;align-items:center}
+ #app .mobileHeaderActions details{position:relative}
+ #app .mobileHeaderActions summary{list-style:none;display:flex;align-items:center;gap:5px;padding:0 8px;min-height:44px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+ #app .mobileHeaderActions summary::-webkit-details-marker{display:none}
+ .mobileActionMenu{position:absolute;z-index:4;top:100%;right:0;min-width:142px;border:1px solid var(--edge);background:white;border-radius:10px;padding:4px}
+ #app .mobileActionMenu button{display:block;width:100%;min-height:44px;border:0;text-align:left;white-space:nowrap}
+ #mobileMessageCount:not([hidden]){padding:1px 5px;border-radius:99px;background:#214e3a;color:white;font-size:10px}
+ #app[data-mobile-page="menu"] .mobileCategoryBar{display:none}
+ #app[data-mobile-page="menu"] .side{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 22px}
+ #app[data-mobile-page="menu"] .side .workspaceSwitchers{grid-template-columns:minmax(0,1fr);gap:5px;padding:0;margin-bottom:12px}
+ #app .side .workspaceSwitchers .workspaceButton,#app .side>.commerceNavGroupTitle,#app .side>.sideDivider:not(#adminNavDivider){display:none!important}
+ #app .side .workspaceLabel{font-size:12px;letter-spacing:0}
+ #app .side .workspaceLabel .desktopWorkspaceLabel{display:none}
+ #app .side .workspaceLabel .mobileBrand{font-size:inherit;letter-spacing:0}
+ #app #mobileCategoryStore{height:48px;font-weight:700}
+ #app .side>.workspaceDivider{margin:0 0 5px;border:0;font-size:12px;font-weight:750;color:var(--muted)}
+ #app .side>.workspaceDivider::before{content:"업무"}
+ #app[data-mobile-page="menu"] .side>.nav{margin:0;min-height:50px;padding:7px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+ #app[data-mobile-page="menu"] .side>.nav .navIcon{display:none}
+ #app[data-mobile-page="menu"] .side>.nav .navText{font-size:15px}
+ #app[data-mobile-page="menu"] .side>.nav::after{content:"›";margin-left:auto;font-size:19px;color:var(--muted)}
+ #app[data-mobile-page="menu"] .side>.nav.active{background:white}
+ #app[data-mobile-page="menu"] .side>.nav[data-page="schedule"]{background:#e5efe4;color:#214e3a}
+ #app[data-mobile-page="menu"] .side>.sharedAdminNavV10{background:transparent}
+ #app .side>#adminNavDivider{margin:15px 0 0;border:0;font-size:12px;font-weight:750;color:var(--muted)}
+ #app .side>#adminNavDivider::before{content:"관리자 메뉴"}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2180,7 +2214,10 @@ td,th{border-right-color:#e6ebe5}
 <div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
 <div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
-<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div></header>
+<header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
+<details><summary>메시지 <span id="mobileMessageCount" hidden></span></summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;openStoreNoteInbox()">받은 메시지</button><button type="button" id="mobileComposeButton" onclick="this.closest('details').open=false;openStoreNoteComposer()">담당자에게 보내기</button></div></details>
+<details><summary>계정 ⌄</summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;signOut()">로그아웃</button></div></details>
+</div></header>
 <div id="storeMemoNotice" class="storeMemoNotice" style="display:none" role="status" aria-live="polite"></div>
 <div id="storeMemoAlertPopup" class="storeMemoAlertPopup" role="alertdialog" aria-label="미확인 메모 알림" aria-live="polite" style="display:none"></div>
 <div id="contractRenewalPopup" class="contractRenewalPopup" role="region" aria-label="재계약 예정자 알림" aria-live="polite"></div>
@@ -2204,7 +2241,7 @@ td,th{border-right-color:#e6ebe5}
 <div class="layout">
 <aside class="side">
 <div class="workspaceSwitchers" aria-label="업무 선택">
-  <div class="workspaceLabel">업무 선택</div>
+  <div class="workspaceLabel"><span class="desktopWorkspaceLabel">업무 선택</span><label class="mobileBrand" for="mobileCategoryStore">업장</label></div>
   <select id="mobileCategoryStore" aria-label="업장 선택"></select>
   <button type="button" class="workspaceButton" data-workspace="pharmacy" onclick="openPharmacyWorkspace()">🏥 약국 업무</button>
   <button type="button" class="workspaceButton" data-workspace="commerce" onclick="openCommerceWorkspace()">🛒 88커머스</button>
@@ -2269,7 +2306,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_8</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_9</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -13349,6 +13386,8 @@ function storeMemoNeedsMyCheck(r){
 }
 function storeMemoUpdateBadges(count,items){
  let badge=$('storeMemoUnread'),label=$('storeMemoTopLabel'),top=$('storeMemoTopBtn');
+ const mobileBadge=$('mobileMessageCount');
+ if(mobileBadge){mobileBadge.textContent=count>99?'99+':String(count);mobileBadge.hidden=!count;}
  if(label)label.textContent=isAppAdmin()?'업장 메모':'받은 메모';
  if(badge){badge.textContent=count>99?'99+':String(count);badge.style.display=count>0?'inline-grid':'none';}
  if(top){top.classList.toggle('hasUnread',count>0);top.setAttribute('aria-label',count?`미확인 메모 ${count}건 · 메모함 열기`:'메모함 열기');}
@@ -20393,6 +20432,8 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
    categoryStore.replaceChildren(...allowed.map(option=>new Option(option.text,option.value)));
   }
   categoryStore.value=active;
+  document.querySelector(".top > .mobileBrand").textContent=isCommerceStore()?"88커머스":"직원관리";
+  $("mobileComposeButton").textContent=isAppAdmin()?"담당자에게 보내기":"새 메모";
   const available=!!active&&!isCommerceStore()&&canViewModule('schedule');
   pick.hidden=!available;$('msGridV8').hidden=!available;
   for(const id of ['msPrevV8','msNextV8','msMonthV8'])$(id).hidden=!available;
