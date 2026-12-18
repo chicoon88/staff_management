@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_12</title>
-<meta name="dashboard-build-version" content="2026.12.19_12">
+<title>직원관리 대시보드 2026.12.19_13</title>
+<meta name="dashboard-build-version" content="2026.12.19_13">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2269,6 +2269,33 @@ td,th{border-right-color:#e6ebe5}
  #modalBox.employeeEditModal .employeeShortLabel{display:inline}
 }
 </style>
+<style id="mobileScheduleRefinement">
+.employeeTimeValue,.msTodayBadge{display:none}
+@media screen and (max-width:640px){
+ #mobileScheduleV8 .msRow{gap:8px}
+ #mobileScheduleV8 .msRow.msHeading{justify-content:space-between}
+ #mobileScheduleV8 .msRow.msMonthControls{display:grid;grid-template-columns:56px minmax(0,1fr) 56px}
+ #mobileScheduleV8 .msRow :is(button,select){
+  box-sizing:border-box;block-size:44px;min-block-size:44px;max-block-size:44px;margin:0;border-radius:8px
+ }
+ #mobileScheduleV8 .msMonthControls :is(#msPrevV8,#msNextV8){inline-size:56px;min-inline-size:0;display:grid;place-items:center;padding:0;line-height:1}
+ #mobileScheduleV8 .msMonthControls [hidden]{display:none!important}
+ #mobileScheduleV8 .msMonthControls #msMonthV8{min-width:0}
+ #msGridV8 .msDay{position:relative;border-radius:0;display:grid;grid-template-rows:21px 21px 10px;align-content:center;justify-items:center;gap:1px}
+ #msGridV8 .msDay[aria-current="date"]{background:#fff4d5;box-shadow:inset 2px 0 #bb7115,inset -2px 0 #bb7115,inset 0 2px #bb7115,inset 0 -2px #bb7115;opacity:1}
+ #msGridV8 [aria-current="date"] .msDate{background:transparent;outline:0;color:#854e12}
+ #msGridV8 .msTodayBadge{display:inline-block;padding:0 4px;border:1px solid #d6a348;border-radius:4px;background:#ffecba;color:#854e12;font-size:9px;font-weight:800;line-height:12px}
+ #msGridV8 .msDay .msValue{line-height:1}
+ #modalBox.employeeEditModal .employeeTimeControl{position:relative;display:grid;min-width:0}
+ #modalBox.employeeEditModal .employeeTimeValue{
+  grid-area:1/1;display:grid;place-items:center;height:44px;border:1px solid var(--edge);border-radius:9px;
+  background:#fff;color:var(--text);font-size:16px;font-variant-numeric:tabular-nums;pointer-events:none
+ }
+ #modalBox.employeeEditModal .employeeTimeControl input[type=time]{grid-area:1/1;position:relative;z-index:1;opacity:0}
+ #modalBox.employeeEditModal .employeeTimeControl:focus-within .employeeTimeValue{outline:2px solid #488061}
+}
+@media screen and (min-width:641px){.employeeTimeControl{display:contents}}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2372,7 +2399,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_12</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_13</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -8423,8 +8450,8 @@ async function openEmployee(id,isRetired=false){
  <div class="field"><label>퇴사일</label><input id="eResign" type="text" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" value="${(e.resign_date||'').replace(/-/g,'')}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
  <div class="field"><label>근무형태</label><input id="eType" list="employeeWorkTypeSuggestions" value="${esc(workType(e))}" placeholder="직접 입력 가능" onchange="applyLeavePreset()"></div>
  <div class="field"><label>1일 소정시간</label><input id="eDaily" type="number" step=".5" value="${currentCond.daily_hours||8}"></div>
- <div class="field"><label>기본 출근</label><input id="eStart" type="time" value="${(currentCond.default_start_time||'').slice(0,5)}"></div>
- <div class="field"><label>기본 퇴근</label><input id="eEnd" type="time" value="${(currentCond.default_end_time||'').slice(0,5)}"></div>
+ <div class="field"><label for="eStart">기본 출근</label><span class="employeeTimeControl"><input id="eStart" type="time" value="${(currentCond.default_start_time||'').slice(0,5)}" oninput="this.nextElementSibling.textContent=this.value||'--:--'" onchange="this.nextElementSibling.textContent=this.value||'--:--'"><span class="employeeTimeValue" aria-hidden="true">${(currentCond.default_start_time||'').slice(0,5)||'--:--'}</span></span></div>
+ <div class="field"><label for="eEnd">기본 퇴근</label><span class="employeeTimeControl"><input id="eEnd" type="time" value="${(currentCond.default_end_time||'').slice(0,5)}" oninput="this.nextElementSibling.textContent=this.value||'--:--'" onchange="this.nextElementSibling.textContent=this.value||'--:--'"><span class="employeeTimeValue" aria-hidden="true">${(currentCond.default_end_time||'').slice(0,5)||'--:--'}</span></span></div>
  <div class="field"><label>휴게(분)</label><input id="eBreak" type="number" value="${currentCond.break_minutes||60}"></div>
  <h3 class="employeeMobileGroup">급여</h3>
  <div class="field"><label>급여형태</label><select id="ePay" onchange="applyPayPreset()"><option value="monthly">월급</option><option value="hourly">시급/파트타임</option><option value="daily">일당/파트타임</option><option value="business">사업소득</option></select></div>
@@ -20537,7 +20564,7 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   for(const [i,name] of [...'일월화수목금토'].entries()){
    const h=document.createElement('span');h.className='msWeek '+(i===0?'msSun':i===6?'msSat':'');h.textContent=name;grid.append(h);
   }
-  const now=today();
+  const now=isoToday();
   for(let i=0;i<weeks*7;i++){
    const d=i-offset+1;
    if(d<1||d>r.days){grid.append(document.createElement('span'));continue;}
@@ -20552,8 +20579,9 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
    value.textContent=numeric?String(net):(specials[code]||code||'·');
    if(numeric){const unit=document.createElement('small');unit.textContent='h';value.append(unit)}
    btn.append(value);
+   if(date===now&&!hol){const badge=document.createElement('span');badge.className='msTodayBadge';badge.textContent='오늘';badge.setAttribute('aria-hidden','true');btn.append(badge)}
    if(hol){const label=document.createElement('span');label.className='msHolidayName';label.textContent=hol.name||'공휴일';btn.append(label)}
-   btn.setAttribute('aria-label',date+' '+(hol?.name||'')+' '+value.textContent+(date===now?' 오늘':''));
+   btn.setAttribute('aria-label',date+(date===now?' 오늘':'')+' '+(hol?.name||'')+' '+value.textContent+(date===now?' 오늘':''));
    btn.disabled=!e||!canEditEmployeeScheduleDay(e.id,date);
    btn.onclick=()=>edit(e,date,btn);
    grid.append(btn);
