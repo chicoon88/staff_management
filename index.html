@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_1</title>
-<meta name="dashboard-build-version" content="2026.12.19_1">
+<title>직원관리 대시보드 2026.12.19_2</title>
+<meta name="dashboard-build-version" content="2026.12.19_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2184,7 +2184,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_1</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_2</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -20264,11 +20264,26 @@ body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidd
 #msStatusV8{font-size:11px;color:#526658;min-height:15px}
 #scheduleReasonPopover.mobileShiftV8{inset:auto 0 0!important;width:min(100%,480px)!important;margin:auto;max-height:88dvh;border-radius:16px 16px 0 0;padding:11px 12px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -6px 32px #142a2555}
 .mobileShiftV8 .shiftTotalsV4{display:none}
-.mobileShiftV8 .srpGrid{gap:5px}
-.mobileShiftV8 .srpGrid input,.mobileShiftV8 .srpGrid select,.mobileShiftV8 .srpGrid textarea{padding:4px!important;min-width:0;width:100%;box-sizing:border-box}
-.mobileShiftV8 .msAdjust{display:flex;gap:4px}
-.mobileShiftV8 .msAdjust button{flex:1;border:1px solid #d5ded6;background:#eef2ec;border-radius:6px;min-height:29px;color:#214e3a}
-.mobileShiftV8 .msNet{font-weight:800;margin:6px 0;color:#214e3a}
+.mobileShiftV8 .srpGrid{display:flex!important;flex-direction:column;gap:0}
+.mobileShiftV8 .srpTitle{padding:4px 0 9px;font-size:16px;border-bottom:1px solid #e6ece7;margin:0}
+.mobileShiftV8 .srpGrid label{margin:0}
+.mobileShiftV8 .srpGrid input,.mobileShiftV8 .srpGrid select,.mobileShiftV8 .srpGrid textarea{min-width:0;width:100%;box-sizing:border-box;font-size:16px!important}
+.mobileShiftV8 .msKindRow,.mobileShiftV8 .msTimeRow{display:grid!important;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #e9eee9;font-size:12px}
+.mobileShiftV8 .msKindRow{grid-template-columns:60px minmax(0,1fr)}
+.mobileShiftV8 .msTimeRow{grid-template-columns:44px minmax(0,1fr) 126px}
+.mobileShiftV8 .msTimeRow[hidden],.mobileShiftV8 .msMemo[hidden]{display:none!important}
+.mobileShiftV8 .msTimeRow input{height:36px;padding:2px 5px!important;font-variant-numeric:tabular-nums}
+.mobileShiftV8 .msAdjust{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mobileShiftV8 .msAdjust button{border:1px solid #dae4db;background:#f0f5f0;border-radius:8px;min-height:34px;color:#214e3a;font-size:13px;font-weight:800}
+.mobileShiftV8 .msNet{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin:3px 0;padding:5px 9px;border-radius:8px;background:#e7f0e8;color:#214e3a;font-weight:800}
+.mobileShiftV8 .msNet[hidden]{display:none}
+.mobileShiftV8 .msMemo{padding-top:6px}
+.mobileShiftV8 .msMemo textarea{min-height:38px}
+.mobileShiftV8 .srpActions{position:sticky;bottom:0;background:white;padding:6px 0 1px;align-items:center;gap:6px}
+.mobileShiftV8 .srpActions #shiftSaveV4{flex:1;min-height:39px;background:#214e3a;border-radius:8px}
+.mobileShiftV8 .srpActions .btn{font-size:12px;padding:5px 9px}
+.mobileShiftV8 .msMemoToggle{background:none;border:0;text-align:left;color:#44664e;font-weight:700;padding:7px 0;min-height:32px}
+.mobileShiftV8 .msMemoToggle[hidden]{display:none!important}
 }
 </style><script>
 
@@ -20318,16 +20333,30 @@ body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidd
   openShift(e.id,date,anchor);
   const ed=$('scheduleReasonPopover');if(!ed||activeScheduleReasonEditor?.anchor!==anchor)return;
   ed.classList.add('mobileShiftV8');
+  const grid=ed.querySelector('.srpGrid'), kind=$('mCode'), memo=$('shiftMemoV4');
+  kind.parentElement.classList.add('msKindRow');memo.parentElement.classList.add('msMemo');memo.rows=1;
   const net=document.createElement('div');net.className='msNet';net.setAttribute('aria-live','polite');
-  ed.querySelector('.srpGrid').after(net);
+  const netLabel=document.createElement('span');netLabel.textContent='실근무';
+  const netValue=document.createElement('strong');net.append(netLabel,netValue);
+  grid.append(net);
+  const memoToggle=document.createElement('button');memoToggle.type='button';memoToggle.className='msMemoToggle';memoToggle.textContent='사유 / 메모 추가';
+  let memoOpened=!!memo.value;
+  memo.parentElement.before(memoToggle);
+  memoToggle.onclick=()=>{memoOpened=true;update();memo.focus();};
+  grid.append(memoToggle,memo.parentElement);
   const format=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const update=()=>{
    const st=$('mCode').value, timing=['work','half_leave','leave','sick','absence','deemed'].includes(st);
    for(const id of ['mStart','mEnd','mBreak'])$(id).parentElement.hidden=!timing;
-   net.textContent=st==='work'?'실근무 '+round(hoursBetween($('mStart').value,$('mEnd').value,Number($('mBreak').value||0)))+'시간':st==='half_leave'?'반차 실근무 '+Number($('mHalfWorked').value||0)+'시간':'';
+   const workHours=round(hoursBetween($('mStart').value,$('mEnd').value,Number($('mBreak').value||0)));
+   net.hidden=st!=='work'&&st!=='half_leave';
+   netValue.textContent=(st==='half_leave'?Number($('mHalfWorked').value||0):workHours)+'시간';
+   const required=st==='sick'||st==='absence'||(st==='work'&&Math.abs(workHours-activeScheduleReasonEditor.normal)>.001);
+   memo.parentElement.hidden=!required&&!memoOpened;
+   memoToggle.hidden=required||memoOpened;
   };
   for(const [id,step] of [['mStart',15],['mEnd',15],['mBreak',5]]){
-   const input=$(id),bar=document.createElement('span');bar.className='msAdjust';
+   const input=$(id),bar=document.createElement('span');bar.className='msAdjust';input.parentElement.classList.add('msTimeRow');
    for(const dir of [-1,1]){
     const b=document.createElement('button');b.type='button';b.textContent=(dir<0?'−':'+')+step;
     b.setAttribute('aria-label',input.parentElement.firstChild.textContent.trim()+' '+b.textContent+'분');
