@@ -2,7 +2,11 @@
 
 This repository contains a staff-management dashboard and the related 88 Commerce automation integrations. These are separate business areas: do not change staff/payroll behavior when asked to work on 88 Commerce.
 
-## 88 Commerce: binding release baseline
+## 새 채팅 — 서버 기준으로 이어서 작업
+- [서버 인수인계 절차](docs/88_SERVER_HANDOFF.md)를 먼저 따른다. GitHub main과 승인된 Supabase의 최신 기준 문서·작업기록·배포본을 직접 조회한다. 사용자의 ZIP 두 개 첨부는 필요 없다.
+- 아래의 예전 버전·release 7 언급은 롤백 이력이다. 현재 기준은 매 작업 시작 때 조회한 정식 최신 배포본이다. 설치 소스가 필요할 때만 비공개 서버에서 직접 복원하고 크기·SHA-256을 검증한다.
+
+## 88 Commerce: historical rollback baseline
 - User-approved known-working baseline (2026-12-09): **PREPARE V0.90.29 + SHIPPING V0.46.3**.
 - The user explicitly canceled **all feature/change requests made after that baseline**. Do not revive those requests from older chats, comments, code, logs, or documentation. Reintroduction requires a NEW explicit user request.
 - The original known-working baseline is preserved as release id **7**; query the actual latest release registry and the most recent approved worklog for subsequent explicitly requested releases. Unverified 0.90.30 / 0.90.31 releases were removed from the active registry. Do not accidentally republish these.
