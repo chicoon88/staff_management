@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_4</title>
-<meta name="dashboard-build-version" content="2026.12.19_4">
+<title>직원관리 대시보드 2026.12.19_5</title>
+<meta name="dashboard-build-version" content="2026.12.19_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2090,6 +2090,43 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 #employeeBody tr.contractRenewalFocus{outline:3px solid #e3a84b;outline-offset:-3px;background:#fff3d8!important}
 @media(max-width:680px){.contractRenewalPopup{right:10px;left:10px;bottom:10px;width:auto;max-height:56vh}.contractRenewalTopBtn{padding:6px 7px;font-size:11px}}
 </style>
+<style id="schedulePalette">
+@media screen{
+:root{--bg:#f6f7f2;--line:#dce4dc;--text:#20372c;--muted:#55685b;--nav:#f6f7f2;--blue:#214e3a;--soft:#e6efe7;--green:#176041;--edge:#cad7ce}
+body{background:var(--bg);color:var(--text);accent-color:var(--blue)}
+#app .top{background:var(--bg);color:var(--text);border-bottom:1px solid var(--line);box-shadow:none}
+.brand,.title,.loginCard h1,.commerceAutoIntro h2{letter-spacing:-.035em}
+#app .brand small{opacity:1;color:var(--muted)}
+#app .top button,.btn.gray,#app .workspaceButton{background:#fff;color:var(--blue);border-color:var(--edge);box-shadow:inset 0 0 0 1px var(--edge);border-radius:8px}
+#app .top button,#app .workspaceButton{box-shadow:none;border:1px solid var(--edge)}
+#app .side,#app .mobileNav{background:#fff;border-color:var(--line)}
+#app .nav,#app .navIcon,#app .workspaceLabel,.field label{color:#506457}
+#app .nav.active,#app .workspaceButton.active,#app .workspaceMobile.active{background:var(--soft);color:#163f2b;border-color:#adc7b5;box-shadow:inset 0 -2px #397256}
+#app .nav.active .navIcon{color:inherit}
+#app #currentUserBadge,.commerceAutoTag,.tag:not(.red,.warn,.green,.bad){background:var(--soft);color:var(--blue);border-color:var(--line)}
+.card,.commerceAutoStat,.loginCard,.tablewrap{border-color:var(--line);border-radius:12px;box-shadow:0 2px 5px #20372c05}
+.loginCard{box-shadow:0 12px 42px #20372c0d}
+.btn{font-weight:700;border-radius:8px}
+.btn.green{background:#dff1e6;color:#174f32}
+input,select,textarea{border-color:var(--edge)}
+:where(input,select,textarea,button):focus-visible{outline:2px solid #488061;outline-offset:2px}
+th,th.name{background:#e9eee8;color:#304939}
+td,th{border-right-color:#e6ebe5}
+#app .commerceHero{background:#e6eee5;border:1px solid var(--edge);border-radius:12px;color:var(--text)}
+#app .commerceHero .title{color:var(--text)}
+#app .commerceHero .sub,.commerceAutoIntro p,.commerceAutoStat small,.commerceAutoStat span{color:var(--muted)}
+@media(hover:hover){
+#app .nav:not(.active):hover,#app .workspaceButton:hover,#app .top button:hover,.btn.gray:hover{background:#eef4ed;color:#214e3a}
+.btn:not(.gray,.red):enabled:hover{filter:brightness(.94)}
+}
+@media(max-width:640px){
+#app .mobileNav{background:var(--bg);scrollbar-width:none}
+#app .mobileNav .nav{white-space:nowrap;min-height:36px;border-radius:8px}
+#app .main{padding:10px}
+#app .card{border-radius:11px}
+}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2188,7 +2225,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_4</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_5</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
