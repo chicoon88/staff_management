@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.18_4</title>
-<meta name="dashboard-build-version" content="2026.12.18_4">
+<title>직원관리 대시보드 2026.12.18_5</title>
+<meta name="dashboard-build-version" content="2026.12.18_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2184,7 +2184,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.18_4</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.18_5</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -2199,7 +2199,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
     <div id="commerceLatestInstaller" style="background:#edf6ff;border:1px solid #b6d5f4;padding:12px;border-radius:10px;margin:10px 0">
       <div class="commerceInstallerHeadingV78"><h3>최신 통합 설치본</h3><div id="commerceLatestInstallerVersion" style="font-size:14px;font-weight:800;margin:7px 0">서버 최신 버전 조회 전</div></div><div class="commerceInstallerActionsV78">
       <button type="button" class="btn" id="commerceLatestInstallerDownload" onclick="commerceLatestInstallerDownload()" disabled>통합 설치파일 다운로드</button>
-      <button type="button" class="btn gray" onclick="commerceJournalExport()">인수인계 ZIP 다운로드</button></div><div class="commerceInstallerFeedbackV78"><p id="commerceHandoffFeedback" class="help" role="status" aria-live="polite"></p><p id="commercePackageStatus" class="help" role="status">서버 보관함 목록 조회 전</p><details class="commerceSettingsHelpV77"><summary>파일 정보</summary><p class="help">인수인계 ZIP은 새 채팅용이며 설치용이 아닙니다.</p><p id="commerceLatestInstallerInfo" class="help" style="margin-top:8px">서버에 발행된 ZIP만 다운로드할 수 있습니다. 기존 PC와 새 PC 모두 동일 CMD를 사용합니다.</p></details></div></div><details class="commerceAdminV77"><summary>관리 / 진단 / 개발 기록</summary><div class="commerceAdminBodyV78">
+      <button type="button" class="btn gray" onclick="commerceJournalExport()">인수인계 ZIP 다운로드</button><button type="button" class="btn gray" onclick="commerceHandoffPromptCopy()">새 채팅 지시문 복사</button></div><div class="commerceInstallerFeedbackV78"><p id="commerceHandoffFeedback" class="help" role="status" aria-live="polite"></p><p id="commercePackageStatus" class="help" role="status">서버 보관함 목록 조회 전</p><details class="commerceSettingsHelpV77"><summary>파일 정보</summary><p class="help">인수인계 ZIP은 백업용입니다. 새 채팅은 지시문만 복사해 시작하세요.</p><p id="commerceLatestInstallerInfo" class="help" style="margin-top:8px">서버에 발행된 ZIP만 다운로드할 수 있습니다. 기존 PC와 새 PC 모두 동일 CMD를 사용합니다.</p></details></div></div><details class="commerceAdminV77"><summary>관리 / 진단 / 개발 기록</summary><div class="commerceAdminBodyV78">
 <details id="commerceCompactDiagnostics" class="commerceCompactDetail" ontoggle="if(this.open)commerceCompactOpen(this,'diagnostic')"><summary>PC 연결·서버 진단</summary><div class="commerceCompactContent">
     <p class="help">지금 PC에 설치된 파란 PREPARE 확장을 대시보드에서 실행합니다. 신규 PC는 확장을 최초 1회 불러오고 이 대시보드를 새로고침하세요. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
     <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">파란 PREPARE 확장 ID (새 PC 자동 인식)
@@ -19138,29 +19138,15 @@ async function commerceHandoffLatestRelease(){
 function commerceHandoffVersion(r){
  return 'PREPARE V'+r.prepare_version+' / SHIPPING V'+r.shipping_version;
 }
-function commerceHandoffStarterText(r){
+function commerceHandoffStarterText(){
  return [
-  '기존 88 전체 프로젝트(약국 직원·스케줄·근로시간·급여·연차·문서·업장/권한·메모·홈쇼핑 및 88커머스 전체)를 이어서 작업한다. 배송자동화 전용도 신규 프로젝트도 아니다.',
-  '첫 실행 필수: 첨부 ZIP의 00_FIRST_CONNECTION.md를 가장 먼저 읽고 실제 최초 연결 절차를 진행하라. 연결 불가/커넥터 필요라는 설명만으로 답변을 끝내지 마라.',
-  '이미 연결되어 있으면 실제 조회부터 수행한다. 연결이 없다면 현재 클라이언트에서 지원되는 연결 설정을 시작하고, 사용자에게 필요한 로그인/승인만 정확한 메뉴·링크·입력값과 함께 안내한다. 승인 후 실제 연결을 재검증하고 기존 요청을 이어서 수행하라. ZIP은 권한을 부여하지 않으며 인증을 대신 승인하지 않는다.',
-  'Claude 웹/앱: https://claude.ai/customize/connectors → Add custom connector → 이름 88 Supabase 읽기 확인 → URL https://mcp.supabase.com/mcp?project_ref=gxdimhvslurvniwughrs&read_only=true → OAuth → Add/Connect. 채팅의 + → Connectors에서 활성화. 쓰기 필요 시 별도 프로젝트 제한 연결 https://mcp.supabase.com/mcp?project_ref=gxdimhvslurvniwughrs 를 사용자 승인 아래 사용한다.',
-  'GitHub는 chicoon88/staff_management만 연결하고 실제 읽기 및 커밋/PR 도구를 구분한다. 일반 Claude에서 쓰기 도구가 없다면 00_FIRST_CONNECTION.md의 Claude Code + gh 브라우저 인증 및 MCP 설정 절차를 시작한다. 토큰을 채팅에 요구하지 않는다.',
-  '이후 00_READ_FIRST.md, 01_CURRENT_HANDOFF.md, source-map, 기준문서·작업기록·버전 이력·소스 스냅샷·설치본과 누락 목록을 읽어라. 이전 채팅이나 과거 첨부에 의존하지 않는다.',
-  '파일 다운로드 시점 최신 버전: '+commerceHandoffVersion(r)+'.',
-  '새 채팅은 먼저 GitHub·Supabase 연결 앱/도구가 사용 가능한지 확인하고 실제 읽기 전용 호출을 수행하라. 과거 채팅 연결 상태를 가정하지 마라.',
-  'GitHub: chicoon88/staff_management, main. Supabase 프로젝트 참조: gxdimhvslurvniwughrs. 커머스 및 전체 프로젝트 기록은 store_id=3.',
-  'Supabase 초기 확인: SELECT prepare_version, shipping_version, published_at FROM public.commerce_installer_releases WHERE store_id=3 ORDER BY id DESC LIMIT 5; GitHub main AGENTS.md와 index.html 조회로 접근 여부를 실제 검증하라.',
-  '연결 도구가 누락된 경우 해당 앱을 사용할 수 있는지 먼저 확인하고, 실제 연결/권한이 필요한 경우에만 최소 조치를 안내하라. ZIP 자체는 계정 권한을 부여하지 않는다. 도구가 없는데 서버 변경·배포를 완료했다고 주장하거나 키를 요구하지 마라.',
-  '사용자에게는 PREPARE Vx.y.z / SHIPPING Va.b.c 및 웹 대시보드 버전만 표시한다. 내부 발행 ID, R번호, revision을 버전명으로 제시하지 마라. 과거 원본/서버 경로/검증용 manifest의 내부 번호는 변경하지 마라.',
-  '실제 배포 파일이 변경되면 변경된 구성요소의 manifest 버전을 반드시 올리고, 설치 스크립트·무결성·서버 등록·실제 런타임 버전을 일치시켜 검증하라. 미변경 구성요소 및 문서만 수정한 설치본 버전은 유지하라. 동일 버전 다른 내용 발행 금지.',
-  '작업 전에 Supabase 설치 발행 목록과 기준본/누적 작업기록을 실제로 재조회해서 더 최신 버전이 있는지 확인하라.',
-  'GitHub chicoon88/staff_management의 AGENTS.md, docs/88_COMMERCE_CONTEXT.md, docs/88_COMMERCE_WORKLOG.md와 최신 소스/DB 구조를 대조하라. ZIP 안의 소스는 확인용이지 즉시 실행/배포할 파일이 아니다.',
-  '기존 안정 원본과 운영 데이터, 정상 기능은 임의로 변경/삭제하지 마라. 사용자가 확정한 누적 요구, 취소된 요구, 오류 해결 이력 및 아직 현장에서 검증되지 않은 항목을 구분하고 기존 내용을 다시 설명하라고 요구하지 마라.',
-  'ChatGPT, Claude, Claude Code 등 플랫폼에 관계없이 00_CROSS_AI_RUNBOOK.md와 CLAUDE.md/AGENTS.md를 읽고 실제 연결 및 작업을 수행한다. connection/에는 인증정보 없는 설정 예시와 조회 SQL, tools/에는 발행 검증기와 오프라인 SQL 생성기가 있다.',
-  '모든 프로젝트 관련 사용자 메시지의 중요한 요청·정정·취소·현장 결과·업무 질문을 매 턴 서버 journal에 기록한다. 코드 수정이 없는 경우도 기록한다. 실제 서버 기록 성공을 확인하고, 실패는 미기록 상태로 보존한다. 채팅 원문 전체 자동수집이나 비밀키/개인정보 복제는 금지한다.',
-  '수정 파일·서버 등록·테스트·Windows 실사용 검증을 구분해 보고하고, 매 작업 후 서버 및 GitHub 기록을 갱신하라. 공개 GitHub 저장소에 내부 설치 ZIP/기록/운영 데이터를 업로드하지 않는다.',
-  '현재 상태와 미완료 사항을 먼저 요약한 후 다음 작업을 이어서 진행하라.'
- ].join('\n');
+  "우리 약국 직원관리 대시보드와 88커머스 배송자동화 프로젝트를 이어서 작업해.",
+  "GitHub 저장소는 https://github.com/chicoon88/staff_management 이고, 기준 브랜치는 main이야. docs/88_SERVER_HANDOFF.md부터 읽어.",
+  "Supabase 프로젝트 ID는 gxdimhvslurvniwughrs 야. 공통 서버의 최신 기준 문서, 작업기록, 정식 배포본을 직접 확인하고 작업해. 설치 ZIP과 인수인계 ZIP 첨부 없이 이어서 작업해.",
+  "설치본을 배포할 때는 최신 통합 설치 ZIP을 서버에 올리고 대시보드 다운로드와 무결성을 확인해. 인수인계 기록도 갱신해.",
+  "",
+  "이번 요청: [작업 내용]"
+].join('\n');
 }
 function commerceHandoffBuildMarkdown(latest,masters,records){
  const version=commerceHandoffVersion(latest);
@@ -19425,11 +19411,13 @@ async function commerceJournalExport(){
  finally{commerceHandoffExportBusy=false;}
 }
 async function commerceHandoffPromptCopy(){
+ const text=commerceHandoffStarterText();
  try{
-  const latest=await commerceHandoffLatestRelease();
-  await navigator.clipboard.writeText(commerceHandoffStarterText(latest));
-  commerceJournalSay('새 채팅 시작 문구 복사 완료 · 최신 버전 자동 포함');
- }catch(e){commerceJournalSay('시작 문구 복사 실패: '+e.message,true);}
+  await navigator.clipboard.writeText(text);
+  commerceHandoffSay('새 채팅 지시문을 복사했습니다.');
+ }catch{
+  window.prompt('지시문을 복사해 새 채팅에 붙여넣으세요.',text);
+ }
 }
 async function commerceJournalCopy(){
  try{
