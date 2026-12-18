@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_10</title>
-<meta name="dashboard-build-version" content="2026.12.19_10">
+<title>직원관리 대시보드 2026.12.19_11</title>
+<meta name="dashboard-build-version" content="2026.12.19_11">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2230,6 +2230,27 @@ td,th{border-right-color:#e6ebe5}
  #modalBox:has(#eName) .modalActions{position:sticky;bottom:0;background:#fff;padding:8px 0;gap:6px}
 }
 </style>
+<style id="employeeMobileAlignment">
+.employeeMobileGroup{display:none}
+@media screen and (max-width:640px){
+ #modalBox.employeeEditModal{max-height:calc(100dvh - 20px);padding:14px 12px 0!important;overflow-x:hidden}
+ #modalBox.employeeEditModal .formgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px 8px!important}
+ #modalBox.employeeEditModal .formgrid>.field{grid-column:span 3;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+ #modalBox.employeeEditModal .formgrid>.field:has(:is(#eBankAccount,#eAddress)){grid-column:1/-1}
+ #modalBox.employeeEditModal .formgrid>.field:has(:is(#eStart,#eEnd,#eBreak,#eLeaveWeekly,#eLeaveMonthly,#eLeaveDay)){grid-column:span 2}
+ #modalBox.employeeEditModal .employeeMobileGroup{display:block;grid-column:1/-1;margin:6px 0 0;padding:6px 0 2px;border-top:1px solid var(--line);font-size:14px}
+ #modalBox.employeeEditModal .field label{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+ #modalBox.employeeEditModal .field :is(input,select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;padding:6px;font-size:16px}
+ #modalBox.employeeEditModal input[type=time]::-webkit-date-and-time-value{text-align:center}
+ #modalBox.employeeEditModal .employeeWorkDayPattern{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px!important}
+ #modalBox.employeeEditModal .employeeWorkDayPattern label{position:relative;min-width:0!important;min-height:44px;padding:0!important;border-radius:7px!important}
+ #modalBox.employeeEditModal .employeeWorkDayPattern input[type=checkbox]{position:absolute;inset:0;opacity:0;width:100%!important;height:100%!important}
+ #modalBox.employeeEditModal .employeeWorkDayPattern label:has(input:checked){background:#dcece0!important;border-color:#698f76!important;color:#214e3a}
+ #modalBox.employeeEditModal .employeeWorkDayPattern label:has(input:focus-visible){outline:2px solid #488061}
+ #modalBox.employeeEditModal .modalActions{position:sticky;bottom:0;z-index:2;background:white;border-top:1px solid var(--line);margin-top:10px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr}
+ #modalBox.employeeEditModal .modalActions button{min-height:44px}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2333,7 +2354,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_10</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_11</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -8369,6 +8390,7 @@ async function openEmployee(id,isRetired=false){
  let birthCompact=employeeBirthDate(e).replace(/-/g,'');
  let checks=[0,1,2,3,4,5,6].map(d=>`<label><input type="checkbox" class="wd" value="${d}" ${id&&normalizedWorkDays(currentCond.work_days).includes(d)?'checked':''}><span>${'일월화수목금토'[d]}</span></label>`).join('');
  modal(`<h2>${id?'직원 수정':'직원 추가'}</h2><div class="help" style="margin:-4px 0 10px">입력 중 바깥을 클릭해도 창이 닫히지 않습니다. 저장 또는 취소 버튼으로 닫으세요.</div><div class="formgrid">
+ <h3 class="employeeMobileGroup">기본 정보</h3>
  <div class="field"><label>이름</label><input id="eName" value="${esc(e.name||'')}"></div>
  <div class="field"><label>주민등록번호</label><input id="eResident" value="${esc(e.resident_number||'')}" placeholder="예: 900101-1234567" autocomplete="off" oninput="syncEmployeeBirthFromResident()"></div>
  <div class="field"><label>계좌번호</label><input id="eBankAccount" value="${esc(e.bank_account||'')}" placeholder="직접 입력" autocomplete="off"></div>
@@ -8378,6 +8400,7 @@ async function openEmployee(id,isRetired=false){
  <div class="field"><label>전화번호</label><input id="ePhone" value="${esc(e.phone||'')}"></div>
  <div class="field"><label>이메일</label><input id="eEmail" type="email" value="${esc(e.email||'')}"></div>
  <div class="field"><label>현 주소</label><input id="eAddress" value="${esc(e.address||'')}"></div>
+ <h3 class="employeeMobileGroup">근무 및 재직</h3>
  <div class="field"><label>입사일</label><input id="eHire" type="text" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" value="${(e.hire_date||'').replace(/-/g,'')}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
  <div class="field"><label>퇴사일</label><input id="eResign" type="text" inputmode="numeric" maxlength="8" placeholder="YYYYMMDD" value="${(e.resign_date||'').replace(/-/g,'')}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
  <div class="field"><label>근무형태</label><input id="eType" list="employeeWorkTypeSuggestions" value="${esc(workType(e))}" placeholder="직접 입력 가능" onchange="applyLeavePreset()"></div>
@@ -8385,10 +8408,12 @@ async function openEmployee(id,isRetired=false){
  <div class="field"><label>기본 출근</label><input id="eStart" type="time" value="${(currentCond.default_start_time||'').slice(0,5)}"></div>
  <div class="field"><label>기본 퇴근</label><input id="eEnd" type="time" value="${(currentCond.default_end_time||'').slice(0,5)}"></div>
  <div class="field"><label>휴게(분)</label><input id="eBreak" type="number" value="${currentCond.break_minutes||60}"></div>
+ <h3 class="employeeMobileGroup">급여</h3>
  <div class="field"><label>급여형태</label><select id="ePay" onchange="applyPayPreset()"><option value="monthly">월급</option><option value="hourly">시급/파트타임</option><option value="daily">일당/파트타임</option><option value="business">사업소득</option></select></div>
  <div class="field"><label>기본급 지급시차(개월)</label><input id="eSalaryDelay" type="number" min="0" max="12" value="${salaryDelay(e)}"></div>
  <div class="field"><label>급여 지급일 (직원관리의 말일지급 체크와 연동)</label><select id="ePayDay"><option value="10">10일</option><option value="month_end">말일</option><option value="25">25일</option></select></div>
  <div class="field"><label>공휴일 인센 반영시차(개월)</label><input id="eIncentiveDelay" type="number" min="0" max="12" value="${incentiveDelay(e)}"></div>
+ <h3 class="employeeMobileGroup">연차</h3>
  <div class="field"><label>연차 산정 주 소정시간</label><input id="eLeaveWeekly" type="number" step=".5" value="${leaveWeeklyHours(e)}"></div>
  <div class="field"><label>1년 미만 월 발생(h)</label><input id="eLeaveMonthly" type="number" step="1" value="${leaveMonthlyHours(e)}"></div>
  <div class="field"><label>연차 하루 사용(h)</label><input id="eLeaveDay" type="number" step=".5" value="${leaveDayHours(e)}"></div>
