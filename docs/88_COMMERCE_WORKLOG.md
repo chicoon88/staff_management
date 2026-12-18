@@ -575,3 +575,8 @@
 - 현장: V0.90.76 / SHIPPING V0.46.12에서 자동 조회 후 Chrome 사이트 이탈 보호창. 실제 공개 배포 ZIP의 tracking.js 확인: 자체 생성한 로젠 main URL 탭을 결과 처리/최종 저장 후 chrome.tabs.remove 호출. 기존 V0.90.70 동일; 활성/사용자 편집 여부 확인 없음. 기존 탭은 정리 대상으로 등록하지 않음. 현장 호출 및 종료 여부 미확인.
 - 조회 시작/직전 확인 필요 결과 서버 보고 존재, 해당 회차 최종 보고 미확인. 강제 나가기 승인하지 말고 취소, 조회 전용 탭을 재사용하도록 수정 제안. 사용자 승인 및 Windows/Chrome 현장 검증 대기. 코드 및 운영 데이터 변경 없음.
 - 서버 journal 기록 확인. 문서 기록만 갱신; 신규 설치본 미배포.
+
+## 2026-12-18 — PREPARE V0.90.77 / SHIPPING V0.46.12 (자동 조회 시 로젠 탭 유지)
+- 요청: 자동 조회 종료 뒤 Chrome 사이트 이탈 경고 수정 후 배포. 기준 서버 V0.90.76의 exact ZIP, tracking.js 자체 생성 로젠 탭 종료 제거. 기존 탭 재사용, 없는 경우만 새 탭 생성. 보호창 강제 처리 없음. 성공/실패 시 탭 유지. 주문·재고·예약·SHIPPING 코드 변경 없음.
+- 검증: V76 모의 탭 닫기 재현; 실제 수정 함수 반복 조회, 기존 탭, 조회 실패, 저장 실패, 출력완료→SHIPPING 테스트 통과; 예약 보호 8 시나리오, FIFO 13 assertions, RPC ACK 15 시나리오 및 전체 JS 구문, ZIP CRC/checksums 통과. 설치 스크립트/SHIPPING 전체 동일.
+- 14:41 KST private server full installer published. Independent server byte count and hash match the candidate; older releases retained. Current dashboard 2026.12.18_2 automatically selects new release without web version change. Server journal #177. Actual Windows installation and Logen live tracking follow-up remain unverified.
