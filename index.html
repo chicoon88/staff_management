@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.17_5</title>
-<meta name="dashboard-build-version" content="2026.12.17_5">
+<title>직원관리 대시보드 2026.12.18_1</title>
+<meta name="dashboard-build-version" content="2026.12.18_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2184,30 +2184,28 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <div class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">88커머스 배송자동화</h2><p>전체 또는 추가 주문 자동 실행을 선택하세요. 공통 서버 최신 자료 확인 후 실행합니다.</p></div></div>
+   <div class="commerceAutoIntro"><h2 id="commerceAutoTitle">배송 자동화</h2></div>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
-     <div class="commerceAutoCardHead"><h3>자동화 실행</h3></div>
+     <div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>송장 추적 대기</span><strong id="commerceSummaryTrackingV77">조회 중</strong><small id="commerceSummaryTrackInfoV77">자동 추적 상태 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div><div class="commerceAutoMainV77"><div class="commerceControlV77"><div class="commerceAutoCardHead"><h3>자동화 실행</h3></div>
     <div class="commerceAutoActionRow commerceBridgeActions">
      <button type="button" class="btn" onclick="commerceBridgeLaunch('all')">전체 자동 실행</button>
      <button type="button" class="btn" onclick="commerceBridgeLaunch('additional')">추가 주문 자동 실행</button>
-     <button type="button" class="btn gray" onclick="commerceBridgeConnect()">공통 서버 연결 · 작업창 열기</button>
-     <button type="button" class="btn gray" onclick="commerceBridgeMarkPicked()" title="실제로 챙긴 주문번호만 기록합니다. 기존 배송지 실재고 최종확정 기능과 별개입니다.">물품 챙김 완료만 기록</button>
-     <button type="button" class="btn gray" id="commerceBridgeRefreshButton" onclick="commerceBridgeCheckProgress(true)">실행 상태 확인 · 새로고침</button>
+     <button type="button" class="btn gray" onclick="commerceBridgeConnect()">서버 연결 · 작업창</button>
+     <button type="button" class="btn gray" onclick="commerceBridgeMarkPicked()" title="실제로 챙긴 주문번호만 기록합니다. 기존 배송지 실재고 최종확정 기능과 별개입니다.">물품 챙김 기록</button>
+     <button type="button" class="btn gray" id="commerceBridgeRefreshButton" onclick="commerceBridgeCheckProgress(true)">상태 새로고침</button>
     </div>
-    <pre id="commerceBridgeProgress" class="commerceBridgeProgress" role="status" aria-live="polite">서버 상태 조회 대기</pre>
+    <details class="commerceCompactDetail commerceRunDetailsV77"><summary>실행 세부 내역</summary><pre id="commerceBridgeProgress" class="commerceBridgeProgress" role="status" aria-live="polite">서버 상태 조회 대기</pre></details>
      <p id="commerceBridgeMessage" role="status" class="commerceAutoPcFeedback">전체 자동 실행 시 서버 연결도 확인합니다.</p>
-    <p id="commerceBridgeServer" role="status" class="help">공통 서버 상태 조회 전</p>
+    <p id="commerceBridgeServer" role="status" class="help">공통 서버 상태 조회 전</p></div>
     <div id="commerceLatestInstaller" style="background:#edf6ff;border:1px solid #b6d5f4;padding:12px;border-radius:10px;margin:10px 0">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px">최신 통합 설치·업데이트 파일</div>
+      <h3>정식 설치본</h3>
       <div id="commerceLatestInstallerVersion" style="font-size:14px;font-weight:800;margin:7px 0">서버 최신 버전 조회 전</div>
       <button type="button" class="btn" id="commerceLatestInstallerDownload" onclick="commerceLatestInstallerDownload()" disabled>최신 통합 설치파일 다운로드</button>
-      <button type="button" class="btn gray" onclick="commerceJournalExport()">전체 88 프로젝트 인수인계 다운로드 (.zip)</button>
-      <p class="help">설치할 때는 통합 설치 ZIP, 새 채팅으로 이동할 때는 전체 88 프로젝트 인수인계 ZIP 하나를 다운로드하세요. 인수인계 ZIP은 설치용이 아닙니다.</p>
+      <button type="button" class="btn gray" onclick="commerceJournalExport()">전체 프로젝트 인수인계 ZIP</button>
+      <p class="help">인수인계 ZIP은 새 채팅용이며 설치용이 아닙니다.</p>
       <p id="commerceLatestInstallerInfo" class="help" style="margin-top:8px">서버에 발행된 ZIP만 다운로드할 수 있습니다. 기존 PC와 새 PC 모두 동일 CMD를 사용합니다.</p>
-      <p id="commerceHandoffFeedback" class="help" role="status" aria-live="polite"></p>
-    </div>
-    <p id="commercePackageStatus" class="help" role="status">서버 보관함 목록 조회 전</p>
+      <p id="commerceHandoffFeedback" class="help" role="status" aria-live="polite"></p><p id="commercePackageStatus" class="help" role="status">서버 보관함 목록 조회 전</p></div></div><div id="commerceAutoScheduleGridV77" class="commerceSettingsGridV77"></div><div class="commerceAdminV77"><h3>상세 관리</h3>
 <details id="commerceCompactDiagnostics" class="commerceCompactDetail" ontoggle="if(this.open)commerceCompactOpen(this,'diagnostic')"><summary>PC 연결·서버 진단</summary><div class="commerceCompactContent">
     <p class="help">지금 PC에 설치된 파란 PREPARE 확장을 대시보드에서 실행합니다. 신규 PC는 확장을 최초 1회 불러오고 이 대시보드를 새로고침하세요. 기존 카페24 주문수집·포장/인쇄·로젠 대조 및 등록 단계를 그대로 사용합니다. 다른 PC에서도 같은 확장을 설치하면 공통 상품규칙·실재고·확정이력을 서버와 동기화합니다.</p>
     <label class="commerceBridgeLabel" for="commerceBridgeExtensionId">파란 PREPARE 확장 ID (새 PC 자동 인식)
@@ -2295,7 +2293,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
    </div>
       <a href="https://chatgpt.com/library/d/6b1823412ca8819196ca1f65a9deeffe" target="_blank" rel="noopener noreferrer" style="font-size:12px">서버 최초 등록 전 · 기존 설치 ZIP 보관함 열기</a>
 </div></details>
-     <button class="btn gray" type="button" onclick="commerceCompactLegacyToggle(this)" aria-expanded="false">이전 백업·대조 자료 열기</button>
+     <button class="btn gray" type="button" onclick="commerceCompactLegacyToggle(this)" aria-expanded="false">이전 백업·대조 자료 열기</button></div>
    </div>
    <div class="card commerceAutoCard" id="commerceAutoCloudCard">
     <div class="commerceAutoCardHead"><h3>웹 대시보드 직접 실행 · 서버 Chrome</h3><span class="commerceAutoTag">확장·PC 프로그램 불필요</span></div>
@@ -19754,7 +19752,7 @@ function commerceBridgeRuntimeLabel(r){
  const shippingRevision=Number(String(enabled[0]?.versionName||'').match(/\bR(\d+)\b/i)?.[1]||0);
  const shippingOK=!!(shipping&&enabled.length===1&&String(enabled[0].version)===String(latest?.shipping_version||enabled[0].version)&&(!legacy||expected<16||shippingRevision===expected));
  let label='실행 중 PREPARE V'+actual;
- if(expectedPrepare)label+=' · '+(mismatch?'최신 V'+expectedPrepare+' 적용 확인 필요':'최신 버전 일치');
+ if(expectedPrepare)label+=' · '+(mismatch?'정식 배포본 V'+expectedPrepare+'와 다름 · 설치 전 확인':'정식 배포본 일치');
  if(shipping)label+='\nSHIPPING: '+(shippingOK?'V'+enabled[0].version+' 활성화 확인':shipping.length?shipping.map(x=>'V'+x.version+' '+(x.enabled?'활성':'비활성')).join(', ')+' · 확인 필요':'등록되지 않음');
  else label+='\nSHIPPING: 이 버전에서는 실행 상태 미확인';
  if(r.shippingError)label+='\nSHIPPING 확인 오류: '+r.shippingError;
@@ -19812,12 +19810,36 @@ async function commerceBridgeMarkPicked(){
  }catch(e){commerceBridgeNotice('물품 챙김 확인창 열기 실패: '+e.message,true);}
 }
 async function commerceBridgeOpen(){try{await commerceBridgeSend('open');commerceBridgeNotice('파란색 PREPARE 작업창을 열었습니다.');}catch(e){commerceBridgeNotice(e.message,true);}}
+function commerceRenderSummaryV77(p,x,err){
+ const write=(id,value,info,kind)=>{const v=$(id),i=$(id==='commerceSummaryTrackingV77'?'commerceSummaryTrackInfoV77':id.replace(/V77$/,'InfoV77'));if(!v)return;v.textContent=value;if(i)i.textContent=info;v.parentElement.dataset.tone=kind||'neutral';};
+ if(!x){
+  write('commerceSummaryWorkV77','확인 필요',err||'공통 서버 연결 확인 전','warning');
+  write('commerceSummaryTrackingV77','확인 필요','추적 상태를 조회하지 못했습니다.','warning');
+ }else{
+  const work=$('commerceSummaryWorkV77'),info=$('commerceSummaryWorkInfoV77');
+  if(work&&info){work.textContent=x.active?'진행 중':'대기 또는 종료';info.textContent=(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+(x.step?' · '+x.step:'')+(x.status?'\n'+x.status:'');work.parentElement.dataset.tone=x.ready?'good':'warning';}
+  const t=x.tracking,track=$('commerceSummaryTrackingV77'),ti=$('commerceSummaryTrackInfoV77');
+  if(track&&ti){track.textContent=t?Number(t.pending||0)+'건':'확인 필요';const next=t&&Number(t.next)>0?new Date(Number(t.next)).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):null;ti.textContent=t?'자동추적 '+(t.enabled?'ON':'OFF')+' · '+(t.armed?'타이머 등록':'타이머 미등록')+(t.running?' · 조회 중':'')+(next?'\n다음 조회 '+next:'')+(t.error?'\n최근 오류: '+t.error:'')+(t.nativeError?'\nWindows 실행 미확인: '+t.nativeError:''):'자동추적 상태 미조회';track.parentElement.dataset.tone=t&&t.enabled&&t.armed&&!t.error&&!t.nativeError?'good':t&&t.enabled?'warning':'neutral';}
+ }
+ const run=$('commerceSummaryRuntimeV77'),ri=$('commerceSummaryRuntimeInfoV77');
+ if(run&&ri){
+  run.textContent=p?.version?'PREPARE V'+p.version:'확인 필요';
+  const shipping=Array.isArray(p?.shipping)?p.shipping.filter(s=>s.enabled):[];
+  const expected=commerceLatestRelease?.prepare_version;
+  const different=!!(p?.version&&expected&&String(p.version)!==String(expected));
+  const reloadWarning=!!(p?.localReload&&p.localReload.state!=='active');
+  const shipOK=shipping.length===1&&(!commerceLatestRelease?.shipping_version||String(shipping[0].version)===String(commerceLatestRelease.shipping_version));
+  ri.textContent=(shipping.length===1?'SHIPPING V'+shipping[0].version:shipping.length>1?'SHIPPING 중복 활성화 확인 필요':'SHIPPING 활성화 미확인')+(p?.shippingError?'\nSHIPPING 확인 오류: '+p.shippingError:'')+(expected&&p?.version?'\n'+(different?'정식 배포본 V'+expected+'와 다름 · 설치 전 확인':'정식 배포본 일치'):'\n정식 배포본 비교 대기')+(reloadWarning?'\n자체 갱신 상태 확인 필요':'');
+  run.parentElement.dataset.tone=p&&!different&&shipOK&&!reloadWarning&&!p.shippingError&&expected?'good':'warning';
+ }
+}
 let commerceBridgeProgressInFlight=false;
 async function commerceBridgeCheckProgress(manual=false){const el=$('commerceBridgeProgress');if(!el||commerceBridgeProgressInFlight)return;
  commerceBridgeProgressInFlight=true;
  const btn=$('commerceBridgeRefreshButton');if(btn&&manual){btn.disabled=true;btn.setAttribute('aria-busy','true');}
- let runtimeLine='',nextText='';
- try{const p=await commerceBridgeSend('ping',{},false);runtimeLine=commerceBridgeRuntimeLabel(p).label+'\n\n';const x=await commerceBridgeSend('status',{},false);nextText=runtimeLine+(x.active?'진행 중':'대기 또는 종료')+' · '+(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+' · '+(x.step||'')+'\n'+x.status;
+ let runtimeLine='',nextText='',p=null;
+ try{p=await commerceBridgeSend('ping',{},false);runtimeLine=commerceBridgeRuntimeLabel(p).label+'\n\n';const x=await commerceBridgeSend('status',{},false);nextText=runtimeLine+(x.active?'진행 중':'대기 또는 종료')+' · '+(x.ready?'공통 자료 연결':'공통 자료 연결 확인 필요')+' · '+(x.step||'')+'\n'+x.status;
+  commerceRenderSummaryV77(p,x,null);
   const t=x.tracking;
   if(t){
    const stamp=n=>Number.isFinite(Number(n))&&Number(n)>0?new Date(Number(n)).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'기록 없음';
@@ -19828,7 +19850,7 @@ async function commerceBridgeCheckProgress(manual=false){const el=$('commerceBri
    if(t.nativeError)nextText+='\nChrome 종료 후 Windows 자동 실행 미확인: '+t.nativeError;
   }else nextText+='\n15분 타이머 실시간 진단은 PREPARE R13부터 표시됩니다.';
  }
- catch(e){nextText=runtimeLine+(runtimeLine?'공통 서버 상태 확인 필요: ':'이 PC 확장 상태 확인 불가: ')+e.message;}
+ catch(e){nextText=runtimeLine+(runtimeLine?'공통 서버 상태 확인 필요: ':'이 PC 확장 상태 확인 불가: ')+e.message;commerceRenderSummaryV77(p,null,nextText);}
  finally{
   if($('commerceBridgeProgress')===el&&nextText&&el.textContent!==nextText)el.textContent=nextText;
   commerceBridgeProgressInFlight=false;
@@ -20062,11 +20084,11 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
   }catch(e){if(n===seq)status('저장 실패: '+e.message+' · 다시 조회하세요');}
  }
  window.mountCommerceTrackingSettingsV57=function(){
-  const root=document.getElementById('commerceAutomationView');if(!root)return;
+  const root=document.getElementById('commerceAutoScheduleGridV77')||document.getElementById('commerceAutomationView');if(!root)return;
   let div=el('');if(!allowedHere()){seq++;row=null;if(div)div.hidden=true;if(statusTimer){clearInterval(statusTimer);statusTimer=null;}return;}
   if(div){div.hidden=false;if(!statusTimer)statusTimer=setInterval(()=>{if(!document.hidden&&!div.hidden&&div.getClientRects().length&&allowedHere())void refreshPC();},30000);void load();return;}
   div=document.createElement('section');div.id=id;div.style.cssText='background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:14px;margin:12px 0';
-  div.innerHTML='<h3 style="margin:0 0 10px">송장 자동추적 설정</h3><div style="padding:9px;background:#fff7ed;border-radius:6px;color:#9a3412;margin-bottom:10px;font-size:13px"><b>PREPARE V0.90.57 이상 필요</b> · 최신 통합 설치 후 공통 서버에 연결하면 설정을 조회합니다. 실제 설정 수신은 아래 PC 보고로 확인하세요. 기존 V0.90.56은 적용되지 않습니다.</div><label><input type="checkbox" id="'+id+'Enabled"> 자동추적 사용</label><div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0"><label>시작 시간 <input id="'+id+'Start" placeholder="09:00" maxlength="5" style="width:85px"></label><label>종료 시간 <input id="'+id+'End" placeholder="18:00" maxlength="5" style="width:85px"></label><label>새로고침 주기 <select id="'+id+'Interval">'+allowed.map(i=>'<option value="'+i+'">'+i+'분</option>').join('')+'</select></label></div><div style="font-size:13px;color:#475569;margin:6px 0">한국시간 · 자동추적 토/일/공휴일 제외 · 주문 준비/이월 공휴일 전체 연동은 별도 검증 중</div><div id="'+id+'Preview" style="font-size:13px;margin:6px 0"></div><div id="'+id+'Status" role="status" style="font-size:13px;margin:8px 0">조회 중</div><div id="'+id+'PC" role="status" style="font-size:13px;padding:8px;margin:8px 0;background:#eff6ff;border-radius:6px">PC 적용 확인 대기</div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>공통 설정 저장</button>';
+  div.innerHTML='<h3>송장 자동추적</h3><details class="commerceSettingsHelpV77"><summary>설정 안내 및 지원 버전</summary><div style="padding:9px;background:#fff7ed;border-radius:6px;color:#9a3412;margin-bottom:10px;font-size:13px"><b>PREPARE V0.90.57 이상 필요</b> · 최신 통합 설치 후 공통 서버에 연결하면 설정을 조회합니다. 실제 설정 수신은 아래 PC 보고로 확인하세요. 기존 V0.90.56은 적용되지 않습니다.</div></details><label><input type="checkbox" id="'+id+'Enabled"> 자동추적 사용</label><div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0"><label>시작 시간 <input id="'+id+'Start" placeholder="09:00" maxlength="5" style="width:85px"></label><label>종료 시간 <input id="'+id+'End" placeholder="18:00" maxlength="5" style="width:85px"></label><label>새로고침 주기 <select id="'+id+'Interval">'+allowed.map(i=>'<option value="'+i+'">'+i+'분</option>').join('')+'</select></label></div><div style="font-size:13px;color:#475569;margin:6px 0">한국시간 · 자동추적 토/일/공휴일 제외 · 주문 준비/이월 공휴일 전체 연동은 별도 검증 중</div><div id="'+id+'Preview" style="font-size:13px;margin:6px 0"></div><div id="'+id+'Status" role="status" style="font-size:13px;margin:8px 0">조회 중</div><div id="'+id+'PC" role="status" style="font-size:13px;padding:8px;margin:8px 0;background:#eff6ff;border-radius:6px">PC 적용 확인 대기</div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>공통 설정 저장</button>';
   root.prepend(div);el('Load').onclick=load;el('Save').onclick=save;for(const suffix of ['Enabled','Start','End','Interval'])el(suffix).onchange=preview;statusTimer=setInterval(()=>{if(!document.hidden&&!div.hidden&&div.getClientRects().length&&allowedHere())void refreshPC();},30000);void load();
  };
 })();
@@ -20129,15 +20151,70 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
   try{const q=await sb.from(table).update({enabled,times,mode,revision:rev+1}).eq('store_id',3).eq('revision',rev).select('revision').maybeSingle();if(n!==seq||!allowed())return;if(q.error||!q.data)throw Error(q.error?.message||'다른 PC에서 변경됨 · 다시 조회 필요');await load();if(saved&&allowed())status('공통 서버 저장 완료 R'+saved.revision+' · 실제 PC 수신 확인 필요');}catch(e){if(n===seq)status('저장 실패: '+e.message+' · 다시 조회하세요');}
  }
  window.mountCommerceReservationV58=function(){
-  const root=document.getElementById('commerceAutomationView');if(!root)return;let div=el('');
+  const root=document.getElementById('commerceAutoScheduleGridV77')||document.getElementById('commerceAutomationView');if(!root)return;let div=el('');
   if(!allowed()){seq++;saved=null;if(div)div.hidden=true;if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}return;}
   if(!div){
    div=document.createElement('section');div.id=id;div.style.cssText='background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:14px;margin:12px 0';
-   div.innerHTML='<h3 style="margin:0 0 10px">전체 자동화 예약 실행</h3><div style="background:#eef5ff;border-radius:6px;padding:9px;color:#1e3a8a;font-size:13px;margin-bottom:10px">PREPARE V0.90.61 이상 설치 필요. 유효한 관리자 로그인과 미저장 변경 없는 PC는 만료된 연결을 안전하게 복구합니다. 다른 PC의 유효한 연결은 가져오지 않습니다. 예약은 한 번만 실행권을 얻고 자동 재시도하지 않습니다. 수동 전체·추가 실행은 그대로 사용하세요. PC 전원 및 Windows 로그인 필요.</div><label><input id="'+id+'Enabled" type="checkbox"> 예약 자동 실행 사용</label><div id="'+id+'Times" style="margin:8px 0"></div><button type="button" id="'+id+'Add">실행 시간 추가</button><div style="margin:10px 0"><label>실행 범위 <select id="'+id+'Mode"><option value="full">첫 예약 전체 / 이후 추가 자동화</option><option value="collect">주문 수집·대조까지만</option></select></label></div><div style="font-size:13px;color:#475569">한국시간 · 월~금 · 공휴일 제외 · 5분 이내에 실행 가능한 PC가 없으면 건너뜀. 인쇄 및 재고 확인창은 기존대로 유지.</div><div id="'+id+'Preview" style="margin:8px 0;font-size:13px"></div><div id="'+id+'Status" role="status" style="margin:8px 0;font-size:13px"></div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>예약 설정 저장</button><div style="background:#eff6ff;padding:9px;border-radius:6px;margin-top:10px;font-size:13px"><div id="'+id+'PC">PC 수신 확인 대기</div><div id="'+id+'Next" style="margin-top:5px"></div></div><h4 style="margin:12px 0 4px">Windows / Chrome 실행 진단</h4><div id="'+id+'Diag" style="font-size:13px;background:#f8fafc;padding:8px;border-radius:6px">진단 수신 대기</div><h4 style="margin:12px 0 4px">최근 예약 실행 기록</h4><div id="'+id+'Runs" style="font-size:13px">조회 중</div>';
+   div.innerHTML='<h3>자동화 예약 실행</h3><details class="commerceSettingsHelpV77"><summary>예약 실행 조건 및 지원 버전</summary><div style="background:#eef5ff;border-radius:6px;padding:9px;color:#1e3a8a;font-size:13px;margin-bottom:10px">PREPARE V0.90.61 이상 설치 필요. 유효한 관리자 로그인과 미저장 변경 없는 PC는 만료된 연결을 안전하게 복구합니다. 다른 PC의 유효한 연결은 가져오지 않습니다. 예약은 한 번만 실행권을 얻고 자동 재시도하지 않습니다. 수동 전체·추가 실행은 그대로 사용하세요. PC 전원 및 Windows 로그인 필요.</div></details><label><input id="'+id+'Enabled" type="checkbox"> 예약 자동 실행 사용</label><div id="'+id+'Times" style="margin:8px 0"></div><button type="button" id="'+id+'Add">실행 시간 추가</button><div style="margin:10px 0"><label>실행 범위 <select id="'+id+'Mode"><option value="full">첫 예약 전체 / 이후 추가 자동화</option><option value="collect">주문 수집·대조까지만</option></select></label></div><div style="font-size:13px;color:#475569">한국시간 · 월~금 · 공휴일 제외 · 5분 이내에 실행 가능한 PC가 없으면 건너뜀. 인쇄 및 재고 확인창은 기존대로 유지.</div><div id="'+id+'Preview" style="margin:8px 0;font-size:13px"></div><div id="'+id+'Status" role="status" style="margin:8px 0;font-size:13px"></div><button type="button" id="'+id+'Load">다시 조회</button> <button type="button" id="'+id+'Save" disabled>예약 설정 저장</button><div style="background:#eff6ff;padding:9px;border-radius:6px;margin-top:10px;font-size:13px"><div id="'+id+'PC">PC 수신 확인 대기</div><div id="'+id+'Next" style="margin-top:5px"></div></div><details class="commerceSettingsHelpV77"><summary>Windows / Chrome 실행 진단</summary><div id="'+id+'Diag" style="font-size:13px;background:#f8fafc;padding:8px;border-radius:6px">진단 수신 대기</div></details><details class="commerceSettingsHelpV77"><summary>최근 예약 실행 기록</summary><div id="'+id+'Runs" style="font-size:13px">조회 중</div></details>';
    const track=document.getElementById('commerceTrackingSettingsV57');if(track&&track.parentNode===root)track.insertAdjacentElement('afterend',div);else root.prepend(div);
    el('Add').onclick=()=>{const a=values();if(a.length>=8)return;let t='15:00';for(let m=0;a.includes(t)&&m<1440;m+=15)t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');setInputs([...a,t]);preview()};el('Enabled').onchange=preview;el('Mode').onchange=preview;el('Save').onclick=save;el('Load').onclick=load;
   }
   div.hidden=false;if(!refreshTimer)refreshTimer=setInterval(()=>{if(!document.hidden&&!div.hidden&&div.getClientRects().length&&allowed())void refreshStatus()},30000);void load();
  };
 })();
-</script></body></html>
+</script><style id="commerceDashboardLayout20261218">
+#commerceAutomationView{max-width:1500px;margin:0 auto;color:#172033}
+#commerceAutomationView .commerceAutoIntro{margin:4px 0 12px}
+#commerceAutomationView .commerceAutoIntro h2{margin:0;font-size:23px;letter-spacing:-.55px}
+#commerceAutomationView>.commerceAutoGrid{display:block}
+#commerceAutomationView #commerceAutoExtensionCard{border:0;background:transparent;padding:0;box-shadow:none;margin:0}
+#commerceAutomationView .commerceAutoSummaryV77{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#commerceAutomationView .commerceSummaryTileV77{border:1px solid #e0e6ee;background:#fff;border-radius:13px;padding:16px 18px;min-width:0;box-shadow:0 2px 6px #1e293b06;border-top:3px solid #cbd5e1;display:flex;flex-direction:column;gap:5px}
+#commerceAutomationView .commerceSummaryTileV77[data-tone="good"]{border-top-color:#139b80}
+#commerceAutomationView .commerceSummaryTileV77[data-tone="warning"]{border-top-color:#d99019}
+#commerceAutomationView .commerceSummaryTileV77>span{font-size:12px;font-weight:750;color:#64748b}
+#commerceAutomationView .commerceSummaryTileV77>strong{font-size:clamp(18px,1.55vw,24px);font-weight:850;letter-spacing:-.6px;line-height:1.33;overflow-wrap:anywhere}
+#commerceAutomationView .commerceSummaryTileV77>small{font-size:12px;line-height:1.6;color:#53647b;white-space:pre-wrap;overflow-wrap:anywhere}
+#commerceAutomationView .commerceAutoMainV77{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch}
+#commerceAutomationView .commerceControlV77,#commerceAutomationView #commerceLatestInstaller,#commerceAutomationView .commerceSettingsGridV77>section,#commerceAutomationView .commerceAdminV77{background:#fff!important;border:1px solid #dce4ee!important;border-radius:13px!important;padding:18px!important;margin:0!important;min-width:0;box-shadow:0 2px 6px #1e293b06}
+#commerceAutomationView #commerceAutoExtensionCard h3{font-size:17px;letter-spacing:-.2px;margin:0 0 12px}
+#commerceAutomationView #commerceAutoExtensionCard .commerceBridgeActions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#commerceAutomationView .commerceBridgeActions .btn{grid-column:span 2;font-size:12px!important;white-space:normal;padding:10px 7px;line-height:1.35}
+#commerceAutomationView .commerceBridgeActions .btn:nth-child(-n+2){grid-column:span 3;min-height:46px;font-size:14px!important;border-radius:9px}
+#commerceAutomationView .commerceBridgeActions .btn:nth-child(2){background:#edf2ff;color:#2448b9;border:1px solid #c7d4ff}
+#commerceAutomationView .commerceBridgeActions .btn.gray{background:#f5f7fa;color:#334155;border:1px solid #e1e6ed;border-radius:8px}
+#commerceAutomationView #commerceBridgeMessage{font-size:12px;line-height:1.5;padding:8px 10px!important;overflow-wrap:anywhere}
+#commerceAutomationView #commerceBridgeServer{font-size:11px;line-height:1.5;margin:8px 0 0;color:#53647b;overflow-wrap:anywhere}
+#commerceAutomationView .commerceRunDetailsV77{margin:8px 0!important}
+#commerceAutomationView .commerceRunDetailsV77>summary{padding:9px 11px!important}
+#commerceAutomationView #commerceBridgeProgress{max-height:320px!important;margin:0!important;border:0;border-radius:0 0 10px 10px}
+#commerceAutomationView #commerceLatestInstaller{background:linear-gradient(145deg,#fff,#f2f7ff)!important;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#commerceAutomationView #commerceLatestInstaller h3{margin:0!important}
+#commerceAutomationView #commerceLatestInstallerVersion{font-size:15px!important;letter-spacing:-.3px;line-height:1.55;margin:0 0 2px!important;overflow-wrap:anywhere}
+#commerceAutomationView #commerceLatestInstaller .btn{width:100%;min-height:42px;font-size:13px;white-space:normal;margin:0}
+#commerceAutomationView #commerceLatestInstaller .btn.gray{background:#fff;border:1px solid #d2dce9;color:#334155}
+#commerceAutomationView #commerceLatestInstaller .help{margin:0!important;line-height:1.5;overflow-wrap:anywhere;font-size:11px}
+#commerceAutomationView #commerceLatestInstaller .help:empty{display:none}
+#commerceAutomationView .commerceSettingsGridV77{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;margin-bottom:14px}
+#commerceAutomationView #commerceReservationV58{order:0}
+#commerceAutomationView #commerceTrackingSettingsV57{order:1}
+#commerceAutomationView .commerceSettingsGridV77>section[hidden]{display:none!important}
+#commerceAutomationView .commerceSettingsGridV77>section h3{margin:0 0 9px!important}
+#commerceAutomationView .commerceSettingsGridV77>section>label{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}
+#commerceAutomationView .commerceSettingsGridV77 input[type=checkbox]{accent-color:#315efb;width:17px;height:17px}
+#commerceAutomationView .commerceSettingsGridV77 input:not([type=checkbox]),#commerceAutomationView .commerceSettingsGridV77 select{border:1px solid #cfd8e5;border-radius:7px;background:#fff;padding:7px 9px;min-height:36px;color:#172033;max-width:100%}
+#commerceAutomationView .commerceSettingsGridV77 button{border:1px solid #d5deea;border-radius:7px;background:#fff;padding:7px 10px;font-weight:700;font-size:12px;cursor:pointer;color:#334155;min-height:34px}
+#commerceAutomationView .commerceSettingsGridV77 button:disabled{opacity:.45;cursor:not-allowed}
+#commerceAutomationView #commerceReservationV58Save,#commerceAutomationView #commerceTrackingSettingsV57Save{background:#315efb;color:white;border-color:#315efb}
+#commerceAutomationView .commerceSettingsHelpV77{border-top:1px solid #e6ebf2;margin:9px 0 0;padding-top:7px;font-size:12px;color:#526278}
+#commerceAutomationView .commerceSettingsHelpV77 summary{cursor:pointer;font-weight:650;padding:4px 0 6px}
+#commerceAutomationView .commerceSettingsHelpV77:first-of-type{border:0;margin:0 0 8px;padding:0}
+#commerceAutomationView #commerceReservationV58Next{font-weight:700;color:#23478a}
+#commerceAutomationView .commerceAdminV77{margin-bottom:14px!important}
+#commerceAutomationView .commerceAdminV77>.commerceCompactDetail{margin:6px 0!important}
+#commerceAutomationView .commerceAdminV77>.commerceCompactDetail>summary{padding:11px 13px!important}
+#commerceAutomationView .commerceAdminV77>.btn{margin-top:5px}
+#commerceAutomationView button:focus-visible,#commerceAutomationView summary:focus-visible{outline:3px solid #80a2ff;outline-offset:2px}
+@media(max-width:1050px){#commerceAutomationView .commerceAutoMainV77{grid-template-columns:1fr}#commerceAutomationView .commerceSettingsGridV77{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){#commerceAutomationView .commerceAutoSummaryV77{grid-template-columns:1fr;gap:8px}#commerceAutomationView .commerceSummaryTileV77{padding:12px 14px}#commerceAutomationView .commerceSettingsGridV77{grid-template-columns:1fr}#commerceAutomationView .commerceAutoMainV77{gap:10px}#commerceAutomationView .commerceControlV77,#commerceAutomationView #commerceLatestInstaller,#commerceAutomationView .commerceSettingsGridV77>section,#commerceAutomationView .commerceAdminV77{padding:13px!important}#commerceAutomationView .commerceBridgeActions .btn{grid-column:span 3}#commerceAutomationView .commerceBridgeActions .btn:last-child{grid-column:span 6}}
+</style></body></html>
