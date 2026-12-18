@@ -20492,7 +20492,7 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
 #msGridV8>*{min-width:0;min-height:0;border:0;border-right:1px solid #e2e9e2;border-bottom:1px solid #e2e9e2;text-align:center}
 #msGridV8 .msWeek{display:grid;place-items:center;background:#e9eee8;font-size:11px}
 #msGridV8 .msDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;color:#2a3e30;padding:2px;font:inherit;min-height:0}
-#msGridV8 .msDay.msSat,#msGridV8 .msDay.msSun{background:#fff1f2;color:#a4323d}
+#msGridV8 .msDay.msSat:where(:not([aria-current="date"])),#msGridV8 .msDay.msSun:where(:not([aria-current="date"])){background:#fff1f2;color:#a4323d}
 #msGridV8 .msWeek.msSat,#msGridV8 .msWeek.msSun{background:#ffeaeb;color:#a4323d}
 #msGridV8 .msSun,#msGridV8 .msHoliday{background:#fff0ed;color:#9a3029}
 #msGridV8 .msDate{height:21px;min-width:21px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:750}
