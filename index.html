@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_14</title>
-<meta name="dashboard-build-version" content="2026.12.19_14">
+<title>직원관리 대시보드 2026.12.19_15</title>
+<meta name="dashboard-build-version" content="2026.12.19_15">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2399,7 +2399,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_14</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_15</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -5083,6 +5083,13 @@ const KR_HOLIDAY_OFFICIAL_2026=[
  {holiday_date:'2026-10-09',name:'한글날'},
  {holiday_date:'2026-12-25',name:'기독탄신일'}
 ].map(x=>({...x,id:`official-${x.holiday_date}`,auto:true,official:true}));
+// 2027년 월력요항의 설 연휴 및 대체공휴일.
+const KR_SEOLLAL_OFFICIAL_2027=[
+ {holiday_date:'2027-02-06',name:'설날 연휴'},
+ {holiday_date:'2027-02-07',name:'설날'},
+ {holiday_date:'2027-02-08',name:'설날 연휴'},
+ {holiday_date:'2027-02-09',name:'대체공휴일(설날)',is_substitute:true}
+].map(x=>({...x,id:`official-${x.holiday_date}`,auto:true,official:true}));
 let holidayYearData={};
 
 function setHolidayState(text,type=''){
@@ -5131,6 +5138,7 @@ async function fetchAutoHolidayYear(y,force=false){
    // 공식자료가 API보다 우선하며 원 공휴일 + 대체공휴일 모두 보장.
    KR_HOLIDAY_OFFICIAL_2026.forEach(h=>map.set(h.holiday_date,h));
  }
+ if(y===2027)KR_SEOLLAL_OFFICIAL_2027.forEach(h=>map.set(h.holiday_date,h));
  return [...map.values()].sort((a,b)=>a.holiday_date.localeCompare(b.holiday_date));
 }
 async function loadHolidayYear(y,force=false){
