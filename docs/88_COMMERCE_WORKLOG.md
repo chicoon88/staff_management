@@ -570,3 +570,8 @@
 - 기존 Library 원본 및 디스크 SHA 89f245ca31e66b1df71c8d03e65faa72f8b4da689962830ba47272f8675c342d, 427554 bytes, 원본 field test ZIP 바이트 그대로 정식 다운로드 파일명 88_COMMERCE_UNIFIED_PREPARE09076_SHIPPING04612.zip. 파일 64 entries/59 checksums, installer script와 SHIPPING 15파일 0.90.70 원본 동일. 이전 발행용 도구의 동적 설치 스크립트 hash pin이 이전판이므로 운영 0.90.70과 실제 동일한 스크립트 hash를 검증기 세션에 추가해 검증(패키지 변경 없음). Supabase 기존 private payload/발행 테이블 단일 guarded transaction, 이전 0.90.70 보존, 서버 저장 bytes 427554 및 SHA 정확히 일치 확인. 실제 Edge fallback source에서 같은 비공개 payload·발행 목록·SHA를 확인하는 다운로드 경로 확인. 사용자 PC 실제 브라우저 다운로드는 별도 검증. V76 현장 전체 자동화 완료로 단정하지 않음.
 - 대시보드 2026.12.18_2: 자동화 화면에서만 월선택/일반 88커머스 배너 숨김. 단일 상태·실행 패널, 실제 작업/추적/PC 버전 요약, 핵심 버튼 한 줄, 저장된 예약·추적 설정 요약 및 설정/기록 접기, 파일 다운로드 가로 한 줄, 관리/진단/개발 기록 단일 접기. 정상 발행 조회 완료 반복 문구 숨김, 오류는 계속 표시. 타 모듈과 기존 업무 동작, 운영 주문/실재고/송장/설정, 서버 DB 구조 및 확장 payload 변형 없음. 저장 시 기존 CAS revision, 승인 게이트, 조회/타이머 유지.
 - 검증: node 전체 inline JS, DOM 기존 IDs/onclick/onchange/ontoggle 보존, 실제 동적 설정 mount/load/save 모의 DOM+DB(CAS rev16/7, 예약 추가·추적 주기 변경), 실제 runtime 일치·연결 오류 요약, 두 동적 설정 폼의 닫힌 details 및 외부 요약 구조 passed. 실제 운영 로그인 화면은 browser에서 2026.12.18_1 관측, 인증 없고 로컬 Chromium 바이너리가 없어 2026.12.18_2 로그인 후 실제 화면 렌더링 미확인. UI commit db3ae427bc09c674ebb72d5734187b608d5de57e. 현장 테스트 및 사용자 PC 실제 다운로드 여부는 별도 기록.
+
+## 2026-12-18 — 자동 추적 직후 로젠 브라우저 이탈 경고 현장 보고
+- 현장: V0.90.76 / SHIPPING V0.46.12에서 자동 조회 후 Chrome 사이트 이탈 보호창. 실제 공개 배포 ZIP의 tracking.js 확인: 자체 생성한 로젠 main URL 탭을 결과 처리/최종 저장 후 chrome.tabs.remove 호출. 기존 V0.90.70 동일; 활성/사용자 편집 여부 확인 없음. 기존 탭은 정리 대상으로 등록하지 않음. 현장 호출 및 종료 여부 미확인.
+- 조회 시작/직전 확인 필요 결과 서버 보고 존재, 해당 회차 최종 보고 미확인. 강제 나가기 승인하지 말고 취소, 조회 전용 탭을 재사용하도록 수정 제안. 사용자 승인 및 Windows/Chrome 현장 검증 대기. 코드 및 운영 데이터 변경 없음.
+- 서버 journal 기록 확인. 문서 기록만 갱신; 신규 설치본 미배포.
