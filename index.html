@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.18_7</title>
-<meta name="dashboard-build-version" content="2026.12.18_7">
+<title>직원관리 대시보드 2026.12.19_1</title>
+<meta name="dashboard-build-version" content="2026.12.19_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2184,7 +2184,7 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.18_7</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_1</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -2559,7 +2559,12 @@ body.commerceStoreMode .mobileNav .nav[data-page]{display:none!important}
  </div>
 </section>
 
-<section id="schedulePage" class="page">
+<section id="schedulePage" class="page"><button type="button" class="btn small" id="mobileScheduleOpenV8">모바일 달력 열기</button>
+<div id="mobileScheduleV8" data-open="true" aria-label="직원별 월간 스케줄">
+<div class="msRow"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msBackV8">메뉴로</button></div>
+<div class="msRow"><span id="msStoreV8"></span><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
+<div class="msRow"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
+<div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div>
  <div class="row">
   <div><h1 class="title">스케줄 관리</h1><div class="sub">주간 편성에서 월~일 기준으로 근무시간을 맞추고, 월간표에서는 한 달 전체를 확인합니다. 두 화면은 같은 스케줄 데이터를 사용합니다.</div></div>
   <div class="toolbar">
@@ -6390,10 +6395,10 @@ window.addEventListener('pagehide',()=>{keepalivePageLeft()});
 window.addEventListener('pageshow',()=>{if(currentSessionUser&&accessSessionTableAvailable===true)touchAccessSession(false)});
 window.addEventListener('beforeunload',()=>{commitVisibleScheduleEdits();if(scheduleSaveQueue.size)flushScheduleQueue()});
 function mins(t){if(!t)return null;let [h,m]=t.slice(0,5).split(':').map(Number);return h*60+m}function hoursBetween(a,b,br){let x=mins(a),y=mins(b);if(x==null||y==null)return 0;if(y<x)y+=1440;return Math.max(0,(y-x-Number(br||0))/60)}
-function openShift(id,date){
+function openShift(id,date,mobileAnchor=null){
  if(!requireEmployeeScheduleDay(id,date))return;
  const e=allEmployees().find(x=>Number(x.id)===Number(id));if(!e)return;
- const anchor=[...document.querySelectorAll('#schedulePage input[data-emp][data-date]')].find(el=>Number(el.dataset.emp)===Number(id)&&el.dataset.date===date&&!el.disabled&&el.getClientRects().length);if(!anchor)return;
+ const anchor=mobileAnchor||[...document.querySelectorAll('#schedulePage input[data-emp][data-date]')].find(el=>Number(el.dataset.emp)===Number(id)&&el.dataset.date===date&&!el.disabled&&el.getClientRects().length);if(!anchor)return;
  closeScheduleReasonInline();hideScheduleReasonTip();
  const cond=workConditionForDate(e,date),rule=conditionTimesForDate(cond,date),s=sched(e,date)||{},base=Number(rule.daily_hours||cond.daily_hours||8),normal=Number(conditionWorkedDayHours(cond,date)||base),code=String(s.work_code||''),status=({'연':'leave','반':'half_leave','병':'sick','결':'absence','법':'deemed','예':'reserve','상':'ceremony_death','경':'ceremony_marriage','0':'off'})[code]||'work';
  const start=String(s.start_time||rule.start||'').slice(0,5),br=s.start_time&&s.end_time?Number(s.break_minutes??rule.break_minutes??60):Number(rule.break_minutes??60);
@@ -20233,4 +20238,111 @@ async function saveOwnerScheduleV2(id,on,input){if(!isAppAdmin())return;let e=fi
 #commerceAutomationView button:focus-visible,#commerceAutomationView summary:focus-visible{outline:3px solid #80a2ff;outline-offset:2px}
 @media(max-width:1100px){#commerceAutomationView #commerceAutoExtensionCard .commerceBridgeActions{grid-template-columns:repeat(6,minmax(0,1fr))}#commerceAutomationView .commerceBridgeActions .btn:nth-child(-n+2){grid-column:span 3}#commerceAutomationView .commerceBridgeActions .btn:nth-child(n+3){grid-column:span 2}#commerceAutomationView #commerceLatestInstaller{grid-template-columns:1fr}#commerceAutomationView .commerceInstallerActionsV78{justify-content:flex-start}}
 @media(max-width:720px){#commerceAutomationView{padding:4px 0 14px}#commerceAutomationView .commerceAutoIntro h2{font-size:22px}#commerceAutomationView .commerceAutoIntro>div{gap:3px 8px}#commerceAutomationView .commerceAutoSummaryV77{grid-template-columns:1fr;gap:11px;padding-bottom:14px}#commerceAutomationView .commerceSummaryTileV77{padding:10px 0 0;border-left:0;border-top:1px solid #e5eaf1}#commerceAutomationView .commerceSummaryTileV77:first-child{padding-top:0;border-top:0}#commerceAutomationView .commerceSettingsGridV77{grid-template-columns:1fr;gap:10px}#commerceAutomationView #commerceAutoExtensionCard{gap:10px}#commerceAutomationView .commerceControlV77,#commerceAutomationView .commerceSettingsGridV77>section,#commerceAutomationView #commerceLatestInstaller,#commerceAutomationView .commerceAdminV77{padding:14px!important}#commerceAutomationView .commerceInstallerActionsV78{display:grid;grid-template-columns:1fr 1fr}#commerceAutomationView #commerceLatestInstaller .btn{width:100%;padding:9px 5px}}
-</style></body></html>
+</style>
+<style>
+#mobileScheduleV8,#mobileScheduleOpenV8{display:none}
+@media screen and (max-width:640px){
+#schedulePage.active #mobileScheduleOpenV8{display:inline-flex}
+#schedulePage.active #mobileScheduleV8[data-open="true"]{position:fixed;inset:0;z-index:490;display:flex;flex-direction:column;gap:8px;height:100dvh;background:#f6f7f2;color:#20372c;padding:calc(10px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+body:has(#schedulePage.active #mobileScheduleV8[data-open="true"]){overflow:hidden!important}
+#mobileScheduleV8 .msRow{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none}
+#mobileScheduleV8 .msTitle{font-size:20px;font-weight:850}
+#mobileScheduleV8 select,#mobileScheduleV8 .msRow button{min-height:36px;border:1px solid #cad7ce;border-radius:8px;background:white;color:#20372c;padding:4px 8px;font:inherit}
+#mobileScheduleV8 #msGridV8{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:24px repeat(var(--weeks,6),minmax(0,1fr));border:1px solid #d2dbd2;border-radius:12px;overflow:hidden;background:#fff}
+#msGridV8>*{min-width:0;min-height:0;border:0;border-right:1px solid #e2e9e2;border-bottom:1px solid #e2e9e2;text-align:center}
+#msGridV8 .msWeek{display:grid;place-items:center;background:#e9eee8;font-size:11px}
+#msGridV8 .msDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;color:#2a3e30;padding:2px;font:inherit;min-height:0}
+#msGridV8 .msSat{background:#eef5fc;color:#285981}
+#msGridV8 .msSun,#msGridV8 .msHoliday{background:#fff0ed;color:#9a3029}
+#msGridV8 .msDate{height:21px;min-width:21px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:750}
+#msGridV8 [aria-current="date"] .msDate{background:#214e3a;color:white;outline:1px solid #214e3a;outline-offset:2px}
+#msGridV8 .msValue{font-size:17px;line-height:1;font-weight:850;color:#234d38;white-space:nowrap;letter-spacing:-.06em}
+#msGridV8 .msValue small{font-size:9px;font-weight:650;margin-left:1px}
+#msGridV8 .msLeave{color:#825018}#msGridV8 .msException{color:#a34338}
+#msGridV8 .msHolidayName{font-size:9px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msGridV8 .msDay:disabled{opacity:.76}
+#msStatusV8{font-size:11px;color:#526658;min-height:15px}
+#scheduleReasonPopover.mobileShiftV8{inset:auto 0 0!important;width:min(100%,480px)!important;margin:auto;max-height:88dvh;border-radius:16px 16px 0 0;padding:11px 12px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -6px 32px #142a2555}
+.mobileShiftV8 .shiftTotalsV4{display:none}
+.mobileShiftV8 .srpGrid{gap:5px}
+.mobileShiftV8 .srpGrid input,.mobileShiftV8 .srpGrid select,.mobileShiftV8 .srpGrid textarea{padding:4px!important;min-width:0;width:100%;box-sizing:border-box}
+.mobileShiftV8 .msAdjust{display:flex;gap:4px}
+.mobileShiftV8 .msAdjust button{flex:1;border:1px solid #d5ded6;background:#eef2ec;border-radius:6px;min-height:29px;color:#214e3a}
+.mobileShiftV8 .msNet{font-weight:800;margin:6px 0;color:#214e3a}
+}
+</style><script>
+
+(() => {
+ const phone=matchMedia('(max-width:640px)'), host=$('mobileScheduleV8'), pick=$('msEmployeeV8'),grid=$('msGridV8');
+ const specials={'0':'휴','연':'연','반':'반','병':'병','결':'결','법':'법','예':'예','상':'상','경':'경'};
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+ const round=h=>Math.round(h*100)/100;
+ function show(){
+  if(!phone.matches||!host||$('scheduleReasonPopover')?.classList.contains('mobileShiftV8'))return;
+  const r=monthRange();
+  if(!r.m||!Number.isInteger(r.days))return;
+  const list=monthlyScheduleEmployees(r.m), old=pick.value;
+  pick.replaceChildren(...list.map(e=>new Option(e.name,e.id)));
+  if(list.some(e=>String(e.id)===old))pick.value=old;
+  const e=list.find(x=>String(x.id)===pick.value), offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
+  $('msStoreV8').textContent=stores.find(x=>Number(x.id)===Number(storeId()))?.name||'';
+  $('msMonthV8').textContent=r.y+'년 '+r.mo+'월';
+  $('msStatusV8').textContent=!e?'표시할 직원이 없습니다.':isScheduleMonthLocked(r.m)&&!isAppAdmin()?'마감월 · 조회만 가능':canEditModule('schedule')?'날짜를 눌러 수정':'조회 전용';
+  grid.style.setProperty('--weeks',weeks);grid.replaceChildren();
+  for(const [i,name] of [...'일월화수목금토'].entries()){
+   const h=document.createElement('span');h.className='msWeek '+(i===0?'msSun':i===6?'msSat':'');h.textContent=name;grid.append(h);
+  }
+  const now=today();
+  for(let i=0;i<weeks*7;i++){
+   const d=i-offset+1;
+   if(d<1||d>r.days){grid.append(document.createElement('span'));continue;}
+   const date=r.m+'-'+String(d).padStart(2,'0'), hol=holidayFor(date), row=e?sched(e,date):null, code=String(row?.work_code??'');
+   const btn=document.createElement('button');btn.type='button';btn.className='msDay '+(hol?'msHoliday':i%7===0?'msSun':i%7===6?'msSat':'');
+   if(date===now)btn.setAttribute('aria-current','date');
+   const dn=document.createElement('span');dn.className='msDate';dn.textContent=d;btn.append(dn);
+   const value=document.createElement('span');
+   const numeric=code!==''&&code!=='0'&&Number.isFinite(Number(code));
+   value.className='msValue '+(['연','반'].includes(code)?'msLeave':['병','결'].includes(code)?'msException':'');
+   const net=numeric&&row.start_time&&row.end_time?round(hoursBetween(row.start_time,row.end_time,row.break_minutes)):numeric?round(Number(row.worked_hours??code)):null;
+   value.textContent=numeric?String(net):(specials[code]||code||'·');
+   if(numeric){const unit=document.createElement('small');unit.textContent='h';value.append(unit)}
+   btn.append(value);
+   if(hol){const label=document.createElement('span');label.className='msHolidayName';label.textContent=hol.name||'공휴일';btn.append(label)}
+   btn.setAttribute('aria-label',date+' '+(hol?.name||'')+' '+value.textContent+(date===now?' 오늘':''));
+   btn.disabled=!e||!canEditEmployeeScheduleDay(e.id,date);
+   btn.onclick=()=>edit(e,date,btn);
+   grid.append(btn);
+  }
+ }
+ function edit(e,date,anchor){
+  openShift(e.id,date,anchor);
+  const ed=$('scheduleReasonPopover');if(!ed||activeScheduleReasonEditor?.anchor!==anchor)return;
+  ed.classList.add('mobileShiftV8');
+  const net=document.createElement('div');net.className='msNet';net.setAttribute('aria-live','polite');
+  ed.querySelector('.srpGrid').after(net);
+  const format=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const update=()=>{
+   const st=$('mCode').value, timing=['work','half_leave','leave','sick','absence','deemed'].includes(st);
+   for(const id of ['mStart','mEnd','mBreak'])$(id).parentElement.hidden=!timing;
+   net.textContent=st==='work'?'실근무 '+round(hoursBetween($('mStart').value,$('mEnd').value,Number($('mBreak').value||0)))+'시간':st==='half_leave'?'반차 실근무 '+Number($('mHalfWorked').value||0)+'시간':'';
+  };
+  for(const [id,step] of [['mStart',15],['mEnd',15],['mBreak',5]]){
+   const input=$(id),bar=document.createElement('span');bar.className='msAdjust';
+   for(const dir of [-1,1]){
+    const b=document.createElement('button');b.type='button';b.textContent=(dir<0?'−':'+')+step;
+    b.setAttribute('aria-label',input.parentElement.firstChild.textContent.trim()+' '+b.textContent+'분');
+    b.onclick=()=>{input.value=id==='mBreak'?String(Math.min(1439,Math.max(0,Number(input.value||0)+dir*step))):format(((mins(input.value)??0)+dir*step+1440)%1440);input.dispatchEvent(new Event('input',{bubbles:true}));};bar.append(b);
+   }
+   input.after(bar);
+  }
+  ed.addEventListener('input',update);ed.addEventListener('change',update);update();
+ }
+ const oldRender=renderSchedule;renderSchedule=function(...args){const result=oldRender.apply(this,args);show();return result};
+ const oldSave=saveShiftDetail;saveShiftDetail=async function(...args){const isMobile=$('scheduleReasonPopover')?.classList.contains('mobileShiftV8');const result=await oldSave.apply(this,args);if(isMobile&&!$('scheduleReasonPopover'))show();return result};
+ pick.addEventListener('change',()=>{closeScheduleReasonInline();show()});
+ $('msBackV8').onclick=()=>{closeScheduleReasonInline();host.dataset.open='false'};
+ $('mobileScheduleOpenV8').onclick=()=>{host.dataset.open='true';show()};
+ for(const [id,delta] of [['msPrevV8',-1],['msNextV8',1]])$(id).onclick=async()=>{const select=$('monthSelect');if(select.disabled)return;closeScheduleReasonInline();const r=monthRange(),d=new Date(r.y,r.mo-1+delta,1);select.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');await switchMonth();show()};
+ phone.addEventListener('change',show);
+})();
+</script></body></html>
