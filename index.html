@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_17</title>
-<meta name="dashboard-build-version" content="2026.12.19_17">
+<title>직원관리 대시보드 2026.12.19_18</title>
+<meta name="dashboard-build-version" content="2026.12.19_18">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2379,6 +2379,31 @@ td,th{border-right-color:#e6ebe5}
  #scheduleReasonPopover.mobileShiftV8 .srpActions .btn{min-height:44px}
 }
 </style>
+<style id="mobileEmployeeDialogActions">
+.employeeDialogHeader,.employeeDialogBody{display:contents}
+.employeeDialogTopActions{display:none}
+@media screen and (max-width:640px){
+ .modalBack:has(>#modalBox.employeeEditModal){
+  align-items:center!important;
+  padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))!important
+ }
+ #modalBox.employeeEditModal{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+  padding:0!important
+ }
+ #modalBox.employeeEditModal .employeeDialogHeader{
+  display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;border-bottom:1px solid var(--line);background:#fff
+ }
+ #modalBox.employeeEditModal .employeeDialogHeader h2{margin:0;font-size:18px}
+ #modalBox.employeeEditModal .employeeDialogTopActions{display:flex;gap:6px}
+ #modalBox.employeeEditModal .employeeDialogTopActions button{min-height:44px;white-space:nowrap}
+ #modalBox.employeeEditModal .employeeDialogBody{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
+ #modalBox.employeeEditModal .employeeDialogBody>.help:first-child{display:none}
+ #modalBox.employeeEditModal .modalActions{position:static;flex:none;margin:0;padding:8px 12px}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2482,7 +2507,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_17</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_18</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
@@ -8526,7 +8551,7 @@ async function openEmployee(id,isRetired=false){
  let currentCond=workConditionForDate(e,isoToday());
  let birthCompact=employeeBirthDate(e).replace(/-/g,'');
  let checks=[0,1,2,3,4,5,6].map(d=>`<label><input type="checkbox" class="wd" value="${d}" ${id&&normalizedWorkDays(currentCond.work_days).includes(d)?'checked':''}><span>${'일월화수목금토'[d]}</span></label>`).join('');
- modal(`<h2>${id?'직원 수정':'직원 추가'}</h2><div class="help" style="margin:-4px 0 10px">입력 중 바깥을 클릭해도 창이 닫히지 않습니다. 저장 또는 취소 버튼으로 닫으세요.</div><div class="formgrid">
+ modal(`<div class="employeeDialogHeader"><h2>${id?'직원 수정':'직원 추가'}</h2><div class="employeeDialogTopActions"><button type="button" class="btn gray" onclick="closeModal()">닫기</button><button type="button" class="btn" onclick="$('employeeDialogSave').click()">저장</button></div></div><div class="employeeDialogBody"><div class="help" style="margin:-4px 0 10px">입력 중 바깥을 클릭해도 창이 닫히지 않습니다. 저장 또는 취소 버튼으로 닫으세요.</div><div class="formgrid">
  <h3 class="employeeMobileGroup">기본 정보</h3>
  <div class="field"><label>이름</label><input id="eName" value="${esc(e.name||'')}"></div>
  <div class="field"><label>주민등록번호</label><input id="eResident" value="${esc(e.resident_number||'')}" placeholder="예: 900101-1234567" autocomplete="off" oninput="syncEmployeeBirthFromResident()"></div>
@@ -8557,7 +8582,7 @@ async function openEmployee(id,isRetired=false){
  </div>
  <div style="margin-top:12px"><b style="font-size:12px">기본근무 채우기용 패턴 (선택사항)</b><div class="employeeWorkDayPattern">${checks}</div></div>
  <div class="help" style="margin-top:10px"><b>직책과 업무를 구분해서 입력하세요.</b> 예: 직책=과장 / 업무=매장관리·조제·전산 등<br><b>이 화면의 모든 항목은 수기로 수정 후 저장할 수 있습니다.</b><br><b>퇴사자의 퇴사일을 비워 저장하면 기존 입사일·연번을 유지한 채 재직자로 복귀합니다.</b> 실제 퇴사 후 다시 입사한 경우에는 퇴사자 목록의 “재입사”를 사용하세요.<br>실제 근무요일이 매주 바뀌는 스케줄근무라면 위 요일은 비워두셔도 됩니다. 이 항목은 “기본근무 채우기”를 빠르게 사용할 때만 참고합니다.<br>연차 기본값: 주5일은 월 +8h / 하루 -8h, 주4일은 주32h 소정 기준 월 +7h / 하루 -7h.</div>
- <div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" onclick="saveEmployee(${id||'null'})">저장</button></div>`);
+ </div><div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" id="employeeDialogSave" onclick="saveEmployee(${id||'null'})">저장</button></div>`);
  $('modalBox')?.classList.add('employeeEditModal');
  $('eType').value=workType(e);$('ePay').value=e.pay_type||'monthly';$('ePayDay').value=payDayRule(e);
 }
