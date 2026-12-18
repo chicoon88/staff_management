@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.19_5</title>
-<meta name="dashboard-build-version" content="2026.12.19_5">
+<title>직원관리 대시보드 2026.12.19_6</title>
+<meta name="dashboard-build-version" content="2026.12.19_6">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2127,6 +2127,19 @@ td,th{border-right-color:#e6ebe5}
 }
 }
 </style>
+<style id="mobileScheduleLayout">
+@media screen and (max-width:640px){
+  #mobileScheduleV8 .msRow.msHeading{justify-content:flex-start;gap:10px}
+  #mobileScheduleV8 .msHeading .msTitle{font-size:19px}
+  #mobileScheduleV8 #msMenuV11{min-height:44px;background:#e6efe7;padding-inline:11px}
+  #mobileScheduleV8 .msRow.msFilters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:6px}
+  #mobileScheduleV8 .msFilters select{width:100%;min-width:0;min-height:44px;font-size:16px;text-overflow:ellipsis}
+  #mobileScheduleV8 .msFilters:has(#msEmployeeV8[hidden]){grid-template-columns:minmax(0,1fr)}
+  #mobileScheduleV8 .msRow.msMonthControls{justify-content:center;gap:4px}
+  #mobileScheduleV8 #msMonthV8{min-width:126px;text-align:center;white-space:nowrap}
+  #mobileScheduleV8 .msMonthControls #msPrevV8,#mobileScheduleV8 .msMonthControls #msNextV8{width:60px;min-width:60px;min-height:44px;background:#e6efe7;color:#214e3a}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2134,9 +2147,9 @@ td,th{border-right-color:#e6ebe5}
 </section>
 
 <section id="app" class="app hidden"><div id="mobileScheduleV8" data-open="true" aria-label="직원별 월간 스케줄">
-<div class="msRow"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
-<div class="msRow"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
-<div class="msRow"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
+<div class="msRow msHeading"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
+<div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
+<div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
 <div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
 <header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div></header>
 <div id="storeMemoNotice" class="storeMemoNotice" style="display:none" role="status" aria-live="polite"></div>
@@ -2225,7 +2238,7 @@ td,th{border-right-color:#e6ebe5}
 
 
  <section id="commerceAutomationView" class="commerceView hidden" aria-labelledby="commerceAutoTitle">
-   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_5</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
+   <header class="commerceAutoIntro"><div><h2 id="commerceAutoTitle">배송 자동화</h2><span class="commerceWebVersionV78" data-dashboard-version="true">버전 2026.12.19_6</span></div><span class="commerceAutoBusinessV78">88커머스</span></header>
   <div class="commerceAutoGrid">
    <div class="card commerceAutoCard" id="commerceAutoExtensionCard">
      <div class="commerceControlV77"><div class="commerceAutoSummaryV77" aria-label="현재 자동화 상태" aria-live="polite"><div class="commerceSummaryTileV77"><span>현재 작업</span><strong id="commerceSummaryWorkV77">조회 중</strong><small id="commerceSummaryWorkInfoV77">공통 서버 연결 확인 중</small></div><div class="commerceSummaryTileV77"><span>이 PC 실행 버전</span><strong id="commerceSummaryRuntimeV77">조회 중</strong><small id="commerceSummaryRuntimeInfoV77">확장 및 정식 배포본 확인 중</small></div></div>
