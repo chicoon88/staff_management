@@ -580,3 +580,7 @@
 - 요청: 자동 조회 종료 뒤 Chrome 사이트 이탈 경고 수정 후 배포. 기준 서버 V0.90.76의 exact ZIP, tracking.js 자체 생성 로젠 탭 종료 제거. 기존 탭 재사용, 없는 경우만 새 탭 생성. 보호창 강제 처리 없음. 성공/실패 시 탭 유지. 주문·재고·예약·SHIPPING 코드 변경 없음.
 - 검증: V76 모의 탭 닫기 재현; 실제 수정 함수 반복 조회, 기존 탭, 조회 실패, 저장 실패, 출력완료→SHIPPING 테스트 통과; 예약 보호 8 시나리오, FIFO 13 assertions, RPC ACK 15 시나리오 및 전체 JS 구문, ZIP CRC/checksums 통과. 설치 스크립트/SHIPPING 전체 동일.
 - 14:41 KST private server full installer published. Independent server byte count and hash match the candidate; older releases retained. Current dashboard 2026.12.18_2 automatically selects new release without web version change. Server journal #177. Actual Windows installation and Logen live tracking follow-up remain unverified.
+
+## 2026-12-18 — 주문 및 출력 미리보기 / 당일 준비 리스트 기준 재고 혼용 보고
+- V0.90.77 현장: 기존 입고량이 실재고에 포함된 상태에서 동일 작업 재편집 시 0 준비량으로 계산되어 기존 품목이 숨김 처리되고 새 수동 준비량만 표시되는 현상. 사용자 작업 시작 재고를 원래 값으로 수정하여 전체 리스트가 복구됨. 서버에서 실재고와 확정 입고 이력 유지 확인. 당일 출력과 실제 입고/재고 변경을 분리해야 함.
+- 날짜별 미리보기 및 통합 미리보기 별도 표시 경로 확인, 버튼 미작동의 현장 원인 미확인. 동일 작업의 시작 재고와 입고 완료/추가 예정 내역을 구분하는 개선 검토. 데이터·코드·배포 변경 없음; 서버 기록 #178. 운영 현장 검증 및 추가 수정 승인 대기.
