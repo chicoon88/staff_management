@@ -50,9 +50,13 @@
  }
  const nonce=q.get('prepConnectR18');
  if(location.origin!=='https://staffmanagement-iota.vercel.app'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(nonce||'')||!/^[a-p]{32}$/.test(id||'')){state.textContent='유효한 PREPARE 연결 요청이 없습니다.';return;}
+ const compatiblePrepVersion=value=>{
+  const version=/^0\.(\d+)\.(\d+)$/.exec(String(value||''));
+  return !!version&&Number(version[1])>=90;
+ };
  const discover=()=>new Promise((resolve,reject)=>{
   let count=0,timer;const finish=(ok)=>{clearInterval(timer);window.removeEventListener('message',listen);ok?resolve():reject(Error('PREPARE 자동 인식 실패'));};
-  const listen=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.tag==='88commerce-prep-discovery-v1'&&e.data.type==='announce'&&e.data.id===id&&/^0\.90\.\d+$/.test(String(e.data.version||'')))finish(true);};
+  const listen=e=>{if(e.source===window&&e.origin===location.origin&&e.data?.tag==='88commerce-prep-discovery-v1'&&e.data.type==='announce'&&e.data.id===id&&compatiblePrepVersion(e.data.version))finish(true);};
   window.addEventListener('message',listen);
   const tick=()=>{if(++count>10){finish(false);return;}window.postMessage({tag:'88commerce-prep-discovery-v1',type:'discover'},location.origin);};timer=setInterval(tick,300);tick();
  });
