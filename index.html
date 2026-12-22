@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.22_2</title>
-<meta name="dashboard-build-version" content="2026.12.22_2">
+<title>직원관리 대시보드 2026.12.22_3</title>
+<meta name="dashboard-build-version" content="2026.12.22_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -14080,7 +14080,7 @@ function annualLeaveMonthEligibility(e,ym){
 }
 // 2026.11.26_5: 주 15시간 이상 입사 첫 1년 개근월의 병가 미발생 사유를 표시한다.
 // 병가로 연차를 "사용"하거나 기존 잔여를 "차감"한 것이 아니다.
-function annualLeaveSickMissedAccruals(e,year,asOf,attendanceRows){
+function annualLeaveAttendanceMissedAccruals(e,year,asOf,attendanceRows){
  if(!e?.hire_date||!asOf)return [];
  const hire=String(e.hire_date),last=employeeLeaveCutoffDate(e,String(asOf));
  if(last<hire)return [];
@@ -14091,21 +14091,26 @@ function annualLeaveSickMissedAccruals(e,year,asOf,attendanceRows){
   if(leaveLedger.some(x=>Number(x.employee_id)===Number(e.id)&&String(x.source_key||'')===`accrual-month:${e.id}:${event}`))continue;
   const start=addMonthsClamped(hire,m-1),end=addDaysIso(event,-1);
   const matched=empRows.filter(s=>String(s.work_date||'')>=start&&String(s.work_date||'')<=end);
-  if(!matched.some(s=>String(s.work_code||'').trim()==='병'))continue;
+  if(!matched.some(s=>['병','결'].includes(String(s.work_code||'').trim())))continue;
   const status=monthlyAttendanceStatus(e,start,end,empRows);
-  if(status.status!=='fail'||!(status.sick||[]).length)continue;
+  const sick=status.sick||[],absent=status.absent||[];
+  if(status.status!=='fail'||(!sick.length&&!absent.length))continue;
   const weekly=legalWeeklyHoursForAccrual(e,event,empRows,end);
   if(Number(weekly.hours||0)<LEGAL_MIN_WEEKLY_HOURS_FOR_LEAVE||weekly.unknown?.length)continue;
-  out.push({event,dates:[...new Set(status.sick)].sort()});
+  out.push({event,sick,absent});
  }
  return out;
 }
-function annualLeaveSickMissedHtml(missed){
- if(!missed?.length)return '';
- const allDates=[...new Set(missed.flatMap(x=>x.dates))].sort();
- const monthDays=allDates.map(d=>d.slice(5)),label=monthDays.slice(0,2).join(', ')+(monthDays.length>2?` 외 ${monthDays.length-2}일`:'');
- const explanation=missed.map(x=>`${x.dates.join(', ')} 무급병가 → ${x.event} 월 연차 미발생`).join(' / ');
- return `<small class="annualLeaveSickMiss" title="${esc(explanation)}">병가 미발생 ${missed.length}회 <span>(${esc(label)})</span></small>`;
+function annualLeaveAttendanceMissedHtml(missed){
+ const labels=[['absent','결근'],['sick','병가']];
+ return labels.map(([key,label])=>{
+  const matching=missed.filter(x=>x[key].length);
+  if(!matching.length)return '';
+  const dates=[...new Set(matching.flatMap(x=>x[key]))].sort().map(d=>d.slice(5));
+  const short=dates.slice(0,2).join(', ')+(dates.length>2?` 외 ${dates.length-2}일`:'');
+  const explanation=matching.map(x=>`${x[key].join(', ')} ${label} → ${x.event} 월 연차 미발생`).join(' / ');
+  return `<small class="annualLeaveSickMiss" title="${esc(explanation)}">${label} 미발생 ${matching.length}회 <span>(${esc(short)})</span></small>`;
+ }).join('');
 }
 function annualLeaveAccrualCount(e,year,asOf){
  let rows=leaveLedger.filter(x=>Number(x.employee_id)===Number(e.id)&&x.event_type==='accrual'&&String(x.event_date||'').startsWith(String(year))&&String(x.event_date)<=asOf);
@@ -14292,8 +14297,8 @@ function renderAnnualLeaveTable(){
   const carryover=annualLeaveCarryoverInfo(e,year,today);
   grandCarryover+=carryover.balance;
   grandAccrualFuture+=upcoming.days;
-  const sickMissed=cutoff?annualLeaveSickMissedAccruals(e,year,cutoff,annualAttendanceMap.get(Number(e.id))||[]):[];
-  const sickMissedLabel=annualLeaveSickMissedHtml(sickMissed);
+  const sickMissed=cutoff?annualLeaveAttendanceMissedAccruals(e,year,cutoff,annualAttendanceMap.get(Number(e.id))||[]):[];
+  const sickMissedLabel=annualLeaveAttendanceMissedHtml(sickMissed);
   let completedUsed=0,futureUsed=0,futureHours=0,monthCells='';
   for(let m=1;m<=12;m++){
    const ym=annualLeaveYm(year,m),entry=annualLeaveMonthUsage(e,ym),gate=annualLeaveMonthEligibility(e,ym);
