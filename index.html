@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.22_3</title>
-<meta name="dashboard-build-version" content="2026.12.22_3">
+<title>직원관리 대시보드 2026.12.22_4</title>
+<meta name="dashboard-build-version" content="2026.12.22_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -4786,13 +4786,14 @@ function monthlyAttendanceStatus(e,periodStart,periodEnd,scheduleRows){
  // V9.1.49: 일반 개인질병 무급병가(병)는 사업장 운영 기준상 소정근로일 결근.
  // 이 구간은 개근이 아니므로 첫 1년의 월별 연차가 발생하지 않는다.
  // 업무상 질병 등 법정 출근간주는 별도 코드 '법'으로 입력하여 구별한다.
- if(a.sick.length)return {...a,status:'fail',memo:`무급 병가 ${a.sick.length}일 · 개근 불충족`};
+ if(a.sick.length||a.absent.length){
+  const reasons=[a.sick.length?`무급 병가 ${a.sick.length}일`:'',a.absent.length?`결근 ${a.absent.length}일`:''].filter(Boolean);
+  return {...a,status:'fail',memo:reasons.join(' · ')+' · 개근 불충족'};
+ }
  let verified=annualLeaveAttendanceVerification(e.id,'month',periodStart);
  if(verified&&['pass','fail','review'].includes(verified.status))return {...a,status:verified.status,memo:'관리자 출근 확인',verification:verified,manualVerified:true};
- // 과거 스케줄 관리가 시작되기 전의 공란은 '결근'이 아니다.
- // 입사일 기준 발생을 기본으로 하되, 명시된 병가·결근 및 관리자 확인은 위 조건에서 이미 걸러진다.
+ // 과거 스케줄 관리가 시작되기 전의 공란은 결근으로 간주하지 않는다.
  if(a.review.length)return {...a,status:'review',memo:`경조/기타 출근 확인 필요 ${a.review.length}일`};
- if(a.absent.length)return {...a,status:'fail',memo:`미발생 · 결근 ${a.absent.length}일`};
  if(a.missing.length)return {...a,status:'pass',legacyAssumed:true,memo:`입사일 기준 발생 · 스케줄 미입력 ${a.missing.length}일은 결근으로 간주하지 않음`};
  return {...a,status:'pass',memo:`개근확인 · 소정근로일 ${a.plannedDays}일`};
 }
