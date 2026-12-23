@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.22_4</title>
-<meta name="dashboard-build-version" content="2026.12.22_4">
+<title>직원관리 대시보드 2026.12.23_1</title>
+<meta name="dashboard-build-version" content="2026.12.23_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -14315,8 +14315,11 @@ function renderAnnualLeaveTable(){
    const cls=entry.manual?'manual':(entry.days?'auto used':'empty');
    const short=gate.locked?gate.label:(entry.days>used&&used===0?'사용예정':entry.days>used?'일부 예정':gate.label|| (entry.manual?'수동확정':entry.days?'스케줄':'-'));
    const desc=entry.manual?`수동확정 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h · 스케줄 연차·반차 ${entry.actual.days}개`:entry.days?`스케줄 연차·반차 ${entry.days}개 · ${annualLeaveFmt(entry.hours)}h`:'사용기록 없음';
-   const tooltip=gate.reason?`${gate.reason}${gate.locked?'':' · '+desc}`:desc;
-   monthCells+=`<td class="${gate.locked?'annualLeaveOutsideCell':gate.partial?'annualLeavePartialCell':''}"><button type="button" class="annualLeaveCell ${cls}" ${gate.locked?'disabled':''} onclick="openAnnualLeaveMonth(${e.id},'${ym}')" title="${esc(tooltip)}" aria-label="${ym} ${esc(e.name)} ${esc(tooltip)}">${entry.days?annualLeaveFmt(entry.days):gate.locked?'—':'-'}<small>${esc(short)}</small></button></td>`;
+   const scheduleDates=[...new Map(entry.actual.rows.map(r=>[r.work_date,r])).values()].sort((a,b)=>a.work_date.localeCompare(b.work_date));
+   const dateLabel=scheduleDates.map(r=>Number(r.work_date.slice(-2))+'일'+(scheduleLeaveUsedUnits(r)===0.5?' 반차':'')+(r.work_date>today?' 예정':'')).join(' · ');
+   const dateSummary=dateLabel?(entry.manual?'스케줄 '+dateLabel:dateLabel):entry.manual&&entry.days>0?'날짜 미기록':'';
+   const tooltip=[gate.reason,desc,dateSummary].filter(Boolean).join(' · ');
+   monthCells+=`<td class="${gate.locked?'annualLeaveOutsideCell':gate.partial?'annualLeavePartialCell':''}"><button type="button" class="annualLeaveCell ${cls}" ${gate.locked?'disabled':''} onclick="openAnnualLeaveMonth(${e.id},'${ym}')" title="${esc(tooltip)}" aria-label="${ym} ${esc(e.name)} ${esc(tooltip)}">${entry.days?annualLeaveFmt(entry.days):gate.locked?'—':'-'}<small>${esc(short)}</small>${dateSummary?`<small class="annualLeaveDates" style="display:block;white-space:normal;line-height:1.3;margin-top:3px">${esc(dateSummary)}</small>`:''}</button></td>`;
   }
   let summary=cutoff?leaveSummary(e,cutoff):leaveSummary(e,carryover.asOf);
   const balance=cutoff?summary.balance:carryover.balance;
