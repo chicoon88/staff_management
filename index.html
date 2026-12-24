@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_6</title>
-<meta name="dashboard-build-version" content="2026.12.24_6">
+<title>직원관리 대시보드 2026.12.24_7</title>
+<meta name="dashboard-build-version" content="2026.12.24_7">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -16700,15 +16700,26 @@ async function laborSpecialLoad(force=false){const panel=$('laborSpecialPanel'),
     dates.add(hireDate);
    }
    for(const date of [...dates].sort()){
-    const text=`${date} 재입사`;
-    entry.items.push({kind:'rehire',dates:[date],text});
-    entry.notes.push(text);
+    const sameDayEnd=String(e.resign_date||'')===date;
+    entry.items=entry.items.filter(item=>!item.dates?.includes(date)||
+      (item.kind!=='hired'&&!(sameDayEnd&&item.kind==='retired')));
+    const detail= sameDayEnd
+      ? (String(workTypeForDate(e,date)||'').trim()==='일용직'?' · 일용직 1일 근무 · 당일 종료':' · 당일 종료')
+      : '';
+    entry.items.push({kind:'rehire',dates:[date],text:`${date} 재입사${detail}`});
    }
+   entry.notes=entry.items.map(item=>item.text);
    return entry;
   });
   // Show only affected/eligible people, plus any manual supplementary memo.
   entries=entries.filter(e=>e.items.length||laborSpecialSupplement(e.employeeId,ym)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  laborSpecialState={sid,ym,previous,entries,holidayReady,loadedAt:Date.now(),currentCount:current.length,priorCount:prior.length,loadError:null};
+  const scheduledIds=new Set(current.filter(laborSpecialIsWorked).map(row=>Number(row.employee_id)));
+  const draft=laborDraft;
+  const worksheet=draft?.wb?.Sheets?.['인원현황'];
+  if(worksheet&&Number(draft.sid)===Number(sid)&&draft.ym===ym){
+   laborV16EnsurePeople(draft,[],scheduledIds);
+  }
+  laborSpecialState={sid,ym,previous,entries,holidayReady,scheduledIds,loadedAt:Date.now(),currentCount:current.length,priorCount:prior.length,loadError:null};
   laborSpecialRender();
  }catch(err){if(token!==laborSpecialFetchToken)return;
   laborSpecialState={sid,ym,entries:[],loadError:err?.message||String(err)};laborSpecialRender();
@@ -16775,6 +16786,12 @@ laborBuildPreservedXlsx=async function(){
  await laborSpecialLoad(true);
  if(!laborSpecialState||laborSpecialState.sid!==sid||laborSpecialState.ym!==month||laborSpecialState.loadError)throw new Error('특이사항 자동검산 실패. 먼저 검산 오류를 확인해 주세요.');
  if(laborDraft?.dirty&&!await laborFlushSave())throw new Error('선택월 O열 자동 특이사항을 서버에 저장하지 못했습니다.');
+ const ws=laborDraft?.wb?.Sheets?.['인원현황'];
+ if(ws&&laborSpecialState.scheduledIds?.size){
+  const included=new Set(laborNamedRows(ws,'인원현황').map(row=>Number(laborEmployeeOnRow(ws,row)?.id)));
+  const missing=allEmployees().filter(e=>laborSpecialState.scheduledIds.has(Number(e.id))&&!included.has(Number(e.id)));
+  if(missing.length)throw new Error('스케줄 근무자 인원현황 누락: '+missing.map(e=>e.name).join(', '));
+ }
  const original=await laborSpecialPreviousBuildXlsx();return laborSpecialExportAppend(original);
 };
 // Monthly checks refresh when opening the labor/work-hours view or changing the current store/month.
@@ -17387,7 +17404,7 @@ function laborV17MasterCellValues(e,ym){
  };
  return values;
 }
-function laborV16EnsurePeople(d,carriedNames=[]){
+function laborV16EnsurePeople(d,carriedNames=[],scheduledIds=new Set()){
  if(!d||!d.wb?.Sheets?.['인원현황']||!/^20\d\d-(0[1-9]|1[0-2])$/.test(d.ym))return 0;
  const ws=d.wb.Sheets['인원현황'],range=XLSX.utils.decode_range(ws['!ref']||'A1:O4');
  if(d.v16PhysicalEnd===undefined)d.v16PhysicalEnd=range.e.r;
@@ -17403,7 +17420,7 @@ function laborV16EnsurePeople(d,carriedNames=[]){
  const first=String(d.ym)+'-01',last=String(d.ym)+'-'+String(new Date(Number(d.ym.slice(0,4)),Number(d.ym.slice(5,7)),0).getDate()).padStart(2,'0');
  let added=0;
  const carrySet=new Set(carriedNames.map(x=>normalizeName(String(x||''))));
- const people=allEmployees().filter(e=>Number(e.store_id)===Number(d.sid)&&e.name&&!employeeMonthlyScheduleHidden(e)&&(!e.hire_date||String(e.hire_date).slice(0,10)<=last)&&(!e.resign_date||String(e.resign_date).slice(0,10)>=first||carrySet.has(normalizeName(e.name))));
+ const people=allEmployees().filter(e=>Number(e.store_id)===Number(d.sid)&&e.name&&!employeeMonthlyScheduleHidden(e)&&(scheduledIds.has(Number(e.id))||((!e.hire_date||String(e.hire_date).slice(0,10)<=last)&&(!e.resign_date||String(e.resign_date).slice(0,10)>=first||carrySet.has(normalizeName(e.name))))));
  for(const e of people){
   const normalized=normalizeName(e.name);if(names.has(normalized))continue;
   if(maxRow>=498){console.error('신규직원 자동추가 불가: 500행 초과',e.name);laborNotify('신규 직원 자동추가 중단: Excel 500행 제한 · 직접 확인 필요',true);break;}
