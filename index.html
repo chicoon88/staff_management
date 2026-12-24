@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_11</title>
-<meta name="dashboard-build-version" content="2026.12.24_11">
+<title>직원관리 대시보드 2026.12.24_12</title>
+<meta name="dashboard-build-version" content="2026.12.24_12">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -17140,14 +17140,6 @@ function laborInlineCleanManual(value,previousAutoLines=[]){
  const isObsoleteHoursComparison=line=>/^20\d{2}-(?:0[1-9]|1[0-2])\s+기본\s+계약시간\s+대비\s+스케줄상\s+근로시간\s+차이(?:\s|$)/.test(line.trim());
  return withoutLegacy.split('\n').filter(line=>!known.has(line.trim())&&!isObsoleteHoursComparison(line)).join('\n').replace(/^\n+|\n+$/g,'');
 }
-function laborInlineMergeManualHours(value,entry,previousAuto,ym){
- const pre=laborInlineCleanManual(value,previousAuto);
- const hours=entry?.items.filter(item=>item.kind==='parttimeHours')||[];
- const prefixes=hours.map(item=>item.text.match(/^\d{4}-\d{2} (?:평일|주말|공휴일) 출근 /)?.[0]).filter(Boolean);
- const manualLines=pre.split('\n').filter(line=>!prefixes.some(prefix=>prefix.startsWith(ym+' ')&&line.trim().startsWith(prefix)));
- const generated=hours.map(item=>item.text);
- return {text:[...manualLines.filter((line,index)=>line||index>0),...generated].join('\n'),generated};
-}
 function laborInlineBuildOText(value,entry,ym,previousAutoLines=[]){
  const pre=laborInlineCleanManual(value,previousAutoLines);
  if(!entry)return {text:pre,generated:[]};
@@ -18056,10 +18048,15 @@ laborInlineSyncO=function(){
     manual=true;
     metadataChanged=true;
    }
-   if(manual)held++;
-   const result=manual
-    ? laborInlineMergeManualHours(value,entry,oldAuto,sc.ym)
-    : laborInlineBuildOText(value,entry,sc.ym,oldAuto);
+   if(manual){
+    held++;
+    if(Object.prototype.hasOwnProperty.call(prior,ref)){
+     delete prior[ref];
+     metadataChanged=true;
+    }
+    continue;
+   }
+   const result=laborInlineBuildOText(value,entry,sc.ym,oldAuto);
    if(result.generated.length)noted++;
    if(JSON.stringify(oldAuto)!==JSON.stringify(result.generated)){
     if(result.generated.length)prior[ref]=result.generated;
