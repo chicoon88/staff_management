@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_17</title>
-<meta name="dashboard-build-version" content="2026.12.24_17">
+<title>직원관리 대시보드 2026.12.24_18</title>
+<meta name="dashboard-build-version" content="2026.12.24_18">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -8736,9 +8736,9 @@ async function openEmployee(id,isRetired=false){
  <div class="field"><label title="급여 지급일 (직원관리의 말일지급 체크와 연동)"><span class="employeeDesktopLabel">급여 지급일 (직원관리의 말일지급 체크와 연동)</span><span class="employeeShortLabel">급여 지급일</span></label><select id="ePayDay"><option value="10">10일</option><option value="month_end">말일</option><option value="25">25일</option></select></div>
  <div class="field"><label title="공휴일 인센 반영시차(개월)"><span class="employeeDesktopLabel">공휴일 인센 반영시차(개월)</span><span class="employeeShortLabel">공휴일 인센 시차(개월)</span></label><input id="eIncentiveDelay" type="number" min="0" max="12" value="${incentiveDelay(e)}"></div>
  <h3 class="employeeMobileGroup">연차</h3>
- <div class="field"><label title="연차 산정 주 소정시간"><span class="employeeDesktopLabel">연차 산정 주 소정시간</span><span class="employeeShortLabel">주 소정시간</span></label><input id="eLeaveWeekly" type="number" step=".5" value="${leaveWeeklyHours(e)}"></div>
- <div class="field"><label title="1년 미만 월 발생(h)"><span class="employeeDesktopLabel">1년 미만 월 발생(h)</span><span class="employeeShortLabel">월 발생(h)</span></label><input id="eLeaveMonthly" type="number" step="1" value="${leaveMonthlyHours(e)}"></div>
- <div class="field"><label title="연차 하루 사용(h)"><span class="employeeDesktopLabel">연차 하루 사용(h)</span><span class="employeeShortLabel">하루 사용(h)</span></label><input id="eLeaveDay" type="number" step=".5" value="${leaveDayHours(e)}"></div>
+ <div class="field"><label title="연차 산정 주 소정시간"><span class="employeeDesktopLabel">연차 산정 주 소정시간</span><span class="employeeShortLabel">주 소정시간</span></label><input id="eLeaveWeekly" type="number" step=".5" value="${currentCond.leave_weekly_hours}"></div>
+ <div class="field"><label title="1년 미만 월 발생(h)"><span class="employeeDesktopLabel">1년 미만 월 발생(h)</span><span class="employeeShortLabel">월 발생(h)</span></label><input id="eLeaveMonthly" type="number" step="1" value="${currentCond.leave_monthly_hours}"></div>
+ <div class="field"><label title="연차 하루 사용(h)"><span class="employeeDesktopLabel">연차 하루 사용(h)</span><span class="employeeShortLabel">하루 사용(h)</span></label><input id="eLeaveDay" type="number" step=".5" value="${currentCond.leave_day_hours}"></div>
  </div>
  <div style="margin-top:12px"><b style="font-size:12px">기본근무 채우기용 패턴 (선택사항)</b><div class="employeeWorkDayPattern">${checks}</div></div>
  <div class="help" style="margin-top:10px"><b>직책과 업무를 구분해서 입력하세요.</b> 예: 직책=과장 / 업무=매장관리·조제·전산 등<br><b>이 화면의 모든 항목은 수기로 수정 후 저장할 수 있습니다.</b><br><b>퇴사자의 퇴사일을 비워 저장하면 기존 입사일·연번을 유지한 채 재직자로 복귀합니다.</b> 실제 퇴사 후 다시 입사한 경우에는 퇴사자 목록의 “재입사”를 사용하세요.<br>실제 근무요일이 매주 바뀌는 스케줄근무라면 위 요일은 비워두셔도 됩니다. 이 항목은 “기본근무 채우기”를 빠르게 사용할 때만 참고합니다.<br>연차 기본값: 주5일은 월 +8h / 하루 -8h, 주4일은 주32h 소정 기준 월 +7h / 하루 -7h.</div>
