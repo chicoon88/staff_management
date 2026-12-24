@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_3</title>
-<meta name="dashboard-build-version" content="2026.12.24_3">
+<title>직원관리 대시보드 2026.12.24_4</title>
+<meta name="dashboard-build-version" content="2026.12.24_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -16602,13 +16602,15 @@ function laborSpecialBuild(e,payMonth,curRows,prevRows,holidayDates,opts={}){
  const sick=uniq(now.filter(s=>String(s.work_code||'').trim()==='병')).map(s=>s.work_date);
  const ceremony=uniq(now.filter(s=>['상','경'].includes(String(s.work_code||'').trim()))).map(s=>({date:s.work_date,code:String(s.work_code||'').trim(),kind:typeof ceremonyMeta==='function'?(ceremonyMeta(s)?.label||''):''}));
  const worked=uniq(past.filter(laborSpecialIsWorked)).filter(s=>{const wd=new Date(s.work_date+'T12:00:00').getDay();return wd===0||wd===6||(holidayDates||new Set()).has(s.work_date)}).map(s=>s.work_date);
- const unit=Number(e.holiday_incentive_unit||0),enabled=laborSpecialEligible(e),exit=laborSpecialExitInMonth(e,previous);
+ const unit=Number(e.holiday_incentive_unit||0),enabled=laborSpecialEligible(e);
+ const exitsInPayMonth=laborSpecialExitInMonth(e,payMonth);
+ const exit=exitsInPayMonth||laborSpecialExitInMonth(e,previous);
  const full=!!opts.prevScheduleReady&&!!opts.holidayReady;
  const items=[];
  if(sick.length)items.push({kind:'sick',dates:sick,text:`${payMonth} 병가 ${sick.length}일 (${sick.map(laborSpecialDateLabel).join(', ')}) · 급여 및 연차 잔여 반영 확인`});
  if(ceremony.length){const types=[...new Set(ceremony.map(x=>x.code==='경'?'본인결혼':(x.kind||'상례')))];items.push({kind:'ceremony',dates:ceremony.map(x=>x.date),text:`${payMonth} 유급 경조휴가 ${ceremony.length}일 (${ceremony.map(x=>laborSpecialDateLabel(x.date)+(x.code==='경'?' 경':' 상')).join(', ')}) · ${types.join('/')} · 실근로 0시간/연차차감 없음`});}
  if(enabled && full && worked.length){
-  items.push(exit?{kind:'bonusExcluded',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 · ${previous} 퇴사로 별도상여 미지급 0원`}:{kind:'bonus',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 × ${laborSpecialNumber(unit)}원 = ${laborSpecialNumber(worked.length*unit)}원(세후)`});
+  items.push(exit?{kind:'bonusExcluded',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 · ${exitsInPayMonth?`${payMonth} 당월 퇴사로 지급없음 (0원)`:`${previous} 퇴사로 별도상여 미지급 0원`}`}:{kind:'bonus',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 × ${laborSpecialNumber(unit)}원 = ${laborSpecialNumber(worked.length*unit)}원(세후)`});
  }
  return {employeeId:Number(e.id),name:e.name,payMonth,previous,sick,ceremony,worked,enabled,unit,exit,bonus:enabled&&full&&!exit?worked.length*unit:0,items,ready:full,notes:items.map(x=>x.text),dataRows:now.length,priorRows:past.length};
 }
@@ -16619,7 +16621,7 @@ function laborSpecialMentioned(original,item){const v=String(original||'');if(!v
   const listed=(item.dates||[]).every(d=>v.includes(d)||v.includes(d.slice(5).replace('-','/'))||v.includes(d.slice(5).replace('-','.')));
   return listed?'covered':'uncertain';
  }
- if(item.kind==='bonusExcluded')return /(퇴사|미지급|지급제외|제외)/.test(v)&&/(상여|주말|휴일)/.test(v)?'covered':'missing';
+ if(item.kind==='bonusExcluded')return /(미지급|지급\s*없음|지급제외|제외)/.test(v)&&/(상여|주말|휴일)/.test(v)?'covered':'missing';
  if(item.kind==='bonus'){
   if(!/(상여|주말|휴일|공휴일)/.test(v))return 'missing';
   const x=item.text.match(/(?:=\s*|지급요청\s*)([\d,]+)원(?:\(세후\))?/),amount=x?Number(x[1].replace(/,/g,'')):0;
