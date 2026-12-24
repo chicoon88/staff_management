@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_20</title>
-<meta name="dashboard-build-version" content="2026.12.24_20">
+<title>직원관리 대시보드 2026.12.24_21</title>
+<meta name="dashboard-build-version" content="2026.12.24_21">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -3585,26 +3585,20 @@ function leaveWeeklyHoursAt(e,date){return conditionWeeklyPrescribedHours(workCo
 function monthlyLeaveAccrualHours(e,date,weekly=leaveWeeklyHoursAt(e,date)){
  if(!Number.isFinite(weekly)||weekly<LEGAL_MIN_WEEKLY_HOURS_FOR_LEAVE)return 0;
  const condition=workConditionForDate(e,date),configured=Number(condition.leave_monthly_hours||0);
- // Some existing 32-hour profiles still carry the old 8h placeholder from the full-time template.
- const legacyPlaceholder=configured===8&&Math.abs(weekly-32)<0.001&&
-   (condition.work_type==='36'||normalizedWorkDays(condition.work_days).length===4);
- if(Number.isFinite(configured)&&configured>0&&!legacyPlaceholder)return configured;
+ if(Number.isFinite(configured)&&configured>0)return configured;
  const proportional=Math.min(weekly,LEGAL_FULLTIME_WEEKLY_HOURS)/LEGAL_FULLTIME_WEEKLY_HOURS*8;
  return condition.work_type==='custom'?Math.round(proportional*100)/100:legalRoundLeaveHours(proportional);
 }
 function leaveMonthlyHoursAt(e,date){return monthlyLeaveAccrualHours(e,date)}
 function leaveUseHoursDecision(e,date,row=null){
  let c=workConditionForDate(e,date),weekly=leaveWeeklyHoursAt(e,date);
- // V9.1.49: 주 4일×기본 8h(주 32h, 연장 4h는 제외) 근로자의 연차 1회
- // 사용 차감은 사업장에서 확정한 7h. 과거 저장된 6.4h도 동일하게 보정하여 보여준다.
- // 1일 근무가 더 길어도 남은 근무시간은 회사 제공 휴식이며 추가 연차 차감 없음.
- if(Math.abs(weekly-32)<0.001&&(c.work_type==='36'||normalizedWorkDays(c.work_days).length===4)){
-   return {hours:legalRoundLeaveHours(weekly/40*8),known:true,source:'weekly32-seven-hour-policy'};
- }
  const configured=Number(c.leave_day_hours||0);
- if(c.work_type==='custom'&&!conditionDayRules(c).length&&!normalizedWorkDays(c.work_days).length&&Number.isFinite(configured)&&configured>0){
+ const fourDay32=Math.abs(weekly-32)<0.001&&(c.work_type==='36'||normalizedWorkDays(c.work_days).length===4);
+ const customDefault=c.work_type==='custom'&&!conditionDayRules(c).length&&!normalizedWorkDays(c.work_days).length;
+ if((fourDay32||customDefault)&&Number.isFinite(configured)&&configured>0){
    return {hours:configured,known:true,source:'configured-leave-day'};
  }
+ if(fourDay32)return {hours:legalRoundLeaveHours(weekly/40*8),known:true,source:'weekly32-seven-hour-policy'};
  let s=row||(typeof sched==='function'?sched(e,date):null),saved=Number(s?.scheduled_hours||0);
  if(s&&!['0','반'].includes(String(s.work_code||''))&&saved>0)return {hours:saved,known:true,source:'schedule'};
  let r=conditionRuleForDate(c,date);
@@ -6840,7 +6834,7 @@ function updateShiftCompactV4(){
 }
 async function saveShiftDetail(id,date){
  if(!requireEmployeeScheduleDay(id,date))return;
- let e=allEmployees().find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),st=$('mCode').value,start=$('mStart').value,end=$('mEnd').value,br=Number($('mBreak').value||0),base=Number(rule.daily_hours||cond.daily_hours||8),detailHours=Math.round(hoursBetween(start,end,br)*100)/100,decision=leaveUseHoursDecision(e,date),leaveH=decision.source==='weekly32-seven-hour-policy'?decision.hours:(detailHours>0?detailHours:Number(decision.hours||0)),worked=0,scheduled=0,ot=0,code='0';
+ let e=allEmployees().find(x=>x.id===id),cond=workConditionForDate(e||{},date),rule=conditionTimesForDate(cond,date),st=$('mCode').value,start=$('mStart').value,end=$('mEnd').value,br=Number($('mBreak').value||0),base=Number(rule.daily_hours||cond.daily_hours||8),detailHours=Math.round(hoursBetween(start,end,br)*100)/100,decision=leaveUseHoursDecision(e,date),leaveH=['weekly32-seven-hour-policy','configured-leave-day'].includes(decision.source)?decision.hours:(detailHours>0?detailHours:Number(decision.hours||0)),worked=0,scheduled=0,ot=0,code='0';
  if(st==='ceremony_death'||st==='ceremony_marriage'){closeScheduleReasonInline();openCeremonyLeave(id,date,st==='ceremony_marriage'?'경':'상');return;} // 명시적인 상세편집에서 선택한 경우에만 기존 등록창
  if(st==='leave'||st==='half_leave'){
    if(!(leaveH>0))leaveH=Number(workConditionForDate(e,date)?.leave_day_hours||e?.leave_day_hours||e?.daily_hours||0);
@@ -8755,7 +8749,7 @@ async function openEmployee(id,isRetired=false){
  <div class="field"><label title="연차 하루 사용(h)"><span class="employeeDesktopLabel">연차 하루 사용(h)</span><span class="employeeShortLabel">하루 사용(h)</span></label><input id="eLeaveDay" type="number" step="any" value="${currentCond.leave_day_hours}"></div>
  </div>
  <div style="margin-top:12px"><b style="font-size:12px">기본근무 채우기용 패턴 (선택사항)</b><div class="employeeWorkDayPattern">${checks}</div></div>
- <div class="help" style="margin-top:10px"><b>직책과 업무를 구분해서 입력하세요.</b> 예: 직책=과장 / 업무=매장관리·조제·전산 등<br><b>이 화면의 모든 항목은 수기로 수정 후 저장할 수 있습니다.</b><br><b>퇴사자의 퇴사일을 비워 저장하면 기존 입사일·연번을 유지한 채 재직자로 복귀합니다.</b> 실제 퇴사 후 다시 입사한 경우에는 퇴사자 목록의 “재입사”를 사용하세요.<br>실제 근무요일이 매주 바뀌는 스케줄근무라면 위 요일은 비워두셔도 됩니다. 이 항목은 “기본근무 채우기”를 빠르게 사용할 때만 참고합니다.<br>연차 기본값: 주5일은 월 +8h / 하루 -8h, 주4일은 주32h 소정 기준 월 +7h / 하루 -7h.</div>
+ <div class="help" style="margin-top:10px"><b>직책과 업무를 구분해서 입력하세요.</b> 예: 직책=과장 / 업무=매장관리·조제·전산 등<br><b>이 화면의 모든 항목은 수기로 수정 후 저장할 수 있습니다.</b><br><b>퇴사자의 퇴사일을 비워 저장하면 기존 입사일·연번을 유지한 채 재직자로 복귀합니다.</b> 실제 퇴사 후 다시 입사한 경우에는 퇴사자 목록의 “재입사”를 사용하세요.<br>실제 근무요일이 매주 바뀌는 스케줄근무라면 위 요일은 비워두셔도 됩니다. 이 항목은 “기본근무 채우기”를 빠르게 사용할 때만 참고합니다.<br>연차 발생시간과 하루 사용시간은 위에 저장한 값을 기준으로 계산합니다. 주4일·주32시간의 기본값은 7시간입니다.</div>
  </div><div class="modalActions"><button class="btn gray" onclick="closeModal()">취소</button><button class="btn" id="employeeDialogSave" onclick="saveEmployee(${id||'null'})">저장</button></div>`);
  $('modalBox')?.classList.add('employeeEditModal');
  $('eType').value=workType(e);$('ePay').value=e.pay_type||'monthly';$('ePayDay').value=payDayRule(e);
