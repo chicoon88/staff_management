@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_16</title>
-<meta name="dashboard-build-version" content="2026.12.24_16">
+<title>직원관리 대시보드 2026.12.24_17</title>
+<meta name="dashboard-build-version" content="2026.12.24_17">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -4816,7 +4816,29 @@ function employeeLeaveCutoffDate(e,through=isoToday()){
  if(e?.resign_date&&String(e.resign_date)<t)t=String(e.resign_date);
  return t;
 }
+function annualLeaveEmploymentPeriods(e){
+ const start=String(e?.hire_date||'');
+ const previous=(confirmedPastEmploymentPeriods.get(Number(e?.id))||[])
+   .filter(p=>p.start&&p.end&&p.start<=p.end&&(!start||p.start<start))
+   .map(p=>({start:p.start,end:start&&p.end>=start?addDaysIso(start,-1):p.end}))
+   .sort((a,b)=>a.start.localeCompare(b.start));
+ const periods=[];
+ for(const period of previous){
+  const last=periods.at(-1);
+  if(last&&period.start<=last.end){if(period.end>last.end)last.end=period.end;}
+  else periods.push(period);
+ }
+ if(start)periods.push({start,end:e.resign_date||null});
+ return periods;
+}
+function annualLeavePeriodEmployee(e,p){return {...e,hire_date:p.start,resign_date:p.end};}
+function annualLeavePeriodStartAt(e,date){
+ return annualLeaveEmploymentPeriods(e).find(p=>p.start<=date&&(!p.end||date<=p.end))?.start||e.hire_date;
+}
 function expectedAccruals(e,through=isoToday(),attendanceSchedules=[]){
+ return annualLeaveEmploymentPeriods(e).flatMap(p=>expectedAccrualsForPeriod(annualLeavePeriodEmployee(e,p),through,attendanceSchedules));
+}
+function expectedAccrualsForPeriod(e,through,attendanceSchedules){
  through=employeeLeaveCutoffDate(e,through);
  let out=[];
  if(!e.hire_date || e.hire_date>through)return out;
@@ -14089,8 +14111,11 @@ function annualLeaveMonthUsage(e,ym){
 // 입사 전/입사월/퇴사월/퇴사 후를 절대 하나의 통합 문구로 표시하지 않는다.
 function annualLeaveMonthEligibility(e,ym){
  const first=ym+'-01',last=ym+'-'+String(new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7)),0).getDate()).padStart(2,'0');
- const hire=String(e?.hire_date||''),resign=String(e?.resign_date||'');
- const hired=employedInRange(e,first,last);
+ const periods=annualLeaveEmploymentPeriods(e);
+ const period=periods.find(p=>p.start<=last&&(!p.end||p.end>=first));
+ const hire=period?.start||periods[0]?.start||String(e?.hire_date||'');
+ const resign=period?.end||(!period?String(periods.at(-1)?.end||''):'');
+ const hired=!!period;
  const firstAccrual=/^\d{4}-\d{2}-\d{2}$/.test(hire)?addMonthsClamped(hire,1):null;
  if(!hired){
   const label=hire&&last<hire?'입사 전':resign&&first>resign?'퇴사 후':'재직기간 밖';
@@ -14109,6 +14134,9 @@ function annualLeaveMonthEligibility(e,ym){
 // 2026.11.26_5: 주 15시간 이상 입사 첫 1년 개근월의 병가 미발생 사유를 표시한다.
 // 병가로 연차를 "사용"하거나 기존 잔여를 "차감"한 것이 아니다.
 function annualLeaveAttendanceMissedAccruals(e,year,asOf,attendanceRows){
+ return annualLeaveEmploymentPeriods(e).flatMap(p=>annualLeaveAttendanceMissedAccrualsForPeriod(annualLeavePeriodEmployee(e,p),year,asOf,attendanceRows));
+}
+function annualLeaveAttendanceMissedAccrualsForPeriod(e,year,asOf,attendanceRows){
  if(!e?.hire_date||!asOf)return [];
  const hire=String(e.hire_date),last=employeeLeaveCutoffDate(e,String(asOf));
  if(last<hire)return [];
@@ -14148,7 +14176,7 @@ function annualLeaveAccrualCount(e,year,asOf){
   let sk=String(r.source_key||'');
   if(sk.startsWith('accrual-month:')||sk.startsWith('accrual-low80:'))days+=1;
   else if(sk.startsWith('accrual-year:')){
-   let y=Number(String(r.event_date||'').slice(0,4))-Number(String(e.hire_date||'').slice(0,4));
+   let y=Number(String(r.event_date||'').slice(0,4))-Number(String(annualLeavePeriodStartAt(e,r.event_date)||'').slice(0,4));
    days+=annualLeaveDays(Math.max(1,y));
   }else{
    let unit=Number(leaveMonthlyHoursAt(e,r.event_date)||0);
@@ -14265,7 +14293,7 @@ function annualLeaveWorkScheduleCheck(e,date=isoToday()){
 // 날짜가 지나면 확정된 원장과 수기 잔여확정 값을 그대로 사용한다.
 function annualLeaveCarryoverInfo(e,year,today=isoToday()){
  const yearBefore=`${Number(year)-1}-12-31`,asOf=yearBefore<today?yearBefore:today;
- const valid=!!e?.hire_date&&String(e.hire_date)<=asOf;
+ const valid=annualLeaveEmploymentPeriods(e).some(p=>p.start<=asOf);
  const prior=valid?leaveSummary(e,asOf):{balance:0};
  return {asOf,yearBefore,confirmed:yearBefore<=today,balance:annualLeaveRound(prior.balance)};
 }
@@ -14280,7 +14308,7 @@ function annualLeaveFutureAccrualCount(e,year,today=isoToday()){
    hours+=Math.max(0,Number(r.hours||0));
    const key=String(r.source_key||'');
    if(key.startsWith('accrual-year:')){
-     const anniversaries=Number(String(r.event_date).slice(0,4))-Number(String(e.hire_date).slice(0,4));
+     const anniversaries=Number(String(r.event_date).slice(0,4))-Number(String(annualLeavePeriodStartAt(e,r.event_date)||'').slice(0,4));
      days+=annualLeaveDays(Math.max(1,anniversaries));
    }else days+=1;
  }
@@ -14361,7 +14389,7 @@ function renderAnnualLeaveTable(){
   grandAccrual+=ann.days;grandUsed+=completedUsed;grandFuture+=futureUsed;grandBalance+=balance;
   const next=cutoff?nextMonthlyAccrualStatus(e,cutoff,leaveAttendanceSchedules):null;
   if(next&&['pending','review'].includes(next.status))missing++;
-  return `<tr data-annual-employee="${e.id}" class="${retired?'annualLeaveRetiredRow':''} ${firstRetired?'annualLeaveRetiredFirst':''} ${settled?'annualLeaveSettledRow':''}" ondragover="annualLeaveOrderDragOver(event,${e.id})" ondrop="annualLeaveOrderDrop(event,${e.id})"><td class="annualLeavePinned" style="--employee-print-bg:${employeeColor(e)}"><div class="annualLeaveNameRow"><div class="annualLeaveNameInfo">${editable?`<span class="scheduleDragHandle annualLeaveOrderGrip" draggable="${annualLeaveOrderAvailable===true?'true':'false'}" ondragstart="annualLeaveOrderDragStart(event,${e.id})" ondragend="annualLeaveOrderDragEnd()" title="이름을 잡아 위아래로 끌면 연차관리 순서만 바뀝니다" aria-label="${esc(e.name)} 연차관리 순서 이동"><span class="scheduleDragGrip">⋮⋮</span><b>${esc(e.name)}</b></span>`:`<b>${esc(e.name)}</b>`}<small>입사 ${esc(e.hire_date||'미등록')}</small>${retired?``:`<small>${esc(workTypeForDate(e,year+'-12-31'))}</small>`}${settled?'<span class="annualLeaveSettledBadge">정산완료</span>':''}</div></div></td>${monthCells}<td class="annualLeaveStat annualLeaveAccrualBreakdown" title="입사 후 누적 ${annualLeaveFmt(lifetimeEarned.days)}개 = 이전 연도 ${annualLeaveFmt(priorEarned.days)}개 + ${year}년 ${annualLeaveFmt(ann.days)}개"><b>${annualLeaveFmt(lifetimeEarned.days)}개</b><small>입사 후 누적 · ${annualLeaveFmt(lifetimeEarned.hours)}h</small><small>${year}년 발생 ${annualLeaveFmt(ann.days)}개 · ${annualLeaveFmt(ann.hours)}h</small>${priorEarned.days?`<small class="annualLeavePreviousAccrual">이전연도 발생 +${annualLeaveFmt(priorEarned.days)}개 · ${annualLeaveFmt(priorEarned.hours)}h</small>`:''}${anniversaryLabel?`<small title="${esc(anniversaryLabel)} · 1주년 15일, 3주년부터 가산" style="color:#1761b9;font-weight:650">${esc(anniversaryLabel)}</small>`:''}${upcoming.days?`<small title="입사일 기준 추정 · 아직 원장 미반영">예정 ${annualLeaveFmt(upcoming.days)}개 (${annualLeaveFmt(upcoming.hours)}h)</small>`:''}${sickMissedLabel}</td><td class="annualLeaveStat">${annualLeaveFmt(completedUsed)}개<small>${futureUsed?'사용예정 '+annualLeaveFmt(futureUsed)+'개':'완료 기준'}</small></td><td class="annualLeaveStat balance ${balance<0?'negative':''}">${annualLeaveFmt(balance)}h<small>${esc(balanceDaysLabel)}</small><small>${cutoff?(futureHours>0?'예정 사용 -'+annualLeaveFmt(futureHours)+'h (미차감)':'선택 연도 기준 원장'):`${carryover.asOf} 현재 잔여 · 차년도 잠정이월`}</small>${priorEarned.days?`<small class="annualLeaveCarryoverLabel" title="전년도까지 발생한 연차 중 사용·잔여확정을 적용한 이월 잔여">${year-1}년 말 잔여 이월 ${annualLeaveFmt(carryover.balance)}h${carryover.confirmed?'':' (잠정)'}</small>`:''}${summary?.confirmedDate?`<small class="annualLeaveConfirmedMark" title="직원관리와 연동된 잔여확정">잔여확정 ${esc(summary.confirmedDate)} · 기준 ${annualLeaveFmt(summary.confirmedBalance)}h</small>`:''}</td><td><div class="annualLeaveActions"><button class="btn gray small" onclick="openAnnualLeaveAttendance(${e.id})">출근확인</button>${editable?`<button class="btn gray small" onclick="adjustLeave(${e.id})">잔여확정</button>`:''}${retired&&editable?(settled?`<button type="button" class="btn green small" onclick="annualLeaveSetSettlement(${e.id},false)">정산 복구</button>`:`<button type="button" class="btn gray small" onclick="annualLeaveSetSettlement(${e.id},true)">정산완료</button>`):''}</div></td></tr>`;
+  return `<tr data-annual-employee="${e.id}" class="${retired?'annualLeaveRetiredRow':''} ${firstRetired?'annualLeaveRetiredFirst':''} ${settled?'annualLeaveSettledRow':''}" ondragover="annualLeaveOrderDragOver(event,${e.id})" ondrop="annualLeaveOrderDrop(event,${e.id})"><td class="annualLeavePinned" style="--employee-print-bg:${employeeColor(e)}"><div class="annualLeaveNameRow"><div class="annualLeaveNameInfo">${editable?`<span class="scheduleDragHandle annualLeaveOrderGrip" draggable="${annualLeaveOrderAvailable===true?'true':'false'}" ondragstart="annualLeaveOrderDragStart(event,${e.id})" ondragend="annualLeaveOrderDragEnd()" title="이름을 잡아 위아래로 끌면 연차관리 순서만 바뀝니다" aria-label="${esc(e.name)} 연차관리 순서 이동"><span class="scheduleDragGrip">⋮⋮</span><b>${esc(e.name)}</b></span>`:`<b>${esc(e.name)}</b>`}<small>${annualLeaveEmploymentPeriods(e).length>1?'재입사':'입사'} ${esc(e.hire_date||'미등록')}</small>${annualLeaveEmploymentPeriods(e).length>1?`<small>기존 입사 ${esc(annualLeaveEmploymentPeriods(e)[0].start)}</small>`:''}${retired?``:`<small>${esc(workTypeForDate(e,year+'-12-31'))}</small>`}${settled?'<span class="annualLeaveSettledBadge">정산완료</span>':''}</div></div></td>${monthCells}<td class="annualLeaveStat annualLeaveAccrualBreakdown" title="입사 후 누적 ${annualLeaveFmt(lifetimeEarned.days)}개 = 이전 연도 ${annualLeaveFmt(priorEarned.days)}개 + ${year}년 ${annualLeaveFmt(ann.days)}개"><b>${annualLeaveFmt(lifetimeEarned.days)}개</b><small>입사 후 누적 · ${annualLeaveFmt(lifetimeEarned.hours)}h</small><small>${year}년 발생 ${annualLeaveFmt(ann.days)}개 · ${annualLeaveFmt(ann.hours)}h</small>${priorEarned.days?`<small class="annualLeavePreviousAccrual">이전연도 발생 +${annualLeaveFmt(priorEarned.days)}개 · ${annualLeaveFmt(priorEarned.hours)}h</small>`:''}${anniversaryLabel?`<small title="${esc(anniversaryLabel)} · 1주년 15일, 3주년부터 가산" style="color:#1761b9;font-weight:650">${esc(anniversaryLabel)}</small>`:''}${upcoming.days?`<small title="입사일 기준 추정 · 아직 원장 미반영">예정 ${annualLeaveFmt(upcoming.days)}개 (${annualLeaveFmt(upcoming.hours)}h)</small>`:''}${sickMissedLabel}</td><td class="annualLeaveStat">${annualLeaveFmt(completedUsed)}개<small>${futureUsed?'사용예정 '+annualLeaveFmt(futureUsed)+'개':'완료 기준'}</small></td><td class="annualLeaveStat balance ${balance<0?'negative':''}">${annualLeaveFmt(balance)}h<small>${esc(balanceDaysLabel)}</small><small>${cutoff?(futureHours>0?'예정 사용 -'+annualLeaveFmt(futureHours)+'h (미차감)':'선택 연도 기준 원장'):`${carryover.asOf} 현재 잔여 · 차년도 잠정이월`}</small>${priorEarned.days?`<small class="annualLeaveCarryoverLabel" title="전년도까지 발생한 연차 중 사용·잔여확정을 적용한 이월 잔여">${year-1}년 말 잔여 이월 ${annualLeaveFmt(carryover.balance)}h${carryover.confirmed?'':' (잠정)'}</small>`:''}${summary?.confirmedDate?`<small class="annualLeaveConfirmedMark" title="직원관리와 연동된 잔여확정">잔여확정 ${esc(summary.confirmedDate)} · 기준 ${annualLeaveFmt(summary.confirmedBalance)}h</small>`:''}</td><td><div class="annualLeaveActions"><button class="btn gray small" onclick="openAnnualLeaveAttendance(${e.id})">출근확인</button>${editable?`<button class="btn gray small" onclick="adjustLeave(${e.id})">잔여확정</button>`:''}${retired&&editable?(settled?`<button type="button" class="btn green small" onclick="annualLeaveSetSettlement(${e.id},false)">정산 복구</button>`:`<button type="button" class="btn gray small" onclick="annualLeaveSetSettlement(${e.id},true)">정산완료</button>`):''}</div></td></tr>`;
  }).join(''):`<tr><td colspan="17" style="padding:24px">${settledCount&&!annualLeaveShowSettled?'정산완료로 숨긴 직원만 있습니다. 위 [정산완료 보기]에서 복구할 수 있습니다.':'해당 연도에 재직한 직원이 없습니다.'}</td></tr>`;
  scheduleViewportHeaderRequest();
  if(tiles){
