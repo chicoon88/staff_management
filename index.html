@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_19</title>
-<meta name="dashboard-build-version" content="2026.12.24_19">
+<title>직원관리 대시보드 2026.12.24_20</title>
+<meta name="dashboard-build-version" content="2026.12.24_20">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -3585,7 +3585,10 @@ function leaveWeeklyHoursAt(e,date){return conditionWeeklyPrescribedHours(workCo
 function monthlyLeaveAccrualHours(e,date,weekly=leaveWeeklyHoursAt(e,date)){
  if(!Number.isFinite(weekly)||weekly<LEGAL_MIN_WEEKLY_HOURS_FOR_LEAVE)return 0;
  const condition=workConditionForDate(e,date),configured=Number(condition.leave_monthly_hours||0);
- if(Number.isFinite(configured)&&configured>0)return configured;
+ // Some existing 32-hour profiles still carry the old 8h placeholder from the full-time template.
+ const legacyPlaceholder=configured===8&&Math.abs(weekly-32)<0.001&&
+   (condition.work_type==='36'||normalizedWorkDays(condition.work_days).length===4);
+ if(Number.isFinite(configured)&&configured>0&&!legacyPlaceholder)return configured;
  const proportional=Math.min(weekly,LEGAL_FULLTIME_WEEKLY_HOURS)/LEGAL_FULLTIME_WEEKLY_HOURS*8;
  return condition.work_type==='custom'?Math.round(proportional*100)/100:legalRoundLeaveHours(proportional);
 }
