@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_5</title>
-<meta name="dashboard-build-version" content="2026.12.24_5">
+<title>직원관리 대시보드 2026.12.24_6</title>
+<meta name="dashboard-build-version" content="2026.12.24_6">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -16692,7 +16692,14 @@ async function laborSpecialLoad(force=false){const panel=$('laborSpecialPanel'),
   if(token!==laborSpecialFetchToken||sid!==storeId()||ym!==$('monthSelect').value)return;
   let entries=list.map(e=>{
    const entry=laborSpecialBuild(e,ym,current,prior,holidaySet,{holidayReady,prevScheduleReady:true});
-   for(const date of [...(rehireDates.get(Number(e.id))||[])].sort()){
+   const dates=rehireDates.get(Number(e.id))||new Set();
+   const hireDate=String(e.hire_date||'');
+   // A confirmed, ended employment period also identifies a rehire with a different history note.
+   const priorPeriods=confirmedPastEmploymentPeriods.get(Number(e.id))||[];
+   if(hireDate>=range.first&&hireDate<=range.last&&priorPeriods.some(period=>period.end<hireDate)){
+    dates.add(hireDate);
+   }
+   for(const date of [...dates].sort()){
     const text=`${date} 재입사`;
     entry.items.push({kind:'rehire',dates:[date],text});
     entry.notes.push(text);
