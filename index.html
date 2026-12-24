@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_10</title>
-<meta name="dashboard-build-version" content="2026.12.24_10">
+<title>직원관리 대시보드 2026.12.24_11</title>
+<meta name="dashboard-build-version" content="2026.12.24_11">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -11596,7 +11596,7 @@ function hoursExcelWorksheet(rows,maxCols,opts={}){
  let mergeXml=merge.length?`<mergeCells count="${merge.length}">${merge.map(ref=>`<mergeCell ref="${ref}"/>`).join('')}</mergeCells>`:'';
  let filterXml=filter?`<autoFilter ref="${filter}"/>`:'';
  let dim=`A1:${hoursExcelColumn(maxCols)}${Math.max(1,...rows.map(r=>r.r))}`;
- return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${freezeRows}" xSplit="1" topLeftCell="B${freezeRows+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>${defs}</cols><sheetData>${body}</sheetData>${mergeXml}${filterXml}<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.12" footer="0.12"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${freezeRows}" xSplit="1" topLeftCell="B${freezeRows+1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>${defs}</cols><sheetData>${body}</sheetData>${filterXml}${mergeXml}<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.12" footer="0.12"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`
 }
 function hoursExcelBucketText(bucket){
  const groups=(items,leave=false)=>{let m=new Map();(items||[]).forEach(x=>{let h=Number(Number(x.hours||0).toFixed(2)),code=leave?(x.code==='반'?'반':'연'):'';let key=code+'|'+h;if(!m.has(key))m.set(key,{h,code,n:0});m.get(key).n++});return [...m.values()].map(x=>`(${x.code?x.code+' ':''}${x.n}일 × ${x.h}h)`)};
@@ -11686,8 +11686,13 @@ async function hoursExcelBuildWorkbook(r,list){
   if(list.length&&check.Sheets['내역']?.A5?.v!==list[0].name)throw new Error('첫 번째 직원의 근무표가 누락되었습니다.');
   const verify=await JSZip.loadAsync(output);
   if(!verify.file('xl/styles.xml')||!verify.file(detailPath)||!verify.file(summaryPath))throw new Error('서식 XML 또는 시트 파일이 누락되었습니다.');
-  const xml=await verify.file(detailPath).async('string');
-  if(!xml.includes('pageSetup')||!xml.includes('mergeCells')||!xml.includes('autoFilter'))throw new Error('인쇄·병합·자동필터 서식이 빠졌습니다.');
+  for(const path of [detailPath,summaryPath]){
+   const sheetXml=new DOMParser().parseFromString(await verify.file(path).async('string'),'application/xml');
+   if(sheetXml.querySelector('parsererror'))throw new Error('시트 XML을 읽을 수 없습니다.');
+   const elements=Array.from(sheetXml.documentElement.children,element=>element.localName);
+   const filterAt=elements.indexOf('autoFilter'),mergeAt=elements.indexOf('mergeCells'),printAt=elements.indexOf('pageSetup');
+   if(filterAt<0||mergeAt<=filterAt||printAt<=mergeAt)throw new Error('자동필터·병합·인쇄 서식 순서가 잘못되었습니다.');
+  }
  }catch(e){throw new Error('Excel 최종 개방 검사 실패: '+(e?.message||e))}
  return output;
 }
