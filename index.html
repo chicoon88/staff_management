@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_9</title>
-<meta name="dashboard-build-version" content="2026.12.24_9">
+<title>직원관리 대시보드 2026.12.24_10</title>
+<meta name="dashboard-build-version" content="2026.12.24_10">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -17786,13 +17786,7 @@ function dashboardV18GroupHoursNote(ym,label,rows){
  return `${ym} ${label} 출근 ${rows.length}일 · ${terms.join(' + ')} = ${dashboardV18HoursFmt(sum)}시간`;
 }
 /* Selected month schedule totals include future planned dates. This is a schedule-based forecast, not verified attendance; daily records may be adjusted later. */
-function laborUsesParttimeHours(e,ym){
- if(['hourly','daily'].includes(String(e?.pay_type||'')))return true;
- const period=laborSpecialRange(ym);
- return !!period&&String(workTypeForDate(e,period.last)||'').trim()==='일용직';
-}
-function dashboardV18ParttimeNotes(e,ym,rows,holidaySet,today){
- if(!laborUsesParttimeHours(e,ym))return [];
+function dashboardV18ScheduleHoursNotes(e,ym,rows,holidaySet){
  const byDate=new Map();for(const row of rows||[]){
   const dt=String(row?.work_date||'');
   if(Number(row?.employee_id)!==Number(e.id)||!dt.startsWith(ym+'-')||!employedOn(e,dt)||!laborSpecialIsWorked(row))continue;
@@ -17810,13 +17804,11 @@ function dashboardV18ParttimeNotes(e,ym,rows,holidaySet,today){
 }
 laborSpecialBuild=function(e,payMonth,curRows,prevRows,holidayDates,opts={}){
  const result=dashboardV18PriorSpecialBuild(e,payMonth,curRows,prevRows,holidayDates,opts);
- if(laborUsesParttimeHours(e,payMonth)){
-  const calendar=holidayYearData[Number(payMonth.slice(0,4))]?.merged||[];
-  if(calendar.length){
-   const holidaySet=laborSpecialHolidaySet(calendar,payMonth);
-   result.items.push(...dashboardV18ParttimeNotes(e,payMonth,curRows,holidaySet,opts.today||isoToday()));
-   result.notes=result.items.map(x=>x.text);
-  }
+ const calendar=holidayYearData[Number(payMonth.slice(0,4))]?.merged||[];
+ if(calendar.length){
+  const holidaySet=laborSpecialHolidaySet(calendar,payMonth);
+  result.items.push(...dashboardV18ScheduleHoursNotes(e,payMonth,curRows,holidaySet));
+  result.notes=result.items.map(x=>x.text);
  }
  return result;
 };
@@ -17824,13 +17816,13 @@ const dashboardV18PrevSpecialLoad=laborSpecialLoad;
 laborSpecialLoad=async function(force=false){
  const ym=$('monthSelect')?.value||'',sid=Number(storeId());
  if(/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(ym)&&laborGrantedAccessV27('edit') &&
-  allEmployees().some(e=>Number(e.store_id)===sid&&!employeeMonthlyScheduleHidden(e)&&laborUsesParttimeHours(e,ym))){
+  allEmployees().some(e=>Number(e.store_id)===sid&&!employeeMonthlyScheduleHidden(e))){
   const year=Number(ym.slice(0,4));
   try{
    if(!holidayYearData[year]?.merged?.length)await loadHolidayYear(year);
    if(!holidayYearData[year]?.merged?.length)throw new Error(`${year}년 공휴일 정보를 찾지 못했습니다.`);
   }catch(err){
-   laborInlineStatus(`${ym} 일당·시급 출근시간 분류 중단: 공휴일 조회 실패 · ${err?.message||err}`,'error');
+   laborInlineStatus(`${ym} 스케줄 출근시간 분류 중단: 공휴일 조회 실패 · ${err?.message||err}`,'error');
    // Never misclassify holiday hours as weekdays/weekends. Existing manual entries survive.
    return false;
   }
