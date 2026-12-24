@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.23_1</title>
-<meta name="dashboard-build-version" content="2026.12.23_1">
+<title>직원관리 대시보드 2026.12.24_1</title>
+<meta name="dashboard-build-version" content="2026.12.24_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -4938,7 +4938,7 @@ async function syncLeaveLedger(){
  let staleAuto=autoExisting.filter(x=>/^accrual-(month|year|low80):/.test(String(x.source_key||''))&&!validAutoKeys.has(x.source_key)).map(x=>x.id);
  for(let i=0;i<staleAuto.length;i+=100){
    let del=await sb.from('leave_ledger').delete().in('id',staleAuto.slice(i,i+100));
-   if(del.error)console.warn('무효 자동 발생연차 정리 오류',del.error.message);
+   if(del.error)throw Error('무효 자동 발생연차 정리 실패: '+del.error.message);
  }
 
  // DB에 저장된 모든 '연'/'반' 스케줄을 연차사용 원장과 동기화
@@ -6573,10 +6573,25 @@ function queueScheduleSave(payload){
  scheduleSaveTimer=setTimeout(()=>flushScheduleQueue(),250);
 }
 function scheduleBackgroundLeaveSync(){
+ scheduleLeaveRevision++;
+ annualLeaveLoadedStore=null;
+ leaveAttendanceSchedules=[];
+ const sid=storeId(),revision=scheduleLeaveRevision;
  clearTimeout(scheduleLeaveSyncTimer);
  scheduleLeaveSyncTimer=setTimeout(async()=>{
-   try{await syncLeaveLedger();await loadLeaveLedger();if($('homePage')?.classList.contains('active'))renderHome();if($('employeesPage')?.classList.contains('active'))renderEmployees();if(scheduleView==='leave'&&$('annualLeaveWrap')&&!$('annualLeaveWrap').classList.contains('hidden'))refreshAnnualLeaveData(true);}
-   catch(err){console.warn('연차원장 백그라운드 동기화',err)}
+   if(sid!==storeId()||revision!==scheduleLeaveRevision)return;
+   try{
+    if(scheduleView==='leave'&&$('schedulePage')?.classList.contains('active')){await refreshAnnualLeaveData(false);return;}
+    const context=annualLeaveSyncContext(sid);
+    if(context!==annualLeaveLastSyncedContext){await syncLeaveLedger();if(sid!==storeId()||revision!==scheduleLeaveRevision)return;annualLeaveLastSyncedContext=context;}
+    await loadLeaveLedger();
+    if(sid!==storeId()||revision!==scheduleLeaveRevision)return;
+    if($('homePage')?.classList.contains('active'))renderHome();
+    if($('employeesPage')?.classList.contains('active'))renderEmployees();
+   }catch(err){
+    if(sid===storeId()&&revision===scheduleLeaveRevision){annualLeaveLastSyncedContext='';setSaveState('error','스케줄 저장 완료 · 연차 재계산 실패');}
+    console.warn('연차원장 백그라운드 동기화',err);
+   }
  },350);
 }
 async function flushScheduleQueue(){
@@ -6821,6 +6836,7 @@ async function saveShiftDetail(id,date){
  let q=await sb.from('schedules').upsert({employee_id:id,work_date:date,work_code:code,scheduled_hours:scheduled,worked_hours:worked,overtime_hours:ot,start_time:start||null,end_time:end||null,break_minutes:br,status:st,memo:safeMemo},{onConflict:'employee_id,work_date'});
  if(q.error)throw q.error;
  stampRecentAuditIp(storeId());
+ scheduleBackgroundLeaveSync();
  closeScheduleReasonInline();await refreshAll();
  }catch(err){error(err?.message||String(err));}finally{if(button)button.disabled=false;}
 }
@@ -14000,7 +14016,7 @@ window.addEventListener('load',boot,{once:true});
 let annualLeaveYear=Number(($('monthSelect')?.value||isoToday()).slice(0,4))||new Date().getFullYear();
 let annualLeaveScheduleRows=[],annualLeaveLoadedStore=null,annualLeaveLoadedYear=null,annualLeaveLoadingSeq=0;
 // Store/day/employee set key prevents repeated full-ledger writes when switching months.
-let annualLeaveLastSyncedContext='';
+let annualLeaveLastSyncedContext='', scheduleLeaveRevision=0;
 // A zero-hour ledger marker records only the display state; it never modifies annual leave balances.
 let annualLeaveShowSettled=false;
 const annualLeaveSettlementKey=id=>`annual-settlement:${Number(id)}`;
@@ -14178,6 +14194,9 @@ async function annualLeaveChangeYear(){
  }
  await refreshAnnualLeaveData(false);
 }
+function annualLeaveSyncContext(sid){
+ return `${sid}|${isoToday()}|${scheduleLeaveRevision}|${allEmployees().map(e=>`${e.id}:${e.hire_date||''}:${e.resign_date||''}`).join(',')}`;
+}
 async function refreshAnnualLeaveData(force=false){
  if(!$('annualLeaveWrap')||!storeId())return;
  let year=annualLeaveYear, sid=storeId(),seq=++annualLeaveLoadingSeq,state=$('annualLeaveLoadState');
@@ -14190,7 +14209,7 @@ async function refreshAnnualLeaveData(force=false){
   if(seq!==annualLeaveLoadingSeq||sid!==storeId())return;
   // 연차 페이지를 직접 열어도 입사일 기준 도래한 모든 직원의 발생분을 자동 동기화한다.
   // 선택한 2027년처럼 미래의 아직 도래하지 않은 발생일은 절대 원장에 미리 저장하지 않는다.
-  const syncContext=`${sid}|${isoToday()}|${allEmployees().map(e=>`${e.id}:${e.hire_date||''}:${e.resign_date||''}`).join(',')}`;
+  const syncContext=annualLeaveSyncContext(sid);
   if(canEditModule('schedule')&&(force||annualLeaveLastSyncedContext!==syncContext)){
    if(state)state.textContent='입사일 기준 발생 계산 중';
    await syncLeaveLedger();
