@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_15</title>
-<meta name="dashboard-build-version" content="2026.12.24_15">
+<title>직원관리 대시보드 2026.12.24_16</title>
+<meta name="dashboard-build-version" content="2026.12.24_16">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -18051,8 +18051,16 @@ laborInlineSyncO=function(){
    }
    const value=String(laborDisplayValue('인원현황',ref)??'').replace(/\r\n?/g,'\n');
    const oldAuto=Array.isArray(prior[ref])?prior[ref]:[];
-   let manual=locked[ref]?.manual===true||locked[ref]===true;
-   if(!manual&&Object.prototype.hasOwnProperty.call(edits,ref) &&
+   const lock=locked[ref];
+   const templateBlank=value===''&&String(laborOriginalDisplay('인원현황',ref)??'').trim()!=='';
+   let manual=lock?.manual===true||lock===true;
+   // New months clear inherited template notes. Those placeholder blanks are not user edits.
+   if(templateBlank&&lock?.migrated===true&&typeof lock.value!=='string'&&!lock.changedAt){
+    delete locked[ref];
+    manual=false;
+    metadataChanged=true;
+   }
+   if(!manual&&!templateBlank&&Object.prototype.hasOwnProperty.call(edits,ref) &&
       oldAuto.length===0&&!value.includes('【자동 특이사항 종료】')){
     laborV20ManualMap(d,sc.ym,true)[ref]={manual:true,migrated:true};
     manual=true;
