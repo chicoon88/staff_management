@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_4</title>
-<meta name="dashboard-build-version" content="2026.12.24_4">
+<title>직원관리 대시보드 2026.12.24_5</title>
+<meta name="dashboard-build-version" content="2026.12.24_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -16670,7 +16670,19 @@ async function laborSpecialLoad(force=false){const panel=$('laborSpecialPanel'),
  try{
   const list=allEmployees().filter(e=>Number(e.store_id)===sid&&!employeeMonthlyScheduleHidden(e));const ids=list.map(e=>Number(e.id));
   // Always read committed schedule rows: do not infer from initially populated calendar cells.
-  const [current,prior]=await Promise.all([fetchScheduleRowsComplete(ids,range.first,range.last),fetchScheduleRowsComplete(ids,past.first,past.last)]);
+  const [current,prior,rehireResult]=await Promise.all([
+   fetchScheduleRowsComplete(ids,range.first,range.last),
+   fetchScheduleRowsComplete(ids,past.first,past.last),
+   sb.from('employee_employment_history').select('employee_id,start_date')
+     .eq('store_id',sid).eq('note','재입사').gte('start_date',range.first).lte('start_date',range.last)
+  ]);
+  if(rehireResult.error)throw new Error('재입사 이력 조회 실패: '+rehireResult.error.message);
+  const rehireDates=new Map();
+  for(const row of rehireResult.data||[]){
+   const id=Number(row.employee_id);
+   if(!rehireDates.has(id))rehireDates.set(id,new Set());
+   rehireDates.get(id).add(row.start_date);
+  }
   const year=Number(previous.slice(0,4));let holidaySet=new Set(),holidayReady=false;
   try{
    if(!holidayYearData[year]?.merged?.length)await loadHolidayYear(year);
@@ -16678,7 +16690,15 @@ async function laborSpecialLoad(force=false){const panel=$('laborSpecialPanel'),
    holidaySet=laborSpecialHolidaySet(h,previous);holidayReady=h.length>0;
   }catch(err){console.warn('전월 공휴일 확인 실패',err)}
   if(token!==laborSpecialFetchToken||sid!==storeId()||ym!==$('monthSelect').value)return;
-  let entries=list.map(e=>laborSpecialBuild(e,ym,current,prior,holidaySet,{holidayReady,prevScheduleReady:true}));
+  let entries=list.map(e=>{
+   const entry=laborSpecialBuild(e,ym,current,prior,holidaySet,{holidayReady,prevScheduleReady:true});
+   for(const date of [...(rehireDates.get(Number(e.id))||[])].sort()){
+    const text=`${date} 재입사`;
+    entry.items.push({kind:'rehire',dates:[date],text});
+    entry.notes.push(text);
+   }
+   return entry;
+  });
   // Show only affected/eligible people, plus any manual supplementary memo.
   entries=entries.filter(e=>e.items.length||laborSpecialSupplement(e.employeeId,ym)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   laborSpecialState={sid,ym,previous,entries,holidayReady,loadedAt:Date.now(),currentCount:current.length,priorCount:prior.length,loadError:null};
