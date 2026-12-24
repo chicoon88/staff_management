@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_1</title>
-<meta name="dashboard-build-version" content="2026.12.24_1">
+<title>직원관리 대시보드 2026.12.24_2</title>
+<meta name="dashboard-build-version" content="2026.12.24_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -5958,7 +5958,7 @@ async function setScheduleView(v){
  if($('annualLeaveViewBtn'))$('annualLeaveViewBtn').className=v==='leave'?'btn':'btn gray';
  if(v==='monthly')renderSchedule();
  else if(v==='weekly')renderWeeklyPlanner();
- else await refreshAnnualLeaveData(false);
+ else await refreshAnnualLeaveData(true);
  scheduleViewportHeaderRequest();
 }
 
@@ -14065,8 +14065,14 @@ function annualLeaveEmployeeList(year=annualLeaveYear){
  return initial.sort((a,b)=>annualLeaveOrderValue(a)-annualLeaveOrderValue(b));
 }
 function annualLeaveMonthSchedule(e,ym){
- const rows=annualLeaveScheduleRows.filter(s=>Number(s.employee_id)===Number(e.id)&&String(s.work_date||'').startsWith(ym)&&employedOn(e,String(s.work_date||'')));
+ const rows=annualLeaveScheduleRows.filter(s=>['연','반'].includes(s.work_code)&&Number(s.employee_id)===Number(e.id)&&String(s.work_date||'').startsWith(ym)&&employedOn(e,String(s.work_date||'')));
  return {days:annualLeaveRound(rows.reduce((sum,s)=>sum+scheduleLeaveUsedUnits(s),0)),hours:annualLeaveRound(rows.reduce((sum,s)=>sum+scheduleLeaveUsedHours(e,s.work_date,s),0)),rows};
+}
+function annualLeaveAttendanceDateSummary(rows,employeeId,ym,today){
+ return [['결','결근'],['병','병가']].map(([code,label])=>{
+  const dates=[...new Set(rows.filter(r=>Number(r.employee_id)===Number(employeeId)&&r.work_code===code&&String(r.work_date||'').startsWith(ym+'-')).map(r=>r.work_date))].sort();
+  return dates.length?label+' '+dates.map(d=>Number(d.slice(-2))+'일'+(d>today?' 예정':'')).join(', '):'';
+ }).filter(Boolean).join(' · ');
 }
 function annualLeaveMonthUsage(e,ym){
  const actual=annualLeaveMonthSchedule(e,ym),override=annualLeaveManualEntry(e.id,ym);
@@ -14169,8 +14175,8 @@ async function fetchAnnualLeaveScheduleRows(year){
   let chunk=ids.slice(group,group+18),from=0;
   while(true){
    const q=await sb.from('schedules').select('employee_id,work_date,work_code,scheduled_hours')
-    .in('employee_id',chunk).in('work_code',['연','반']).gte('work_date',start).lte('work_date',end)
-    .order('work_date',{ascending:true}).range(from,from+size-1);
+    .in('employee_id',chunk).in('work_code',['연','반','결','병']).gte('work_date',start).lte('work_date',end)
+    .order('work_date',{ascending:true}).order('employee_id',{ascending:true}).range(from,from+size-1);
    if(q.error)throw new Error('연차 스케줄 불러오기: '+q.error.message);
    const rows=q.data||[];all.push(...rows);
    if(rows.length<size)break;
@@ -14337,8 +14343,9 @@ function renderAnnualLeaveTable(){
    const scheduleDates=[...new Map(entry.actual.rows.map(r=>[r.work_date,r])).values()].sort((a,b)=>a.work_date.localeCompare(b.work_date));
    const dateLabel=scheduleDates.map(r=>Number(r.work_date.slice(-2))+'일'+(scheduleLeaveUsedUnits(r)===0.5?' 반차':'')+(r.work_date>today?' 예정':'')).join(' · ');
    const dateSummary=dateLabel?(entry.manual?'스케줄 '+dateLabel:dateLabel):entry.manual&&entry.days>0?'날짜 미기록':'';
-   const tooltip=[gate.reason,desc,dateSummary].filter(Boolean).join(' · ');
-   monthCells+=`<td class="${gate.locked?'annualLeaveOutsideCell':gate.partial?'annualLeavePartialCell':''}"><button type="button" class="annualLeaveCell ${cls}" ${gate.locked?'disabled':''} onclick="openAnnualLeaveMonth(${e.id},'${ym}')" title="${esc(tooltip)}" aria-label="${ym} ${esc(e.name)} ${esc(tooltip)}">${entry.days?annualLeaveFmt(entry.days):gate.locked?'—':'-'}<small>${esc(short)}</small>${dateSummary?`<small class="annualLeaveDates" style="display:block;white-space:normal;line-height:1.3;margin-top:3px">${esc(dateSummary)}</small>`:''}</button></td>`;
+   const attendanceDates=annualLeaveAttendanceDateSummary(annualLeaveScheduleRows,e.id,ym,today);
+   const tooltip=[gate.reason,desc,dateSummary,attendanceDates].filter(Boolean).join(' · ');
+   monthCells+=`<td class="${gate.locked?'annualLeaveOutsideCell':gate.partial?'annualLeavePartialCell':''}"><button type="button" class="annualLeaveCell ${cls}" ${gate.locked?'disabled':''} onclick="openAnnualLeaveMonth(${e.id},'${ym}')" title="${esc(tooltip)}" aria-label="${ym} ${esc(e.name)} ${esc(tooltip)}">${entry.days?annualLeaveFmt(entry.days):gate.locked?'—':'-'}<small>${esc(short)}</small>${dateSummary?`<small class="annualLeaveDates" style="display:block;white-space:normal;line-height:1.3;margin-top:3px">${esc(dateSummary)}</small>`:''}${attendanceDates?`<small style="display:block;white-space:normal;line-height:1.3;margin-top:3px;color:#9a5215">${esc(attendanceDates)}</small>`:''}</button></td>`;
   }
   let summary=cutoff?leaveSummary(e,cutoff):leaveSummary(e,carryover.asOf);
   const balance=cutoff?summary.balance:carryover.balance;
