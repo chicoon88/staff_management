@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_13</title>
-<meta name="dashboard-build-version" content="2026.12.24_13">
+<title>직원관리 대시보드 2026.12.24_14</title>
+<meta name="dashboard-build-version" content="2026.12.24_14">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -15456,7 +15456,14 @@ function laborSetInfo(){let d=laborDraft,sid=storeId(),ym=$('monthSelect')?.valu
 function laborEscapeXmlText(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function laborMergedCovered(ws,ri,ci){return (ws['!merges']||[]).some(m=>ri>=m.s.r&&ri<=m.e.r&&ci>=m.s.c&&ci<=m.e.c&&(ri!==m.s.r||ci!==m.s.c))}
 function laborOldValue(ws,ref){let x=ws[ref];return x?.f?String(x?.w??x.v??''):x?.t==='e'?String(x.w??''):x?.v===undefined?'':(typeof x.v==='number'&&String(x.z||'').match(/(?:y{2,4}|d{1,2}|m{1,4}\/|\/m{1,4})/i)&&Number(x.v)>1?String(x.w??x.v):String(x.v))}
-function laborCellOverride(sheet,ref){return laborDraft?.edits?.[sheet]?.[ref]}
+function laborCellOverride(sheet,ref){
+ const draft=laborDraft;
+ if(sheet==='인원현황'&&/^O\d+$/.test(ref)){
+  const manual=draft?.edits?.__manualSpecialO?.[draft.ym]?.[ref];
+  if(manual?.manual===true&&typeof manual.value==='string')return manual.value;
+ }
+ return draft?.edits?.[sheet]?.[ref];
+}
 function laborEditedValue(sheet,ref){let val=laborCellOverride(sheet,ref);return val!==undefined?String(val):laborOldValue(laborDraft.wb.Sheets[sheet],ref)}
 function laborSetValue(sheet,ref,value){let d=laborDraft;if(!d)return;let original=laborOldValue(d.wb.Sheets[sheet],ref);if(!d.edits[sheet])d.edits[sheet]={};if(String(value)===String(original)){delete d.edits[sheet][ref];if(!Object.keys(d.edits[sheet]).length)delete d.edits[sheet]}else d.edits[sheet][ref]=String(value);d.dirty=true;laborSetInfo();let control=document.querySelector(`.laborGrid input[data-cell="${ref}"]`);if(control)control.classList.toggle('changed',!!laborCellOverride(sheet,ref));laborNotify('수정 중 · 저장 필요')}
 function laborCellChange(input){
@@ -18002,7 +18009,7 @@ laborSetValue=function(sheet,ref,value){
   d.edits[sheet][ref]=next;
   // Lock the WHOLE edited O cell, not only one auto sentence. Empty is intentional.
   const flags=laborV20ManualMap(d,ym,true);
-  flags[ref]={manual:true,changedAt:new Date().toISOString(),employeeId:(()=>{
+  flags[ref]={manual:true,value:next,changedAt:new Date().toISOString(),employeeId:(()=>{
    const employee=laborEmployeeOnRow(d.wb?.Sheets?.['인원현황'],Number(ref.slice(1))-1);
    return employee?.id??null;
   })()};
@@ -18053,6 +18060,11 @@ laborInlineSyncO=function(){
    }
    if(manual){
     held++;
+    const manualValue=locked[ref]?.value;
+    if(typeof manualValue==='string'&&edits[ref]!==manualValue){
+     edits[ref]=manualValue;
+     changed++;
+    }
     if(Object.prototype.hasOwnProperty.call(prior,ref)){
      delete prior[ref];
      metadataChanged=true;
