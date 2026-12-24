@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_12</title>
-<meta name="dashboard-build-version" content="2026.12.24_12">
+<title>직원관리 대시보드 2026.12.24_13</title>
+<meta name="dashboard-build-version" content="2026.12.24_13">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -17992,11 +17992,14 @@ const laborV20OriginalSetValue=laborSetValue;
 laborSetValue=function(sheet,ref,value){
  const d=laborDraft,ym=d?.ym;
  const editable=!!d&&sheet==='인원현황'&&/^O(?:[4-9]|[1-9]\d{1,2})$/.test(ref)&&/^20\d\d-(?:0[1-9]|1[0-2])$/.test(ym||'')&&
-  Number(d.sid)===Number(storeId())&&String($('monthSelect')?.value||'')===ym;
+  Number(d.sid)===Number(storeId());
  const before=editable?String(laborDisplayValue(sheet,ref)??'').replace(/\r\n?/g,'\n'):null;
  const next=String(value??'').replace(/\r\n?/g,'\n');
  const result=laborV20OriginalSetValue(sheet,ref,value);
- if(editable&&before!==next&&laborDraft===d){
+ if(editable&&laborDraft===d&&(before!==next||next==='')){
+  // Persist an explicitly cleared value, even when it equals the original template.
+  d.edits[sheet]=d.edits[sheet]||{};
+  d.edits[sheet][ref]=next;
   // Lock the WHOLE edited O cell, not only one auto sentence. Empty is intentional.
   const flags=laborV20ManualMap(d,ym,true);
   flags[ref]={manual:true,changedAt:new Date().toISOString(),employeeId:(()=>{
@@ -18043,7 +18046,7 @@ laborInlineSyncO=function(){
    const oldAuto=Array.isArray(prior[ref])?prior[ref]:[];
    let manual=locked[ref]?.manual===true||locked[ref]===true;
    if(!manual&&Object.prototype.hasOwnProperty.call(edits,ref) &&
-      value.trim()&&oldAuto.length===0&&!value.includes('【자동 특이사항 종료】')){
+      oldAuto.length===0&&!value.includes('【자동 특이사항 종료】')){
     laborV20ManualMap(d,sc.ym,true)[ref]={manual:true,migrated:true};
     manual=true;
     metadataChanged=true;
