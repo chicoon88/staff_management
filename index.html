@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.24_23</title>
-<meta name="dashboard-build-version" content="2026.12.24_23">
+<title>직원관리 대시보드 2026.12.28_1</title>
+<meta name="dashboard-build-version" content="2026.12.28_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -18676,7 +18676,7 @@ function pbNumber(v){if(v===null||v===undefined||v==='')return null;let n=Number
 function pbMoney(v){return v===null||v===undefined?'—':Math.round(Number(v)).toLocaleString('ko-KR')+'원'}
 function pbXml(bytes){let x=new DOMParser().parseFromString(bytes,'application/xml');if(x.getElementsByTagName('parsererror').length)throw new Error('Excel 내부 XML을 읽지 못했습니다.');return x}
 function pbChildren(doc,tag){return [...doc.getElementsByTagNameNS(PB_NS,tag)]}
-function pbLocal(c,tag){return [...c.children].find(x=>x.localName===tag&&x.namespaceURI===PB_NS)}
+function pbLocal(c,tag){return c&&[...c.children].find(x=>x.localName===tag&&x.namespaceURI===PB_NS)}
 function pbExcelCell(addr){return payrollBridge.cells.get(addr)}
 function pbCellValue(addr){let e=payrollBridge.edits.get(addr);if(e)return e.value;return payrollBridge.ws?.[addr]?.v??null}
 function pbFontInfo(styleId){
@@ -18733,7 +18733,7 @@ async function pbOpenFile(file,options={}){
   }
   if(Number(storeId())!==selectedStore)throw new Error('급여표 검사 도중 업장이 변경되어 중단했습니다.');
   payrollBridge={file,buffer:array,zip,ws,sheetPath:path,sheetXml:sx,stylesXml:styles,timeline,nameRows,
-   duplicateNames:duplicates,cells,entries:[],payRecords:[],incRecords:[],workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:storeId(),storagePath:options.path||'',storageRevision:options.path||'',history:[],pendingReasons:[],saving:false};
+   duplicateNames:duplicates,cells,historical:!!options.historical,date1904:!!wb.Workbook?.WBProps?.date1904,entries:[],payRecords:[],incRecords:[],workMonth:'',review:[],edits:new Map(),redMarks:new Set(),baseStore:storeId(),storagePath:options.path||'',storageRevision:options.path||'',history:[],pendingReasons:[],saving:false};
   let sel=$('pbMonth'),monthOptions=timeline.filter(t=>t.year>=2026).map(t=>({ym:shiftMonth(t.ym,-1),t}));
   sel.innerHTML=monthOptions.map(({ym,t})=>`<option value="${ym}">${ym} 근무분 (정기 ${t.ym})</option>`).join('');
   sel.value=monthOptions.some(x=>x.ym===$('monthSelect')?.value)?$('monthSelect').value:(monthOptions.find(x=>x.ym==='2026-10')?.ym||monthOptions[0]?.ym||'');
@@ -18743,17 +18743,27 @@ async function pbOpenFile(file,options={}){
   return true;
  }catch(e){console.error(e);pbMessage('급여표 검사 실패: '+(e.message||e),true)}
 }
+async function pbReadMonth(work,sid){
+ const {data:months,error:monthError}=await sb.from('payroll_months').select('id,pay_month').eq('store_id',sid).eq('pay_month',work+'-01').order('id',{ascending:false});
+ if(monthError)throw monthError;
+ const ids=(months||[]).map(x=>x.id);
+ const [entries,pay,inc]=await Promise.all([
+  ids.length?sb.from('payroll_entries').select('id,employee_id,employee_name,net_pay,other_deduction').in('payroll_month_id',ids):{data:[]},
+  sb.from('payment_register').select('id,employee_id,payment_month,pay_slot,amount,status,paid_at,source_type').eq('store_id',sid).in('payment_month',[work+'-01',shiftMonth(work,1)+'-01']),
+  sb.from('incentive_register').select('id,employee_id,work_month,count').eq('store_id',sid).eq('work_month',work+'-01')
+ ]);
+ for(const result of [entries,pay,inc])if(result.error)throw result.error;
+ return {entries:entries.data||[],payRecords:pay.data||[],incRecords:inc.data||[]};
+}
 async function pbCompare(){
  let state=payrollBridge;if(!state.file)return alert('원본 .xlsm 파일을 먼저 선택하세요.');
  if(Number(state.baseStore)!==Number(storeId()))return alert('업장이 바뀌었습니다. 원본 파일을 다시 선택하세요.');
  let work=$('pbMonth')?.value;if(!work)return;state.workMonth=work;
  try{
   pbMessage(`${work} 근무분 대조 중…`);
-  let m=await sb.from('payroll_months').select('id,pay_month').eq('store_id',storeId()).eq('pay_month',work+'-01').order('id',{ascending:false});if(m.error)throw m.error;
-  let ids=(m.data||[]).map(x=>x.id),entries=ids.length?await sb.from('payroll_entries').select('id,employee_id,employee_name,net_pay,other_deduction').in('payroll_month_id',ids):{data:[]};if(entries.error)throw entries.error;
-  let pay=await sb.from('payment_register').select('id,employee_id,payment_month,pay_slot,amount,status,paid_at,source_type').eq('store_id',storeId()).in('payment_month',[work+'-01',shiftMonth(work,1)+'-01']);if(pay.error)throw pay.error;
-  let inc=await sb.from('incentive_register').select('id,employee_id,work_month,count').eq('store_id',storeId()).eq('work_month',work+'-01');if(inc.error)throw inc.error;
-  state.entries=entries.data||[];state.payRecords=pay.data||[];state.incRecords=inc.data||[];
+  const monthData=await pbReadMonth(work,Number(state.baseStore));
+  if(payrollBridge!==state||Number(storeId())!==Number(state.baseStore)||$('pbMonth')?.value!==work)return;
+  Object.assign(state,monthData);
   let tRegular=state.timeline.find(t=>t.ym===shiftMonth(work,1)),tEnd=state.timeline.find(t=>t.ym===work),
    list=new Map();function add(kind,name,e,value,reference,source){let n=pbName(name),row=state.nameRows.get(n),hasDup=state.duplicateNames.has(n),col=kind==='regular'?tRegular?.col:kind==='end'?tEnd?.endCol:tEnd?.incCol;
     let addr=row&&col?cellAddress(col,row):'',orig=addr?pbNumber(pbCellValue(addr)):null,k=`${kind}|${n}`;
@@ -18811,6 +18821,7 @@ async function pbCompare(){
     }
    }
   }
+  if(payrollBridge!==state||Number(storeId())!==Number(state.baseStore)||$('pbMonth')?.value!==work)return;
   state.review=[...list.values()].sort((a,b)=>(a.kind==='regular'?0:1)-(b.kind==='regular'?0:1)||(a.row||999)-(b.row||999));
   pbRenderReview();
  }catch(e){console.error(e);pbMessage('DB 급여 대조 실패: '+(e?.message||e),true)}
@@ -19079,7 +19090,7 @@ async function pbViewVersion(path){
  if(!confirm('이 버전을 조회할까요? 이전 버전 조회만으로 최신본을 교체하지 않습니다.'))return;
  try{let dl=await sb.storage.from(PB_LEDGER_BUCKET).download(path);if(dl.error)throw dl.error;
   const f=new File([dl.data],pbStoreName()+' 급여표.xlsm',{type:'application/vnd.ms-excel.sheet.macroEnabled.12'});
-  await pbOpenFile(f,{path});$('pbServerRevision').textContent=`이전 버전 조회 중: ${path.split('/').pop()} · 최신본에 덮어쓰기 전 다시 최신본 확인 필요`;
+  await pbOpenFile(f,{path,historical:true});$('pbServerRevision').textContent=`이전 버전 조회 중: ${path.split('/').pop()} · 최신본에 덮어쓰기 전 다시 최신본 확인 필요`;
  }catch(e){alert('이전 버전 열기 실패: '+e.message)}
 }
 // 업장 선택을 변경하면 각 약국에 등록된 별도 XLSM 원본으로 전환한다.
@@ -19091,43 +19102,180 @@ document.addEventListener('DOMContentLoaded',()=>{
  pbSwitch();
  setTimeout(()=>{if($('payrollPage')?.classList.contains('active')&&pbSwitch()&&!payrollBridge.file&&isAppAdmin())pbLoadStored(true)},1300);
 });
+function pbNewEmployees(state,work){
+ if(state.historical||!/^\d{4}-\d{2}$/.test(work||''))return [];
+ const sameStore=allEmployees().filter(e=>Number(e.store_id)===Number(state.baseStore));
+ return employeesForMonth(work).filter(e=>{
+  const name=pbName(e.name);
+  if(!name||Number(e.store_id)!==Number(state.baseStore)||state.nameRows.has(name))return false;
+  if(sameStore.filter(x=>pbName(x.name)===name).length!==1)throw Error('동명이인 신규 직원의 급여표 행을 구분할 수 없습니다. 원본에서 해당 직원을 먼저 구분해 주세요.');
+  return true;
+ });
+}
+async function pbEmptyEmployeeRows(state,requiredColumns){
+ const rns='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const sheetPath=state.sheetPath,relPath=sheetPath.replace(/([^/]+)$/,'_rels/$1.rels'),relFile=state.zip.file(relPath);
+ if(!relFile||pbName(state.ws.C5?.v)!=='성명'||pbName(state.ws.E5?.v)!=='근무시작일')return [];
+ const rels=pbXml(await relFile.async('string'));
+ const ids=new Set(pbChildren(state.sheetXml,'tablePart').map(x=>x.getAttributeNS(rns,'id')));
+ const rel=[...rels.documentElement.children].find(x=>ids.has(x.getAttribute('Id'))&&x.getAttribute('Type')===rns+'/table'&&x.getAttribute('TargetMode')!=='External');
+ if(!rel)return [];
+ const path=new URL(rel.getAttribute('Target'),'https://workbook.invalid/'+sheetPath).pathname.slice(1);
+ if(!/^xl\/tables\/[^/]+\.xml$/.test(path)||!state.zip.file(path))return [];
+ const table=pbXml(await state.zip.file(path).async('string')).documentElement;
+ const range=XLSX.utils.decode_range(table.getAttribute('ref')||'A1');
+ if(range.s.r!==4||range.s.c>1||range.e.c<5||requiredColumns.some(col=>col-1>range.e.c))return [];
+ const last=range.e.r+1-Number(table.getAttribute('totalsRowCount')||0);
+ const spans=[...pbChildren(state.sheetXml,'mergeCell'),...pbChildren(state.sheetXml,'hyperlink')].map(x=>XLSX.utils.decode_range(x.getAttribute('ref')));
+ return pbChildren(state.sheetXml,'row').filter(row=>{
+  const n=Number(row.getAttribute('r'));
+  if(n<6||n>last||['1','true'].includes(row.getAttribute('hidden')))return false;
+  if(spans.some(r=>r.s.r<=n-1&&n-1<=r.e.r))return false;
+  if(!state.cells.has('C'+n)||!state.cells.has('E'+n))return false;
+  if([...(state.edits?.keys()||[]),...(state.redMarks||[])].some(addr=>Number(addr.match(/\d+$/)?.[0])===n))return false;
+  return [...row.children].every(c=>{
+   if(c.localName!=='c')return false;
+   const addr=c.getAttribute('r');
+   if(state.ws[addr]?.c?.length)return false;
+   if(addr==='B'+n){
+    const f=pbLocal(c,'f'),v=pbLocal(c,'v')?.textContent;
+    return f?/^ROW\(\)/i.test(f.textContent):!v||(Number.isInteger(Number(v))&&Number(v)>0&&(!c.hasAttribute('t')||c.getAttribute('t')==='n'));
+   }
+   return !pbLocal(c,'f')&&!pbLocal(c,'is')&&!pbLocal(c,'v')?.textContent;
+  });
+ }).map(row=>Number(row.getAttribute('r')));
+}
+function pbNewEmployeeValues(e,work,data,scheduleRows,tRegular,tEnd){
+ const values=[];
+ const entry=data.entries.filter(x=>Number(x.employee_id)===Number(e.id));
+ const endPay=payDayRule(e)==='month_end';
+ for(const [slot,month,col,expected] of [['regular',shiftMonth(work,1),tRegular?.col,!endPay],['month_end',work,tEnd?.endCol,endPay]]){
+  if(!col)continue;
+  const records=data.payRecords.filter(p=>Number(p.employee_id)===Number(e.id)&&p.payment_month===month+'-01'&&p.pay_slot===slot);
+  const saved=records.length===1?records[0]:null;
+  const value=records.length?pbNumber(saved?.amount):expected&&entry.length===1?pbNumber(entry[0].net_pay):null;
+  if(value!==null&&value>=0)values.push({col,value,paid:saved?.status==='paid'});
+ }
+ if(tEnd?.incCol){
+  const records=data.incRecords.filter(x=>Number(x.employee_id)===Number(e.id));
+  const count=records.length===1?pbNumber(records[0].count):!records.length&&e.holiday_bonus_eligible===true?incentiveCountFromRows(e,work,scheduleRows).count:null;
+  if(count!==null&&count>=0)values.push({col:tEnd.incCol,value:count,paid:false});
+ }
+ return values;
+}
+async function pbPlanNewEmployeeRows(state,work,employees){
+ if(!employees.length)return [];
+ const next=state.timeline.find(t=>t.ym===shiftMonth(work,1)),thisMonth=state.timeline.find(t=>t.ym===work);
+ const columns=[next?.col,thisMonth?.endCol,thisMonth?.incCol].filter(Boolean);
+ const slots=await pbEmptyEmployeeRows(state,columns);
+ if(slots.length<employees.length)throw Error(`신규 직원 ${employees.length}명 · 급여표에서 사용할 수 있는 빈 직원 행 ${slots.length}개. 원본 급여표의 표 안에 빈 직원 행을 확보한 뒤 다시 다운로드해 주세요.`);
+ const monthData=await pbReadMonth(work,Number(state.baseStore));
+ const incentiveIds=thisMonth?.incCol?employees.filter(e=>e.holiday_bonus_eligible===true&&!monthData.incRecords.some(x=>Number(x.employee_id)===Number(e.id))).map(e=>e.id):[];
+ let schedules=[];
+ if(incentiveIds.length){
+  await loadHolidayYear(Number(work.slice(0,4)));
+  schedules=await workRowsForMonth(incentiveIds,work);
+ }
+ const end=shiftMonth(work,1)+'-01';
+ return employees.map((employee,i)=>{
+  const past=(confirmedPastEmploymentPeriods.get(Number(employee.id))||[]).filter(p=>p.start<end&&p.end>=work+'-01');
+  const date=employee.hire_date&&employee.hire_date<end&&(!employee.resign_date||employee.resign_date>=work+'-01')
+   ?employee.hire_date:past.map(p=>p.start).sort().at(-1);
+  return {row:slots[i],name:employee.name,date,role:employee.role,values:pbNewEmployeeValues(employee,work,monthData,schedules,next,thisMonth)};
+ });
+}
+function pbWriteNewEmployeeRows(doc,cells,plan,date1904){
+ const textCells=new Map(),numberCells=new Map(),paidCells=new Set();
+ for(const item of plan){
+  for(const [col,value] of [['C',item.name],['F',item.role]]){
+   if(!value)continue;
+   const addr=col+item.row;
+   const cell=pbPatchNumCell(doc,cells,addr,0);
+   cell.removeChild(pbLocal(cell,'v'));
+   cell.setAttribute('t','inlineStr');
+   const inline=doc.createElementNS(PB_NS,'is'),t=doc.createElementNS(PB_NS,'t');
+   t.textContent=String(value);inline.appendChild(t);cell.appendChild(inline);
+   textCells.set(addr,String(value));
+  }
+  if(item.date){
+   const epoch=Date.UTC(date1904?1904:1899,date1904?0:11,date1904?1:30);
+   numberCells.set('E'+item.row,(Date.parse(item.date+'T00:00:00Z')-epoch)/86400000);
+  }
+  for(const value of item.values){
+   const addr=cellAddress(value.col,item.row);
+   numberCells.set(addr,value.value);
+   if(value.paid)paidCells.add(addr);
+  }
+ }
+ for(const [addr,value] of numberCells)pbPatchNumCell(doc,cells,addr,value);
+ return {textCells,numberCells,paidCells};
+}
 async function pbDownload(){
  let s=payrollBridge;if(!s.file)return alert('원본 Excel을 선택하세요.');if(!requireModuleEdit('payroll'))return;
  if(Number(s.baseStore)!==Number(storeId()))return alert('원본을 선택한 업장과 현재 업장이 다릅니다.');
- let changes=s.edits.size+s.redMarks.size;
+ const work=$('pbMonth')?.value;
+ try{
+ const employees=pbNewEmployees(s,work);
+ if(employees.length)pbMessage('급여표 신규 직원 및 해당 월 자료 확인 중…');
+ const additions=await pbPlanNewEmployeeRows(s,work,employees);
+ const stillCurrent=()=>s===payrollBridge&&Number(s.baseStore)===Number(storeId())&&$('pbMonth')?.value===work;
+ if(!stillCurrent())throw Error('업장, 귀속월 또는 원본이 변경되었습니다. 다시 다운로드해 주세요.');
+ const changes=s.edits.size+s.redMarks.size+additions.length;
  if(!changes){
   const blob=new Blob([s.buffer],{type:'application/vnd.ms-excel.sheet.macroEnabled.12'}),a=document.createElement('a'),url=URL.createObjectURL(blob);
   a.href=url;a.download=s.file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);return;
  }
- if(!confirm(`${s.file.name}\n기존 파일을 새로 만들지 않고 그 파일의 지정 셀만 수정한 복사본을 다운로드합니다.\n반영 예정: 금액 ${s.edits.size}셀 · 지급완료 색상 ${s.redMarks.size}셀\n\n원본 파일과 다른 모든 셀·수식·매크로·퇴사자 행 순서는 유지합니다. 계속할까요?`))return;
- try{
+ const salaryColumns=new Set([s.timeline.find(t=>t.ym===shiftMonth(work,1))?.col,s.timeline.find(t=>t.ym===work)?.endCol]);
+ const filled=additions.filter(item=>item.values.some(({col})=>salaryColumns.has(col))).length;
+ const newSummary=additions.length?`\\n신규 직원 ${additions.length}명 · 확인된 급여액 반영 ${filled}명\\n급여 자료를 확인할 수 없는 경우 해당 급여 칸은 공란으로 둡니다.`:'';
+ const message=additions.length
+  ?`${s.file.name}\\n원본 급여표의 복사본을 다운로드합니다.\\n반영 예정: 승인 값 ${s.edits.size}셀 · 지급완료 색상 ${s.redMarks.size}셀${newSummary}\\n\\n기존 수식·매크로·직원 행 순서는 유지합니다. 계속할까요?`
+  :`${s.file.name}\n기존 파일을 새로 만들지 않고 그 파일의 지정 셀만 수정한 복사본을 다운로드합니다.\n반영 예정: 금액 ${s.edits.size}셀 · 지급완료 색상 ${s.redMarks.size}셀\n\n원본 파일과 다른 모든 셀·수식·매크로·퇴사자 행 순서는 유지합니다. 계속할까요?`;
+ if(!confirm(message)){
+  if(additions.length)pbMessage('급여표 다운로드를 취소했습니다.');
+  return;
+ }
   pbMessage('원본 보존 검증 및 사본 생성 중…');
   let zip=await JSZip.loadAsync(s.buffer),xml=pbXml(await zip.file(s.sheetPath).async('string')),styles=pbXml(await zip.file('xl/styles.xml').async('string'));
-  let baseStyles=s.stylesXml;s.stylesXml=styles;
+  const baseStyles=s.stylesXml, edits=new Map(s.edits), redMarks=new Set(s.redMarks);
   let cells=new Map(pbChildren(xml,'c').map(c=>[c.getAttribute('r'),c]));
-  for(let [addr,rec] of s.edits)pbPatchNumCell(xml,cells,addr,rec.value);
-  let styleMemo=new Map();for(let addr of s.redMarks){let c=cells.get(addr);if(!c)continue;let base=c.getAttribute('s')||'0',style=styleMemo.get(base);
-   if(!style){style=pbRedStyle(base);styleMemo.set(base,style)}c.setAttribute('s',style);
-  }
-  s.stylesXml=baseStyles;
+  for(const [addr,rec] of edits)pbPatchNumCell(xml,cells,addr,rec.value);
+  const added=pbWriteNewEmployeeRows(xml,cells,additions,s.date1904);
+  for(const addr of added.paidCells)redMarks.add(addr);
+  try{
+   s.stylesXml=styles;
+   const styleMemo=new Map();
+   for(const addr of redMarks){
+    const c=cells.get(addr);if(!c)continue;
+    const base=c.getAttribute('s')||'0';
+    if(!styleMemo.has(base))styleMemo.set(base,pbRedStyle(base));
+    c.setAttribute('s',styleMemo.get(base));
+   }
+  }finally{s.stylesXml=baseStyles;}
   let ser=new XMLSerializer(),newXML=ser.serializeToString(xml),newStyle=ser.serializeToString(styles);
-  zip.file(s.sheetPath,newXML,{createFolders:false});if(s.redMarks.size)zip.file('xl/styles.xml',newStyle,{createFolders:false});
+  zip.file(s.sheetPath,newXML,{createFolders:false});if(redMarks.size)zip.file('xl/styles.xml',newStyle,{createFolders:false});
   let out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}}),again=await JSZip.loadAsync(out),orig=await JSZip.loadAsync(s.buffer);
   let expected=Object.keys(orig.files).sort(),actual=Object.keys(again.files).sort();if(JSON.stringify(expected)!==JSON.stringify(actual)){const extra=actual.filter(x=>!orig.files[x]),missing=expected.filter(x=>!again.files[x]);throw new Error('원본 ZIP 구성 항목 차이: 추가 '+(extra.join(', ')||'없음')+' / 누락 '+(missing.join(', ')||'없음'));}
-  for(let path of ['xl/vbaProject.bin','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/worksheets/sheet2.xml','xl/calcChain.xml','xl/tables/table1.xml']){
+  const preservedPaths=additions.length?expected.filter(path=>path!==s.sheetPath&&!(redMarks.size&&path==='xl/styles.xml'))
+   :['xl/vbaProject.bin','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/worksheets/sheet2.xml','xl/calcChain.xml','xl/tables/table1.xml'];
+  for(const path of preservedPaths){
    if(!orig.file(path))continue;let before=await orig.file(path).async('uint8array'),after=await again.file(path).async('uint8array');
    if(before.length!==after.length||before.some((v,i)=>v!==after[i]))throw new Error('원본 보존 검사 실패: '+path);
   }
   let check=pbXml(await again.file(s.sheetPath).async('string')),
     finalCells=new Map(pbChildren(check,'c').map(c=>[c.getAttribute('r'),c]));
-  for(let [addr,rec] of s.edits){let node=finalCells.get(addr);if(Number(pbLocal(node,'v')?.textContent)!==Number(rec.value))throw new Error('반영된 금액 검증 실패: '+addr)}
-  for(let addr of s.redMarks){let node=finalCells.get(addr);if(!node)throw new Error('반영된 빨간색 셀 누락: '+addr)}
+  for(let [addr,rec] of edits){let node=finalCells.get(addr);if(Number(pbLocal(node,'v')?.textContent)!==Number(rec.value))throw new Error('반영된 금액 검증 실패: '+addr)}
+  for(let addr of redMarks){let node=finalCells.get(addr);if(!node)throw new Error('반영된 빨간색 셀 누락: '+addr)}
   let expectedSheets=XLSX.read(s.buffer,{type:'array',bookSheets:true}).SheetNames,read=XLSX.read(out,{type:'array',bookVBA:true,cellFormula:true});
   if(JSON.stringify(read.SheetNames)!==JSON.stringify(expectedSheets))throw new Error('최종 Excel 시트 개수가 다릅니다.');
-  for(let [addr,rec] of s.edits)if(Number(read.Sheets[expectedSheets.find(x=>x.includes('약국급여표'))]?.[addr]?.v)!==Number(rec.value))throw new Error('Excel 재개봉 금액 검사 실패: '+addr);
+  const sheet=read.Sheets[expectedSheets.find(x=>x.includes('약국급여표'))];
+  for(const [addr,rec] of edits)if(Number(sheet?.[addr]?.v)!==Number(rec.value))throw new Error('Excel 재개봉 금액 검사 실패: '+addr);
+  for(const [addr,value] of added.textCells)if(sheet?.[addr]?.v!==value)throw Error('신규 직원 문자 검증 실패: '+addr);
+  for(const [addr,value] of added.numberCells)if(sheet?.[addr]?.v!==value)throw Error('신규 직원 날짜·값 검증 실패: '+addr);
+  if(!stillCurrent())throw Error('급여표 생성 도중 업장, 귀속월 또는 원본이 변경되어 다운로드를 중단했습니다.');
   let name=s.file.name.replace(/\.xlsm$/i,'_대시보드확인반영.xlsm'),blob=new Blob([out],{type:'application/vnd.ms-excel.sheet.macroEnabled.12'}),a=document.createElement('a'),url=URL.createObjectURL(blob);
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  pbMessage(`반영본 생성완료 · 금액 ${s.edits.size}셀 · 지급완료 ${s.redMarks.size}셀 · 기존 매크로 및 모든 원본 구성 보존 검증 통과`);
+  pbMessage(`반영본 생성완료 · 승인 값 ${edits.size}셀 · 지급완료 ${redMarks.size}셀${additions.length?' · 신규 직원 '+additions.length+'명':''} · 기존 매크로 및 모든 원본 구성 보존 검증 통과`);
  }catch(e){console.error(e);pbMessage('검증 실패 · 다운로드 중단: '+(e.message||e),true);alert('원본 보존 또는 다운로드 검사 실패:\n'+(e.message||e))}
 }
 
