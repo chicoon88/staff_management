@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.28_1</title>
-<meta name="dashboard-build-version" content="2026.12.28_1">
+<title>직원관리 대시보드 2026.12.28_2</title>
+<meta name="dashboard-build-version" content="2026.12.28_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -16117,29 +16117,87 @@ function laborResizeEnd(ev){const c=laborResizeContext;if(!c||ev.pointerId!==c.p
  if(view.widths?.[c.col]===w)return;view.widths=view.widths||{};view.widths[c.col]=w;
  laborDraft.revision=(laborDraft.revision||0)+1;laborDraft.dirty=true;laborNotify('열 너비 변경 · 자동 저장');laborScheduleAutoSave();
 }
+function laborExportCellTags(xml){
+ return xml.matchAll(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g);
+}
+function laborExportRowPattern(){
+ return /<row\b(?=[^>]*\br="(\d+)")[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;
+}
+function laborPatchExportCell(xml,ref,mod,allowFormulaOverride=false){
+ const [,col,number]=/^([A-Z]+)(\d+)$/.exec(ref)||[];
+ if(!number)throw Error('잘못된 근로자현황 셀 주소: '+ref);
+ let rowFound=false;
+ const result=xml.replace(laborExportRowPattern(),(row,n)=>{
+  if(n!==number)return row;
+  rowFound=true;
+  const tags=[...laborExportCellTags(row)],address=m=>m[0].match(/\br="([A-Z]+\d+)"/)?.[1];
+  const cell=tags.find(m=>address(m)===ref);
+  if(cell){
+   if(/<f\b/.test(cell[0])&&!allowFormulaOverride)throw Error('근로자현황 수식 셀을 덮어쓸 수 없습니다: '+ref);
+   return row.slice(0,cell.index)+commerceV20RewriteCell(cell[0],ref,mod)+row.slice(cell.index+cell[0].length);
+  }
+  if(mod.value===null||mod.value==='')return row;
+  let style='',distance=Infinity;
+  for(const tag of laborExportCellTags(xml)){
+   const match=address(tag)?.match(/^([A-Z]+)(\d+)$/),candidate=commerceV20CellStyle(tag[0]);
+   if(!candidate||match?.[1]!==col)continue;
+   const gap=Math.abs(Number(match[2])-Number(number));
+   if(gap<distance){style=candidate;distance=gap;}
+  }
+  const markup=commerceV20BuildCell(ref,mod,style);
+  if(row.endsWith('/>'))return row.slice(0,-2)+'>'+markup+'</row>';
+  const next=tags.find(m=>commerceV12ColNo(address(m)?.replace(/\d+$/,'')||'')>commerceV12ColNo(col));
+  const index=next?.index??row.lastIndexOf('</row>');
+  return row.slice(0,index)+markup+row.slice(index);
+ });
+ if(!rowFound&&mod.value!==null&&mod.value!=='')throw Error('근로자현황 '+ref+'에 연결된 Excel 행이 없습니다.');
+ return result;
+}
+function laborPrepareExportRows(xml,personRows){
+ const rows=[...xml.matchAll(laborExportRowPattern())],existing=new Set(rows.map(m=>Number(m[1])));
+ const missing=[...new Set(personRows.map(r=>r+1))].filter(n=>!existing.has(n)).sort((a,b)=>a-b);
+ if(!missing.length)return xml;
+ const donor=rows.find(m=>Number(m[1])>=4&&/\br="B\d+"/.test(m[0]));
+ if(!donor)throw Error('근로자현황 원본에 직원 행의 서식이 없습니다.');
+ const styles=new Map();
+ for(const tag of laborExportCellTags(donor[0])){
+  const col=tag[0].match(/\br="([A-Z]+)\d+"/)?.[1],style=commerceV20CellStyle(tag[0]);
+  if(col&&style)styles.set(col,style);
+ }
+ const blankRow=n=>'<row r="'+n+'" spans="1:15" ht="32" customHeight="1">'+Array.from({length:15},(_,i)=>{
+  const col=XLSX.utils.encode_col(i),style=styles.get(col);
+  return '<c r="'+col+n+'"'+(style?' s="'+style+'"':'')+'/>';
+ }).join('')+'</row>';
+ const sheetData=/(<sheetData\b[^>]*>)([\s\S]*?)(<\/sheetData>)/;
+ if(!sheetData.test(xml))throw Error('근로자현황 원본의 행 영역을 찾을 수 없습니다.');
+ let index=0;
+ xml=xml.replace(sheetData,(_all,start,contents,end)=>{
+  const updated=contents.replace(laborExportRowPattern(),(row,n)=>{
+   let before='';
+   while(index<missing.length&&missing[index]<Number(n))before+=blankRow(missing[index++]);
+   return before+row;
+  });
+  return start+updated+missing.slice(index).map(blankRow).join('')+end;
+ });
+ return xml.replace(/(<dimension\b[^>]*\bref=")([^"]+)(")/,(_all,before,ref,after)=>{
+  const range=XLSX.utils.decode_range(ref);
+  range.e.r=Math.max(range.e.r,missing.at(-1)-1);
+  range.e.c=Math.max(range.e.c,14);
+  return before+XLSX.utils.encode_range(range)+after;
+ });
+}
 function laborSourceToTargetXml(xml,physical,order){
  if(physical.length!==order.length||!physical.length)return xml;
  if(physical.every((r,i)=>r===order[i]))return xml;
- const segs=new Map();for(const m of xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g))segs.set(Number(m[1])-1,m[0]);
+ const segs=new Map([...xml.matchAll(laborExportRowPattern())].map(m=>[Number(m[1])-1,m[0]]));
  const map=new Map(physical.map((dest,i)=>[dest,order[i]]));
- const destOfSource=new Map(order.map((source,i)=>[source,physical[i]]));
- for(const [dest,source] of map)if(!segs.has(dest)||!segs.has(source))throw new Error('직원 행의 원본 XML 행이 없습니다: '+(source+1));
- for(const m of (laborDraft.wb.Sheets['인원현황']['!merges']||[]))if(physical.some(r=>r>=m.s.r&&r<=m.e.r))throw new Error('직원 행 병합 셀을 재배치할 수 없습니다.');
- return xml.replace(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g,(whole,num)=>{
+ for(const [dest,source] of map)if(!segs.has(dest)||!segs.has(source))throw Error('직원 행의 원본 XML 행이 없습니다: '+(source+1));
+ for(const m of (laborDraft.wb.Sheets['인원현황']['!merges']||[]))if(physical.some(r=>r>=m.s.r&&r<=m.e.r))throw Error('직원 행 병합 셀을 재배치할 수 없습니다.');
+ return xml.replace(laborExportRowPattern(),(whole,num)=>{
   const dest=Number(num)-1,source=map.get(dest);if(source===undefined)return whole;
-  let part=segs.get(source),to=dest+1;
-  // Rebase only single-cell A1 references. Excel ranges & cross-sheet references
-  // are kept at the original coordinate (same physical row set) to avoid inventing formulas.
-  part=part.replace(/<f(\s[^>]*)?>([\s\S]*?)<\/f>/g,(whole,attrs,formula)=>{
-   const text=formula.trim();
-   if(!/^\$?[A-Z]{1,3}\$?\d+$/i.test(text))return whole;
-   const m=text.match(/^(\$?[A-Z]{1,3})(\$?)(\d+)$/i),ref=Number(m[3])-1;
-   const mapped=destOfSource.get(ref);
-   return mapped===undefined?whole:`<f${attrs||''}>${m[1]}${m[2]}${mapped+1}</f>`;
-  });
-  part=part.replace(/(<row\b[^>]*\br=")(\d+)(")/,(_all,a,_n,b)=>a+to+b);
-  return part.replace(/(<c\b[^>]*\br=")([A-Z]+)\d+("[^>]*>)/g,(_all,a,col,b)=>a+col+to+b)
-             .replace(/(<c\b[^>]*\br=")([A-Z]+)\d+("[^>]*\/>)/g,(_all,a,col,b)=>a+col+to+b);
+  return segs.get(source)
+   .replace(/(<row\b[^>]*\br=")\d+(")/,(_all,a,b)=>a+num+b)
+   .replace(/(<c\b[^>]*\br=")([A-Z]+)\d+(")/g,(_all,a,col,b)=>a+col+num+b);
  });
 }
 
@@ -16158,11 +16216,16 @@ async function laborBuildPreservedXlsx(){
   const reordered=isMain&&sorted.physical.some((r,i)=>r!==sorted.order[i]);
   if(!valid.length&&!reordered)continue;
   const path=mapping.get(sheet),file=path&&zip.file(path);if(!file)throw new Error(sheet+'의 Excel 시트 XML이 없습니다.');
-  let xml=await file.async('string');if(reordered)xml=laborSourceToTargetXml(xml,sorted.physical,sorted.order);
+  let xml=await file.async('string');
+  if(isMain){
+   const monthlyRows=valid.filter(([ref,value])=>/^B\d+$/.test(ref)&&String(value??'').trim()).map(([ref])=>Number(ref.slice(1))-1);
+   xml=laborPrepareExportRows(xml,[...sorted.physical,...monthlyRows]);
+  }
+  if(reordered)xml=laborSourceToTargetXml(xml,sorted.physical,sorted.order);
   const newRows=new Map(sorted.order.map((source,i)=>[source,sorted.physical[i]])),checks=new Map();
   for(const [sourceRef,raw] of valid){const c=XLSX.utils.decode_cell(sourceRef);if(c.c===0||c.r<3)continue;if(laborMergedCovered(ws,c.r,c.c))throw new Error(sourceRef+' 원본 병합 셀은 수정할 수 없습니다.');
    const destRow=newRows.get(c.r)??c.r,ref=XLSX.utils.encode_cell({c:c.c,r:destRow}),mod=laborCellMod(sheet,sourceRef,raw);
-   xml=commerceV20PatchCell(xml,ref,mod);checks.set(ref,mod);
+   xml=laborPatchExportCell(xml,ref,mod,true);checks.set(ref,mod);
    if((c.c===8||c.c===14)&&mod.type==='text'&&mod.value.includes('\n')){
     const match=xml.match(new RegExp('<c\\b[^>]*\\br="'+ref+'"[^>]*\\bs="(\\d+)"'));
     if(match){const newStyle=wrap.wrapFor(Number(match[1]));if(newStyle!==null)xml=laborApplyWrapToCell(xml,ref,newStyle);}
@@ -16177,7 +16240,7 @@ async function laborBuildPreservedXlsx(){
   }
   if(isMain&&sorted.physical.length){for(let i=0;i<sorted.physical.length;i++){
    const dest=sorted.physical[i]+1,ref='A'+dest,mod={type:'number',value:i+1};
-   if(reordered||Number(ws[ref]?.v)!==i+1){xml=commerceV20PatchCell(xml,ref,mod);checks.set(ref,mod)}
+   if(reordered||Number(ws[ref]?.v)!==i+1){xml=laborPatchExportCell(xml,ref,mod,true);checks.set(ref,mod)}
   }}
   commerceV20AssertExpectedCells(xml,checks,sheet);zip.file(path,xml);changed.add(path);expected[sheet]=checks;
  }
@@ -16661,6 +16724,7 @@ function laborSpecialBuild(e,payMonth,curRows,prevRows,holidayDates,opts={}){
  const past=(prevRows||[]).filter(s=>Number(s.employee_id)===Number(e.id)&&s.work_date?.startsWith(previous)&&employedOn(e,s.work_date));
  const uniq=rows=>[...new Map(rows.map(s=>[s.work_date,s])).values()].sort((a,b)=>a.work_date.localeCompare(b.work_date));
  const sick=uniq(now.filter(s=>String(s.work_code||'').trim()==='병')).map(s=>s.work_date);
+ const absent=uniq(now.filter(s=>String(s.work_code||'').trim()==='결')).map(s=>s.work_date);
  const ceremony=uniq(now.filter(s=>['상','경'].includes(String(s.work_code||'').trim()))).map(s=>({date:s.work_date,code:String(s.work_code||'').trim(),kind:typeof ceremonyMeta==='function'?(ceremonyMeta(s)?.label||''):''}));
  const worked=uniq(past.filter(laborSpecialIsWorked)).filter(s=>{const wd=new Date(s.work_date+'T12:00:00').getDay();return wd===0||wd===6||(holidayDates||new Set()).has(s.work_date)}).map(s=>s.work_date);
  const unit=Number(e.holiday_incentive_unit||0),enabled=laborSpecialEligible(e);
@@ -16669,15 +16733,16 @@ function laborSpecialBuild(e,payMonth,curRows,prevRows,holidayDates,opts={}){
  const full=!!opts.prevScheduleReady&&!!opts.holidayReady;
  const items=[];
  if(sick.length)items.push({kind:'sick',dates:sick,text:`${payMonth} 병가 ${sick.length}일 (${sick.map(laborSpecialDateLabel).join(', ')}) · 급여 및 연차 잔여 반영 확인`});
+ if(absent.length)items.push({kind:'absence',dates:absent,text:`${payMonth} 결근 ${absent.length}일 (${absent.map(laborSpecialDateLabel).join(', ')})`});
  if(ceremony.length){const types=[...new Set(ceremony.map(x=>x.code==='경'?'본인결혼':(x.kind||'상례')))];items.push({kind:'ceremony',dates:ceremony.map(x=>x.date),text:`${payMonth} 유급 경조휴가 ${ceremony.length}일 (${ceremony.map(x=>laborSpecialDateLabel(x.date)+(x.code==='경'?' 경':' 상')).join(', ')}) · ${types.join('/')} · 실근로 0시간/연차차감 없음`});}
  if(enabled && full && worked.length){
   items.push(exit?{kind:'bonusExcluded',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 · ${exitsInPayMonth?`${payMonth} 당월 퇴사로 지급없음 (0원)`:`${previous} 퇴사로 별도상여 미지급 0원`}`}:{kind:'bonus',dates:worked,text:`(추가상여) 주말·공휴일 출근 ${worked.length}일 × ${laborSpecialNumber(unit)}원 = ${laborSpecialNumber(worked.length*unit)}원(세후)`});
  }
- return {employeeId:Number(e.id),name:e.name,payMonth,previous,sick,ceremony,worked,enabled,unit,exit,bonus:enabled&&full&&!exit?worked.length*unit:0,items,ready:full,notes:items.map(x=>x.text),dataRows:now.length,priorRows:past.length};
+ return {employeeId:Number(e.id),name:e.name,payMonth,previous,sick,absent,ceremony,worked,enabled,unit,exit,bonus:enabled&&full&&!exit?worked.length*unit:0,items,ready:full,notes:items.map(x=>x.text),dataRows:now.length,priorRows:past.length};
 }
 function laborSpecialMentioned(original,item){const v=String(original||'');if(!v.trim())return 'missing';
- if(item.kind==='sick'||item.kind==='ceremony'){
-  const regex=item.kind==='sick'?/병가|무급병|\b병\b/:/경조|유급|부모상|조부모상|본인결혼|상례|\b상\b/;
+ if(item.kind==='sick'||item.kind==='absence'||item.kind==='ceremony'){
+  const regex=item.kind==='absence'?/결근/:item.kind==='sick'?/병가|무급병|\b병\b/:/경조|유급|부모상|조부모상|본인결혼|상례|\b상\b/;
   if(!regex.test(v))return 'missing';
   const listed=(item.dates||[]).every(d=>v.includes(d)||v.includes(d.slice(5).replace('-','/'))||v.includes(d.slice(5).replace('-','.')));
   return listed?'covered':'uncertain';
@@ -16778,7 +16843,8 @@ async function laborSpecialLoad(force=false){const panel=$('laborSpecialPanel'),
   const draft=laborDraft;
   const worksheet=draft?.wb?.Sheets?.['인원현황'];
   if(worksheet&&Number(draft.sid)===Number(sid)&&draft.ym===ym){
-   laborV16EnsurePeople(draft,[],scheduledIds);
+   const absenceIds=entries.filter(e=>e.absent.length).map(e=>e.employeeId);
+   laborV16EnsurePeople(draft,[],new Set([...scheduledIds,...absenceIds]));
   }
   laborSpecialState={sid,ym,previous,entries,holidayReady,scheduledIds,loadedAt:Date.now(),currentCount:current.length,priorCount:prior.length,loadError:null};
   laborSpecialRender();
@@ -16802,7 +16868,7 @@ function laborSpecialRender(){const host=$('laborSpecialBody'),status=$('laborSp
   return `<tr><td class="laborSpecialName" style="border-left:4px solid ${esc((allEmployees().find(e=>Number(e.id)===x.employeeId))?.print_color||'#e2e8f0')}"><b>${esc(x.name)}</b><small>${src===null?'원본 B열 직원 매칭 필요':'원본 '+(src+1)+'행'}</small></td><td class="laborSpecialNotes">${x.items.map(it=>`<div class="laborSpecialLine">${esc(it.text)}</div>`).join('')}${extra?`<div class="laborSpecialExtra">수기 보완: ${esc(extra)}</div>`:''}</td><td>${statusBadge}<small class="laborSpecialSmall">${src===null?'엑셀 자동반영 불가':x.items.every(it=>laborSpecialMentioned(o,it)==='covered')?'기존 기재내용과 대조':`기존 O열과 대조 · ${sent?'카톡 등 별도 전달 확인':'전달여부 확인 필요'}`}</small></td><td class="laborSpecialActions"><button type="button" class="btn gray small" onclick="laborSpecialExtraNote(${x.employeeId})">보완메모</button><button type="button" class="btn ${sent?'green':'gray'} small" onclick="laborSpecialMarkSent(${x.employeeId})" ${!laborDraft?'disabled':''}>${sent?'전달확인 취소':'별도전달 완료'}</button></td></tr>`;
  }).join('');
  status.textContent=`${s.ym} 급여 특이사항 · 전월 ${s.previous} 상여 · 관련 직원 ${s.entries.length}명 / O열 누락 검토 ${count}건 / 별도 전달 확인 ${checked}명${unmatched?' / 원본 직원 미매칭 '+unmatched+'명':''}`;
- host.innerHTML=`<div class="laborSpecialSub">${esc(s.ym)} 급여: 당월 병가·유급 경조사 + ${esc(s.previous)} 주말·공휴일 근무기록 기준 상여 (실제 출근 여부 최종 확인 필요). <b>지급액은 회사 설정의 1회 단가를 세후 지급요청액으로 표기</b>하며 급여대장 세전 금액을 자동 수정하지 않습니다. ${!complete?'<strong>전월 공휴일 자료가 없어 상여 계산을 보류했습니다.</strong>':''} 실제 카카오톡 전송 여부는 자동 확인할 수 없어 별도전달 완료로 기록합니다.</div>${s.entries.length?`<div class="laborSpecialTableWrap"><table class="laborSpecialTable"><thead><tr><th>직원</th><th>자동 산정 · 제출용 특이사항</th><th>기존 원본 O열 검산</th><th>검토</th></tr></thead><tbody>${tableRows}</tbody></table></div>`:'<div class="laborSpecialEmpty">조회된 스케줄에서 병가·유급 경조사 또는 별도상여 대상 실적이 발견되지 않았습니다. 스케줄 자체에 입력되지 않은 병가는 자동으로 감지할 수 없습니다.</div>'}<div class="laborSpecialFoot">※ 원본 ` + 'O열은 업장별 공통 자료입니다. 월별 자동 문구는 **Excel 다운로드 결과에만** 합쳐지고 원본·급여대장에는 저장되지 않습니다. 노무사 제출 전 확인하세요.' + `</div>`;
+ host.innerHTML=`<div class="laborSpecialSub">${esc(s.ym)} 급여: 당월 결근·병가·유급 경조사 + ${esc(s.previous)} 주말·공휴일 근무기록 기준 상여 (실제 출근 여부 최종 확인 필요). <b>지급액은 회사 설정의 1회 단가를 세후 지급요청액으로 표기</b>하며 급여대장 세전 금액을 자동 수정하지 않습니다. ${!complete?'<strong>전월 공휴일 자료가 없어 상여 계산을 보류했습니다.</strong>':''} 실제 카카오톡 전송 여부는 자동 확인할 수 없어 별도전달 완료로 기록합니다.</div>${s.entries.length?`<div class="laborSpecialTableWrap"><table class="laborSpecialTable"><thead><tr><th>직원</th><th>자동 산정 · 제출용 특이사항</th><th>기존 원본 O열 검산</th><th>검토</th></tr></thead><tbody>${tableRows}</tbody></table></div>`:'<div class="laborSpecialEmpty">조회된 스케줄에서 결근·병가·유급 경조사 또는 별도상여 대상 실적이 발견되지 않았습니다. 스케줄 자체에 입력되지 않은 병가는 자동으로 감지할 수 없습니다.</div>'}<div class="laborSpecialFoot">※ 원본 ` + 'O열은 업장별 공통 자료입니다. 월별 자동 문구는 **Excel 다운로드 결과에만** 합쳐지고 원본·급여대장에는 저장되지 않습니다. 노무사 제출 전 확인하세요.' + `</div>`;
 }
 function laborSpecialCopy(){const s=laborSpecialState;if(!s||s.loadError)return alert('검산 결과가 없습니다. 먼저 재검사하세요.');
  const lines=[`${s.ym} 급여 특이사항 (전월 상여 산정: ${s.previous})`];for(const e of s.entries){lines.push(`\n${e.name}`,...e.notes.map(x=>'· '+x));const supplement=laborSpecialSupplement(e.employeeId,s.ym);if(supplement)lines.push('· 관리자 보완메모: '+supplement);}
@@ -17135,7 +17201,7 @@ async function laborRetirementFormatExport(bytes){
  let edited=0;
  let xml=await zip.file(path).async('string');
  const rowSeen=new Set();
- xml=xml.replace(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g,(rowMarkup,num)=>{
+ xml=xml.replace(laborExportRowPattern(),(rowMarkup,num)=>{
   const rowNum=Number(num),state=stateByDest.get(rowNum);if(!state)return rowMarkup;
   rowSeen.add(rowNum);
   return rowMarkup.replace(/<c\b[^>]*(?:\/>|>)/g,tag=>{
@@ -17438,7 +17504,6 @@ toggleLaborInlineEditor=async function(...args){
 <script id="dashboardV16Fixes">
 /* V16: append only new employees to the *monthly draft*, not the store's 0000-00 template;
    keep every original byte unmodified in database, while the exported workbook receives style-matched extra rows. */
-let laborV16AllowFormulaOverride=false;
 /* V17: month-aware employee-master -> labor workbook column mapping for appended employees.
    Mapping is deliberately explicit, so bank accounts/memos are not leaked into salary or remarks columns.
    Empty/unknown items (salary, insurance, employment contract status, exact break interval) stay blank. */
@@ -17515,8 +17580,6 @@ function laborV16EnsurePeople(d,carriedNames=[],scheduledIds=new Set()){
  if(maxRow>range.e.r)ws['!ref']=XLSX.utils.encode_range({...range,e:{...range.e,r:maxRow,c:Math.max(range.e.c,14)}});
  d.v17NewMasterCells=(d.v17NewMasterCells||0)+filled;
  d.v17NewMasterRows=(d.v17NewMasterRows||0)+rowsBackfilled;
- d.v16ExtraRows=[];
- for(let r=baseEnd+1;r<=maxRow;r++)if(String(existing['B'+(r+1)]??d.edits?.['인원현황']?.['B'+(r+1)]??'').trim())d.v16ExtraRows.push(r);
  if(added||filled){d.revision=(d.revision||0)+1;d.dirty=true;laborScheduleAutoSave();}
  return added;
 }
@@ -17704,46 +17767,6 @@ laborResizeEnd=function(ev){
  return out;
 };
 
-const laborV16PreviousBuild=laborBuildPreservedXlsx;
-async function laborV16SourceWithExtraRows(d){
- const extra=d.v16ExtraRows||[];
- if(!extra.length)return d.bytes;
- const zip=await JSZip.loadAsync(d.bytes);
- const wbFile=zip.file('xl/workbook.xml'),rels=zip.file('xl/_rels/workbook.xml.rels');if(!wbFile||!rels)throw new Error('신규직원 추가용 Excel 구성요소 없음');
- const map=laborWorksheetPaths(await wbFile.async('string'),await rels.async('string')),path=map.get('인원현황');
- const file=path&&zip.file(path);if(!file)throw new Error('인원현황 시트를 찾을 수 없습니다');
- let xml=await file.async('string');
- const originalRows=[...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*>[\s\S]*?<\/row>/g)].map(m=>({n:Number(m[1]),xml:m[0]}));
- const names=new Set(originalRows.map(x=>x.n));
- const dataRow=originalRows.find(x=>x.n>=4&&/\br="B\d+"/.test(x.xml))||originalRows.find(x=>x.n>=4);
- if(!dataRow)throw new Error('신규직원용 기본 행 서식이 없습니다');
- const styles={};for(const m of dataRow.xml.matchAll(/<c\b[^>]*\br="([A-Z]+)\d+"[^>]*(?:\/>|>[\s\S]*?<\/c>)/g)){
-  const c=m[1].match(/\bs="(\d+)"/);if(c)styles[m[1]]=c[1];
- }
- let append='';for(const r of extra){const num=r+1;if(names.has(num))continue;
-  const cells=Array.from({length:15},(_,i)=>{const col=XLSX.utils.encode_col(i),style=styles[col];return `<c r="${col}${num}"${style?` s="${style}"`:''}/>`}).join('');
-  append+=`<row r="${num}" spans="1:15" ht="32" customHeight="1">${cells}</row>`;
- }
- if(!append)return d.bytes;
- if(!xml.includes('</sheetData>'))throw new Error('원본 Excel의 sheetData 종료 위치를 찾지 못했습니다');
- xml=xml.replace('</sheetData>',append+'</sheetData>');
- const dim=xml.match(/<dimension\s+ref="([^"]+)"\s*\/>/);
- if(dim){const ref=dim[1],oldEnd=(ref.match(/:([A-Z]+)\d+$/)||[])[1]||'O';
-  xml=xml.replace(dim[0],`<dimension ref="A1:${oldEnd}${Math.max(...extra)+1}"/>`);
- }
- zip.file(path,xml);
- return zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}});
-}
-laborBuildPreservedXlsx=async function(...args){
- const d=laborDraft;if(!d)throw new Error('원본이 없습니다');
- const original=d.bytes;
- const active=laborV16AllowFormulaOverride;
- try{
-  if(d.v16ExtraRows?.length)d.bytes=await laborV16SourceWithExtraRows(d);
-  laborV16AllowFormulaOverride=true;
-  return await laborV16PreviousBuild(...args);
- }finally{d.bytes=original;laborV16AllowFormulaOverride=active}
-};
 </script>
 
 <style id="dashboardV17EmployeeToggleAlignment">
@@ -17989,16 +18012,15 @@ laborBuildPreservedXlsx=async function(...args){
  // The redundant row is removed from the output content and marked hidden to
  // avoid a visible blank line. Other row numbers and worksheet formulas stay put.
  for(const row of final.keys()){
-  const num=row+1,rx=new RegExp('<row\\b[^>]*\\br="'+num+'"[^>]*(?:\\/>|>[\\s\\S]*?<\\/row>)');
-  const hit=xml.match(rx);
+  const num=row+1,hit=[...xml.matchAll(laborExportRowPattern())].find(m=>Number(m[1])===num);
   if(!hit)throw new Error(`중복 제거 대상 ${num}행을 Excel에서 확인하지 못했습니다.`);
-  xml=xml.replace(rx,`<row r="${num}" hidden="1"/>`);
+  xml=xml.replace(hit[0],()=>`<row r="${num}" hidden="1"/>`);
  }
  let num=0;
  for(const r of physical){
   if(final.has(r))continue;
   const ref='A'+(r+1);
-  xml=commerceV20PatchCell(xml,ref,{type:'number',value:++num});
+  xml=laborPatchExportCell(xml,ref,{type:'number',value:++num});
  }
  zip.file(path,xml);
  const data=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}});
