@@ -12,10 +12,12 @@
   state.textContent='설치파일 적용 및 실제 실행 버전 확인 중… Chrome을 종료하지 않습니다.';
   const send=(action)=>new Promise(resolve=>{
    let done=false;const finish=x=>{if(done)return;done=true;clearTimeout(timer);resolve(x);};
-   const timer=setTimeout(()=>finish(null),2500);
+   const timer=setTimeout(()=>finish(null),Math.min(2500,Math.max(0,deadline-Date.now())));
    try{chrome.runtime.sendMessage(id,{bridge:'88-dashboard-v8',action,nonce:installerNonce},r=>{void chrome.runtime.lastError;finish(r?.ok?r:null);});}catch{finish(null);}
   });
-  const started=Date.now(),deadline=started+60000;
+  const started=Date.now();
+  const installerUntil=Number(q.get('installerUntil'));
+  const deadline=Number.isSafeInteger(installerUntil)&&installerUntil>0?Math.min(installerUntil,started+38000):started+22000;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   let i=0;
   const label=s=>{
@@ -43,9 +45,9 @@
    const elapsed=Math.floor((Date.now()-started)/1000);
    state.textContent=label(status)+' · '+elapsed+'초 · PREPARE '+(status?.version||'응답 대기')+' → '+prepare+' / SHIPPING '+(enabled.length===1?enabled[0].version:'응답 대기')+' → '+shipping;
    i++;
-   await pause(i<=5?350:(status?.localReload?.state==='deferred'?2500:1500));
+   await pause(Math.min(Math.max(0,deadline-Date.now()),i<=5?350:(status?.localReload?.state==='deferred'?2500:1500)));
   }
-  state.textContent='자동 갱신 확인 미완료. 작업 보호 또는 이전 확장 갱신 방식에 의해 보류될 수 있습니다. CMD의 최종 결과를 확인하세요.';
+  state.textContent='크롬 실행 버전 확인 시간이 끝났습니다. 아래 CMD 결과와 직전 대기 원인을 확인하세요. '+state.textContent;
   return;
  }
  const nonce=q.get('prepConnectR18');
@@ -68,7 +70,7 @@
   await discover();
   // Only the original live PREPARE panel's nonce-bound helper can request auth.
   await send('directAuthProbeV21');
-  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';script.onload=resolve;script.onerror=()=>reject(Error('인증 라이브러리 로딩 실패'));document.head.append(script);});
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';const timer=setTimeout(()=>{script.remove();reject(Error('인증 라이브러리 응답 지연'));},8000);script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(Error('인증 라이브러리 로딩 실패'));};document.head.append(script);});
   const sb=supabase.createClient('https://gxdimhvslurvniwughrs.supabase.co','sb_publishable_KQm77StbhQkIZv5UjZnoXQ_OWZ7HHzF',{auth:{autoRefreshToken:false}});
   const {data,error}=await sb.auth.getSession(),a=data?.session;
   if(error||!a?.access_token||!a?.refresh_token){await send('directAuthR18',{auth:null});return;}
