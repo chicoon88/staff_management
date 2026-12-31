@@ -26,7 +26,7 @@ NAME = re.compile(r"^88_COMMERCE_UNIFIED_PREPARE(\d+)_SHIPPING(\d+)(?:_R(\d+))?\
 BASE = "store_3/"
 BKT = "commerce-installers"
 # Known manifest-driven installer; new installer script revisions must be reviewed and pinned.
-DYNAMIC_INSTALLER_HASHES = {"9974e62fff577c39572e04e48fc1d0590c6d83b34f31c1024b0bf776a56b8561", "cbb1e6ee5e5d90a10809764e9659439a79ae1938405a452553985e7659baa28e", "3ed065bf5849ac41a54de4e930c9844a73570c8d78c8f0e634a57c50dcea553e", "129b1e3c4af2787daa47c4d64925d501fece2fcbca36aa0028abbb997e2416a5", "53a6c85fd6482a2e1c8fa54edee2769b3e034d37f8b0dadc4e4165ae4f6ee3cf", "fcab0a012394af920b73e25de950a3ba43095cf7ddecabe126c47c6e62bb5626"}
+DYNAMIC_INSTALLER_HASHES = {"fd1d2735135ecb14a792c276c43cc9005bcc040f2530682b3436210384683064", "9974e62fff577c39572e04e48fc1d0590c6d83b34f31c1024b0bf776a56b8561", "cbb1e6ee5e5d90a10809764e9659439a79ae1938405a452553985e7659baa28e", "3ed065bf5849ac41a54de4e930c9844a73570c8d78c8f0e634a57c50dcea553e", "129b1e3c4af2787daa47c4d64925d501fece2fcbca36aa0028abbb997e2416a5", "53a6c85fd6482a2e1c8fa54edee2769b3e034d37f8b0dadc4e4165ae4f6ee3cf", "fcab0a012394af920b73e25de950a3ba43095cf7ddecabe126c47c6e62bb5626"}
 
 def fail(message):
     raise RuntimeError(message)
