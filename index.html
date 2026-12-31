@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_4</title>
-<meta name="dashboard-build-version" content="2026.12.31_4">
+<title>직원관리 대시보드 2026.12.31_5</title>
+<meta name="dashboard-build-version" content="2026.12.31_5">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2459,6 +2459,15 @@ td,th{border-right-color:#e6ebe5}
  .msStaffSwatch{width:12px;height:12px;flex:0 0 12px;border-radius:3px;border:1px solid #0002}
 }
 </style>
+<style>
+@media(max-width:640px){
+ #msTodayStaff{position:relative;flex:none;z-index:1;color:#20372c}
+ #msTodayStaff summary{min-height:40px;padding:8px 10px;background:#edf3ee;border:1px solid #cad7ce;border-radius:8px;cursor:pointer}
+ #msTodayStaffRows{position:absolute;inset:100% 0 auto;max-height:38dvh;overflow:auto;background:white;padding:9px 12px;border:1px solid #cad7ce;border-radius:8px;box-shadow:0 4px 14px #20372c33}
+ #msTodayStaffRows div{display:flex;align-items:center;gap:8px;padding:8px 0}
+ #msTodayStaffRows small{margin-left:auto}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2469,7 +2478,7 @@ td,th{border-right-color:#e6ebe5}
 <div class="msRow msHeading"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
 <div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><details id="msStaffPicker" hidden><summary aria-label="직원 선택"><span class="msStaffSwatch"></span><span id="msStaffName"></span></summary><div id="msStaffOptions" role="group" aria-label="직원 목록"></div></details></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
-<div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
+<details id="msTodayStaff" hidden><summary>오늘 출근 예정</summary><div id="msTodayStaffRows" aria-live="polite"></div></details><div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
 <header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><button type="button" class="mobileEmployeeBack" aria-label="전체 메뉴" onclick="$('mobileCategoriesBack').click()">‹</button><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
 <details><summary>메시지 <span id="mobileMessageCount" hidden></span></summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;openStoreNoteInbox()">받은 메시지</button><button type="button" id="mobileComposeButton" onclick="this.closest('details').open=false;openStoreNoteComposer()">담당자에게 보내기</button></div></details>
 <details><summary>계정 ⌄</summary><div class="mobileActionMenu"><button type="button" onclick="this.closest('details').open=false;signOut()">로그아웃</button></div></details>
@@ -21154,6 +21163,32 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
 (() => {
  const phone=matchMedia('(max-width:640px)'), host=$('mobileScheduleV8'),grid=$('msGridV8');
  let selectedEmployeeId='';
+ const todayStaff=$('msTodayStaff'),todayRows=$('msTodayStaffRows');
+ let requestRoster=0;
+ todayStaff.addEventListener('toggle',async()=>{
+  const request=++requestRoster;
+  if(!todayStaff.open||todayStaff.hidden)return;
+  const date=isoToday(),store=String(storeId());
+  const staff=monthlyScheduleEmployees(date.slice(0,7)).filter(employee=>String(employee.store_id)===store&&employedOn(employee,date));
+  todayRows.textContent='불러오는 중…';
+  try{
+   const result=staff.length?await sb.from('schedules').select('employee_id,work_code,worked_hours,start_time,end_time').eq('work_date',date).in('employee_id',staff.map(employee=>employee.id)):{data:[]};
+   if(request!==requestRoster||!todayStaff.open||String(storeId())!==store||!canViewModule('schedule'))return;
+   if(result.error)throw result.error;
+   const entries=new Map((result.data||[]).filter(row=>!['0','연','병','결','법','예','상','경'].includes(String(row.work_code))&&(Number(row.work_code)>0||Number(row.worked_hours)>0)).map(row=>[String(row.employee_id),row]));
+   const matching=staff.filter(employee=>entries.has(String(employee.id)));
+   todayRows.replaceChildren();
+   const count=document.createElement('strong');
+   count.textContent=matching.length?date.slice(5).replace('-','/')+' · '+matching.length+'명':'오늘 등록된 출근 예정자가 없습니다.';
+   todayRows.append(count);
+   for(const employee of matching){
+    const row=entries.get(String(employee.id)),line=document.createElement('div'),swatch=document.createElement('span'),time=document.createElement('small');
+    swatch.className='msStaffSwatch';swatch.style.backgroundColor=employeeColor(employee);
+    time.textContent=row.start_time&&row.end_time?String(row.start_time).slice(0,5)+'–'+String(row.end_time).slice(0,5):'';
+    line.append(swatch,document.createTextNode(employee.name),time);todayRows.append(line);
+   }
+  }catch(e){if(request===requestRoster&&todayStaff.open)todayRows.textContent='출근 예정자를 불러오지 못했습니다. 목록을 닫았다가 다시 열어주세요.';}
+ });
  const specials={'0':'휴','연':'연','반':'반','병':'병','결':'결','법':'법','예':'예','상':'상','경':'경'};
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
  const round=h=>Math.round(h*100)/100;
@@ -21174,6 +21209,11 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   const available=!!active&&!isCommerceStore()&&canViewModule('schedule');
   const staffPicker=$('msStaffPicker');
   staffPicker.hidden=!available;
+  todayStaff.hidden=!available;
+  if(!available||todayStaff.dataset.store!==active){
+   ++requestRoster;
+   todayStaff.open=false;todayRows.replaceChildren();todayStaff.dataset.store=active;
+  }
   if(!available)staffPicker.open=false;
   grid.hidden=!available;
   for(const id of ['msPrevV8','msNextV8','msMonthV8'])$(id).hidden=!available;
