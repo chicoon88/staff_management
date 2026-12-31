@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_2</title>
-<meta name="dashboard-build-version" content="2026.12.31_2">
+<title>직원관리 대시보드 2026.12.31_3</title>
+<meta name="dashboard-build-version" content="2026.12.31_3">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2134,7 +2134,7 @@ td,th{border-right-color:#e6ebe5}
   #mobileScheduleV8 #msMenuV11{min-height:44px;background:#e6efe7;padding-inline:11px}
   #mobileScheduleV8 .msRow.msFilters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:6px}
   #mobileScheduleV8 .msFilters select{width:100%;min-width:0;min-height:44px;font-size:16px;text-overflow:ellipsis}
-  #mobileScheduleV8 .msFilters:has(#msEmployeeV8[hidden]){grid-template-columns:minmax(0,1fr)}
+  #mobileScheduleV8 .msFilters:has(#msStaffPicker[hidden]){grid-template-columns:minmax(0,1fr)}
   #mobileScheduleV8 .msRow.msMonthControls{justify-content:center;gap:4px}
   #mobileScheduleV8 #msMonthV8{min-width:126px;text-align:center;white-space:nowrap}
   #mobileScheduleV8 .msMonthControls #msPrevV8,#mobileScheduleV8 .msMonthControls #msNextV8{width:60px;min-width:60px;min-height:44px;background:#e6efe7;color:#214e3a}
@@ -2447,6 +2447,18 @@ td,th{border-right-color:#e6ebe5}
  #mobileScheduleV8 #msGridV8 .msOutsideEmployment .msValue{color:#506057;font-size:10px;white-space:nowrap}
 }
 </style>
+<style>
+@media(max-width:640px){
+ #msStaffPicker{position:relative;min-width:0;z-index:2}
+ #msStaffPicker summary,#msStaffOptions button{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 9px;background:white;border:1px solid #cad7ce;border-radius:8px;color:#20372c;cursor:pointer}
+ #msStaffPicker summary:after{content:"▾";margin-left:auto}
+ #msStaffName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #msStaffOptions{position:absolute;right:0;top:100%;min-width:100%;width:max-content;max-width:70vw;max-height:42dvh;overflow:auto;background:#fff;padding:4px;border:1px solid #cad7ce;border-radius:8px;box-shadow:0 4px 14px #20372c33}
+ #msStaffOptions button{width:100%;border:0;min-height:44px}
+ #msStaffOptions button[aria-pressed="true"]{background:#e4efe7;font-weight:750}
+ .msStaffSwatch{width:12px;height:12px;flex:0 0 12px;border-radius:3px;border:1px solid #0002}
+}
+</style>
 </head>
 <body>
 <section id="login" class="login">
@@ -2455,7 +2467,7 @@ td,th{border-right-color:#e6ebe5}
 
 <section id="app" class="app hidden" data-mobile-page="menu"><div id="mobileScheduleV8" data-open="false" aria-label="직원별 월간 스케줄">
 <div class="msRow msHeading"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
-<div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" aria-label="직원 선택"></select></div>
+<div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" hidden aria-label="직원 선택"></select><details id="msStaffPicker" hidden><summary aria-label="직원 선택"><span class="msStaffSwatch"></span><span id="msStaffName"></span></summary><div id="msStaffOptions" role="group" aria-label="직원 목록"></div></details></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
 <div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
 <header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><button type="button" class="mobileEmployeeBack" aria-label="전체 메뉴" onclick="$('mobileCategoriesBack').click()">‹</button><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
@@ -21159,7 +21171,10 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   document.querySelector(".top > .mobileBrand").textContent=isCommerceStore()?"88커머스":"직원관리";
   $("mobileComposeButton").textContent=isAppAdmin()?"담당자에게 보내기":"새 메모";
   const available=!!active&&!isCommerceStore()&&canViewModule('schedule');
-  pick.hidden=!available;$('msGridV8').hidden=!available;
+  const staffPicker=$('msStaffPicker');
+  staffPicker.hidden=!available;
+  if(!available)staffPicker.open=false;
+  grid.hidden=!available;
   for(const id of ['msPrevV8','msNextV8','msMonthV8'])$(id).hidden=!available;
   if(!available){$('msStatusV8').textContent=active?'이 업장에는 모바일 스케줄이 없습니다. 위에서 약국 업장을 선택하세요.':'접근 가능한 업장을 불러오는 중입니다.';return;}
   const r=monthRange();
@@ -21172,6 +21187,23 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   pick.replaceChildren(...list.map(e=>new Option(e.name,e.id)));
   if(list.some(e=>String(e.id)===old))pick.value=old;
   const e=list.find(x=>String(x.id)===pick.value), offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
+  $('msStaffName').textContent=e?.name||'직원 선택';
+  staffPicker.querySelector('.msStaffSwatch').style.backgroundColor=e?employeeColor(e):'transparent';
+  $('msStaffOptions').replaceChildren(...list.map(employee=>{
+   const option=document.createElement('button'), swatch=document.createElement('span');
+   option.type='button';
+   option.setAttribute('aria-pressed',String(employee===e));
+   swatch.className='msStaffSwatch';
+   swatch.style.backgroundColor=employeeColor(employee);
+   option.append(swatch,document.createTextNode(employee.name));
+   option.onclick=()=>{
+    pick.value=String(employee.id);
+    staffPicker.open=false;
+    pick.dispatchEvent(new Event('change'));
+    staffPicker.querySelector('summary').focus();
+   };
+   return option;
+  }));
   $('msMonthV8').textContent=r.y+'년 '+r.mo+'월';
   $('msStatusV8').textContent=!e?'표시할 직원이 없습니다.':isScheduleMonthLocked(r.m)&&!isAppAdmin()?'마감월 · 조회만 가능':canEditModule('schedule')?'날짜를 눌러 수정':'조회 전용';
   grid.style.setProperty('--weeks',weeks);grid.replaceChildren();
@@ -21246,6 +21278,9 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
  }
  const oldRender=renderSchedule;renderSchedule=function(...args){const result=oldRender.apply(this,args);show();return result};
  const oldSave=saveShiftDetail;saveShiftDetail=async function(...args){const isMobile=$('scheduleReasonPopover')?.classList.contains('mobileShiftV8');const result=await oldSave.apply(this,args);if(isMobile&&!$('scheduleReasonPopover'))show();return result};
+ const staffPicker=$('msStaffPicker');
+ document.addEventListener('click',event=>{if(staffPicker.open&&!staffPicker.contains(event.target))staffPicker.open=false;},true);
+ staffPicker.addEventListener('keydown',event=>{if(event.key==='Escape'){staffPicker.open=false;staffPicker.querySelector('summary').focus();}});
  pick.addEventListener('change',()=>{closeScheduleReasonInline();show()});
  const oldLoadStores=loadStores;
  loadStores=async function(...args){const result=await oldLoadStores.apply(this,args);show();return result};
