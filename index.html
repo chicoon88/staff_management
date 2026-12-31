@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_1</title>
-<meta name="dashboard-build-version" content="2026.12.31_1">
+<title>직원관리 대시보드 2026.12.31_2</title>
+<meta name="dashboard-build-version" content="2026.12.31_2">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2443,7 +2443,7 @@ td,th{border-right-color:#e6ebe5}
 </style>
 <style id="mobileScheduleEmploymentStatus">
 @media (max-width:640px){
- #mobileScheduleV8 #msGridV8 .msDay.msOutsideEmployment{background:repeating-linear-gradient(135deg,#f1f4f2 0 5px,#dbe2dd 5px 6px);color:#506057;opacity:1}
+ #mobileScheduleV8 #msGridV8 .msDay.msOutsideEmployment{background:repeating-linear-gradient(135deg,#f3f5f3 0 4px,#c6d0c8 4px 6px)!important;color:#34463b;opacity:1}
  #mobileScheduleV8 #msGridV8 .msOutsideEmployment .msValue{color:#506057;font-size:10px;white-space:nowrap}
 }
 </style>
@@ -21165,6 +21165,10 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   const r=monthRange();
   if(!r.m||!Number.isInteger(r.days))return;
   const list=monthlyScheduleEmployees(r.m), old=pick.value;
+  // Keep the selected employee visible when moving to a month outside employment.
+  const selected=old&&allEmployees().find(e=>String(e.id)===old&&String(e.store_id)===active&&scheduleVisibleV2(e)&&
+   (!ownerScheduleFilterV2||ownerScheduleFilterV2==='all'||(ownerScheduleFilterV2==='special'?e.owner_schedule_only:!e.owner_schedule_only)));
+  if(selected&&!list.some(e=>String(e.id)===old))list.push(selected);
   pick.replaceChildren(...list.map(e=>new Option(e.name,e.id)));
   if(list.some(e=>String(e.id)===old))pick.value=old;
   const e=list.find(x=>String(x.id)===pick.value), offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
