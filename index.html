@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_5</title>
-<meta name="dashboard-build-version" content="2026.12.31_5">
+<title>직원관리 대시보드 2026.12.31_6</title>
+<meta name="dashboard-build-version" content="2026.12.31_6">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2464,8 +2464,9 @@ td,th{border-right-color:#e6ebe5}
  #msTodayStaff{position:relative;flex:none;z-index:1;color:#20372c}
  #msTodayStaff summary{min-height:40px;padding:8px 10px;background:#edf3ee;border:1px solid #cad7ce;border-radius:8px;cursor:pointer}
  #msTodayStaffRows{position:absolute;inset:100% 0 auto;max-height:38dvh;overflow:auto;background:white;padding:9px 12px;border:1px solid #cad7ce;border-radius:8px;box-shadow:0 4px 14px #20372c33}
- #msTodayStaffRows div{display:flex;align-items:center;gap:8px;padding:8px 0}
- #msTodayStaffRows small{margin-left:auto}
+ #msTodayStaffRows .msTodayCards{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+ #msTodayStaffRows .msTodayCard{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid;border-radius:7px;white-space:nowrap;font-size:13px}
+ #msTodayStaffRows .msTodayCard small{color:#405448;font-size:11px}
 }
 </style>
 </head>
@@ -21181,11 +21182,14 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
    const count=document.createElement('strong');
    count.textContent=matching.length?date.slice(5).replace('-','/')+' · '+matching.length+'명':'오늘 등록된 출근 예정자가 없습니다.';
    todayRows.append(count);
+   const cards=document.createElement('div');cards.className='msTodayCards';todayRows.append(cards);
    for(const employee of matching){
     const row=entries.get(String(employee.id)),line=document.createElement('div'),swatch=document.createElement('span'),time=document.createElement('small');
     swatch.className='msStaffSwatch';swatch.style.backgroundColor=employeeColor(employee);
-    time.textContent=row.start_time&&row.end_time?String(row.start_time).slice(0,5)+'–'+String(row.end_time).slice(0,5):'';
-    line.append(swatch,document.createTextNode(employee.name),time);todayRows.append(line);
+    const hours=Number(row.worked_hours)>0?Number(row.worked_hours):Number(row.work_code);
+    time.textContent=row.start_time&&row.end_time?String(row.start_time).slice(0,5)+'–'+String(row.end_time).slice(0,5):hours>0?hours+'시간':'시간 미등록';
+    line.className='msTodayCard';line.style.borderColor=employeeColor(employee);
+    line.append(swatch,document.createTextNode(employee.name),time);cards.append(line);
    }
   }catch(e){if(request===requestRoster&&todayStaff.open)todayRows.textContent='출근 예정자를 불러오지 못했습니다. 목록을 닫았다가 다시 열어주세요.';}
  });
