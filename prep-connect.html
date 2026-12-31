@@ -9,6 +9,7 @@
   const prepare=q.get('prepareVersion'),shipping=q.get('shippingVersion');
   if(location.origin!=='https://staffmanagement-iota.vercel.app'||!/^[0-9a-f]{32}$/i.test(installerNonce)||!/^[a-p]{32}$/.test(id||'')||!/^\d+\.\d+\.\d+$/.test(prepare||'')||!/^\d+\.\d+\.\d+$/.test(shipping||'')){state.textContent='유효한 설치 확인 요청이 없습니다.';return;}
   document.title='88커머스 확장프로그램 적용 확인';
+  document.querySelector('h2').textContent=document.title;
   state.textContent='설치파일 적용 및 실제 실행 버전 확인 중… Chrome을 종료하지 않습니다.';
   const send=(action)=>new Promise(resolve=>{
    let done=false;const finish=x=>{if(done)return;done=true;clearTimeout(timer);resolve(x);};
@@ -20,6 +21,21 @@
   const deadline=Number.isSafeInteger(installerUntil)&&installerUntil>0?Math.min(installerUntil,started+38000):started+22000;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   let i=0;
+  const guidance=document.createElement('p');
+  guidance.hidden=true;
+  state.insertAdjacentElement('afterend',guidance);
+  const connectionHelp=reason=>{
+   guidance.hidden=!reason;
+   guidance.replaceChildren();
+   if(!reason)return;
+   guidance.append(reason+' ');
+   const link=document.createElement('a');
+   link.href='https://staffmanagement-iota.vercel.app/';
+   link.target='_blank';
+   link.rel='noopener';
+   link.textContent='이 PC에서 대시보드 열기';
+   guidance.append(link);
+  };
   const label=s=>{
    const detail=String(s?.localReload?.detail||'');
    if(/installer save.*reconnect/.test(detail))return '공통 서버 저장 보류 · PREPARE에서 서버 다시 연결 필요';
@@ -41,9 +57,14 @@
     // Only CMD can verify that proof file; this page reports version/nonce status only.
     await pause(300);
     await send('installerProbeV21');
+    connectionHelp('');
     state.textContent='PREPARE V'+prepare+' / SHIPPING V'+shipping+' 버전 일치. CMD에서 최종 갱신 증명을 확인합니다.';
     setTimeout(()=>{try{window.close();}catch{}},250);return;
    }
+   const detail=String(status?.localReload?.detail||'');
+   if(/local changes not yet confirmed|installer save.*reconnect/.test(detail)){
+    connectionHelp('지금 설치하는 PC의 88커머스 배송 자동화에서 [서버 연결 · 작업창]을 열고 공통 서버 저장 상태를 확인하세요. 현재 다른 PC에서 작업 중이면 그 작업을 마친 뒤 진행하세요.');
+   }else if(status){connectionHelp('');}
    const elapsed=Math.floor((Date.now()-started)/1000);
    state.textContent=label(status)+' · '+elapsed+'초 · PREPARE '+(status?.version||'응답 대기')+' → '+prepare+' / SHIPPING '+(enabled.length===1?enabled[0].version:'응답 대기')+' → '+shipping;
    i++;
