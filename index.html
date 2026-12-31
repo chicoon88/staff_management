@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_3</title>
-<meta name="dashboard-build-version" content="2026.12.31_3">
+<title>직원관리 대시보드 2026.12.31_4</title>
+<meta name="dashboard-build-version" content="2026.12.31_4">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2467,7 +2467,7 @@ td,th{border-right-color:#e6ebe5}
 
 <section id="app" class="app hidden" data-mobile-page="menu"><div id="mobileScheduleV8" data-open="false" aria-label="직원별 월간 스케줄">
 <div class="msRow msHeading"><strong class="msTitle">월간 스케줄</strong><button type="button" id="msMenuV11" aria-label="다른 대시보드 기능 열기">전체 메뉴</button></div>
-<div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><select id="msEmployeeV8" hidden aria-label="직원 선택"></select><details id="msStaffPicker" hidden><summary aria-label="직원 선택"><span class="msStaffSwatch"></span><span id="msStaffName"></span></summary><div id="msStaffOptions" role="group" aria-label="직원 목록"></div></details></div>
+<div class="msRow msFilters"><select id="msStoreV8" aria-label="업장 선택"></select><details id="msStaffPicker" hidden><summary aria-label="직원 선택"><span class="msStaffSwatch"></span><span id="msStaffName"></span></summary><div id="msStaffOptions" role="group" aria-label="직원 목록"></div></details></div>
 <div class="msRow msMonthControls"><button type="button" id="msPrevV8" aria-label="이전 달">‹</button><strong id="msMonthV8"></strong><button type="button" id="msNextV8" aria-label="다음 달">›</button></div>
 <div id="msGridV8"></div><div id="msStatusV8" role="status"></div></div><button type="button" id="msReturnV11">월간 스케줄</button>
 <header class="top"><div class="brand">직원관리 대시보드<small>업장 · 스케줄 · 근로시간 · 급여 · 홈쇼핑</small></div><div class="toolbar" style="margin-left:auto"><button type="button" id="contractRenewalTopBtn" class="contractRenewalTopBtn" onclick="openContractRenewalPopupManually()" title="현재 등록된 근로계약서 재계약 예정자 확인" style="display:none">⏱ 재계약 <span id="contractRenewalTopCount" class="contractRenewalTopCount">0</span></button><button type="button" id="storeMemoSendBtn" class="storeMemoSendBtn" style="display:none" onclick="openStoreNoteComposer()" title="통합관리자 → 업장 담당자: 업장과 계정을 지정해 메모 발송">✉ 담당자에게 메모</button><button type="button" id="storeMemoTopBtn" class="storeMemoTopBtn" onclick="openStoreNoteInbox()" title="업장 특이사항 메모 · 우클릭으로 빠르게 작성">📝 <span id="storeMemoTopLabel">메모</span><span id="storeMemoUnread" class="storeMemoUnread" style="display:none">0</span></button><span id="currentUserBadge" class="userBadge">사용자 확인 중</span><button onclick="signOut()">로그아웃</button></div><button type="button" class="mobileEmployeeBack" aria-label="전체 메뉴" onclick="$('mobileCategoriesBack').click()">‹</button><strong class="mobileBrand">직원관리</strong><div class="mobileHeaderActions">
@@ -21152,7 +21152,8 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
 </style><script>
 
 (() => {
- const phone=matchMedia('(max-width:640px)'), host=$('mobileScheduleV8'), pick=$('msEmployeeV8'),grid=$('msGridV8');
+ const phone=matchMedia('(max-width:640px)'), host=$('mobileScheduleV8'),grid=$('msGridV8');
+ let selectedEmployeeId='';
  const specials={'0':'휴','연':'연','반':'반','병':'병','결':'결','법':'법','예':'예','상':'상','경':'경'};
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
  const round=h=>Math.round(h*100)/100;
@@ -21179,14 +21180,14 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   if(!available){$('msStatusV8').textContent=active?'이 업장에는 모바일 스케줄이 없습니다. 위에서 약국 업장을 선택하세요.':'접근 가능한 업장을 불러오는 중입니다.';return;}
   const r=monthRange();
   if(!r.m||!Number.isInteger(r.days))return;
-  const list=monthlyScheduleEmployees(r.m), old=pick.value;
+  const list=monthlyScheduleEmployees(r.m), old=selectedEmployeeId;
   // Keep the selected employee visible when moving to a month outside employment.
   const selected=old&&allEmployees().find(e=>String(e.id)===old&&String(e.store_id)===active&&scheduleVisibleV2(e)&&
    (!ownerScheduleFilterV2||ownerScheduleFilterV2==='all'||(ownerScheduleFilterV2==='special'?e.owner_schedule_only:!e.owner_schedule_only)));
   if(selected&&!list.some(e=>String(e.id)===old))list.push(selected);
-  pick.replaceChildren(...list.map(e=>new Option(e.name,e.id)));
-  if(list.some(e=>String(e.id)===old))pick.value=old;
-  const e=list.find(x=>String(x.id)===pick.value), offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
+  const e=list.find(x=>String(x.id)===old)||list[0];
+  selectedEmployeeId=e?String(e.id):'';
+  const offset=new Date(r.y,r.mo-1,1).getDay(), weeks=Math.ceil((offset+r.days)/7);
   $('msStaffName').textContent=e?.name||'직원 선택';
   staffPicker.querySelector('.msStaffSwatch').style.backgroundColor=e?employeeColor(e):'transparent';
   $('msStaffOptions').replaceChildren(...list.map(employee=>{
@@ -21197,9 +21198,10 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
    swatch.style.backgroundColor=employeeColor(employee);
    option.append(swatch,document.createTextNode(employee.name));
    option.onclick=()=>{
-    pick.value=String(employee.id);
+    selectedEmployeeId=String(employee.id);
     staffPicker.open=false;
-    pick.dispatchEvent(new Event('change'));
+    closeScheduleReasonInline();
+    show();
     staffPicker.querySelector('summary').focus();
    };
    return option;
@@ -21281,7 +21283,7 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
  const staffPicker=$('msStaffPicker');
  document.addEventListener('click',event=>{if(staffPicker.open&&!staffPicker.contains(event.target))staffPicker.open=false;},true);
  staffPicker.addEventListener('keydown',event=>{if(event.key==='Escape'){staffPicker.open=false;staffPicker.querySelector('summary').focus();}});
- pick.addEventListener('change',()=>{closeScheduleReasonInline();show()});
+
  const oldLoadStores=loadStores;
  loadStores=async function(...args){const result=await oldLoadStores.apply(this,args);show();return result};
  const oldSwitchStore=switchStore;
