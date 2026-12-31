@@ -22,7 +22,9 @@
   let i=0;
   const label=s=>{
    const detail=String(s?.localReload?.detail||'');
-   if(/local changes not yet confirmed/.test(detail))return '공통 서버 저장 확인 대기';
+   if(/installer save.*reconnect/.test(detail))return '공통 서버 저장 보류 · PREPARE에서 서버 다시 연결 필요';
+   if(/installer saving pending work/.test(detail))return 'PC에 남은 작업을 공통 서버에 저장하는 중';
+   if(/local changes not yet confirmed/.test(detail))return '이전 PREPARE가 공통 서버 저장 확인을 기다리는 중';
    if(/active work|active PREPARE work|work started/.test(detail))return '실행 중인 작업 보호';
    if(/work panel has data|extension pages open/.test(detail))return '열린 확장 작업창 보호';
    if(/reload not confirmed/.test(detail))return '자동 갱신 재확인 필요';
