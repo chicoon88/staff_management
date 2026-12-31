@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.31_6</title>
-<meta name="dashboard-build-version" content="2026.12.31_6">
+<title>직원관리 대시보드 2026.12.31_7</title>
+<meta name="dashboard-build-version" content="2026.12.31_7">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -21173,7 +21173,7 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
   const staff=monthlyScheduleEmployees(date.slice(0,7)).filter(employee=>String(employee.store_id)===store&&employedOn(employee,date));
   todayRows.textContent='불러오는 중…';
   try{
-   const result=staff.length?await sb.from('schedules').select('employee_id,work_code,worked_hours,start_time,end_time').eq('work_date',date).in('employee_id',staff.map(employee=>employee.id)):{data:[]};
+   const result=staff.length?await sb.from('schedules').select('employee_id,work_code,worked_hours').eq('work_date',date).in('employee_id',staff.map(employee=>employee.id)):{data:[]};
    if(request!==requestRoster||!todayStaff.open||String(storeId())!==store||!canViewModule('schedule'))return;
    if(result.error)throw result.error;
    const entries=new Map((result.data||[]).filter(row=>!['0','연','병','결','법','예','상','경'].includes(String(row.work_code))&&(Number(row.work_code)>0||Number(row.worked_hours)>0)).map(row=>[String(row.employee_id),row]));
@@ -21187,7 +21187,7 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
     const row=entries.get(String(employee.id)),line=document.createElement('div'),swatch=document.createElement('span'),time=document.createElement('small');
     swatch.className='msStaffSwatch';swatch.style.backgroundColor=employeeColor(employee);
     const hours=Number(row.worked_hours)>0?Number(row.worked_hours):Number(row.work_code);
-    time.textContent=row.start_time&&row.end_time?String(row.start_time).slice(0,5)+'–'+String(row.end_time).slice(0,5):hours>0?hours+'시간':'시간 미등록';
+    time.textContent=hours>0?hours+'시간':'시간 미등록';
     line.className='msTodayCard';line.style.borderColor=employeeColor(employee);
     line.append(swatch,document.createTextNode(employee.name),time);cards.append(line);
    }
