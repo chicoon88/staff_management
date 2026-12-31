@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>직원관리 대시보드 2026.12.30_1</title>
-<meta name="dashboard-build-version" content="2026.12.30_1">
+<title>직원관리 대시보드 2026.12.31_1</title>
+<meta name="dashboard-build-version" content="2026.12.31_1">
 <script id="dashboardBuildInfoJS">
 document.addEventListener('DOMContentLoaded',()=>{
  const version=document.querySelector('meta[name="dashboard-build-version"]')?.getAttribute('content');
@@ -2439,6 +2439,12 @@ td,th{border-right-color:#e6ebe5}
  }
  .modalBack>.modal.storeMemoModal .storeMemoMonthQuick .btn[aria-pressed="true"]{background:var(--soft);color:var(--blue)}
  .modalBack>.modal.storeMemoModal #storeMemoMonthCount{font-size:11px;line-height:1.3}
+}
+</style>
+<style id="mobileScheduleEmploymentStatus">
+@media (max-width:640px){
+ #mobileScheduleV8 #msGridV8 .msDay.msOutsideEmployment{background:repeating-linear-gradient(135deg,#f1f4f2 0 5px,#dbe2dd 5px 6px);color:#506057;opacity:1}
+ #mobileScheduleV8 #msGridV8 .msOutsideEmployment .msValue{color:#506057;font-size:10px;white-space:nowrap}
 }
 </style>
 </head>
@@ -21186,6 +21192,12 @@ body:has(#app:not(.hidden) #mobileScheduleV8[data-open="true"]){overflow:hidden!
    if(date===now&&!hol){const badge=document.createElement('span');badge.className='msTodayBadge';badge.textContent='오늘';badge.setAttribute('aria-hidden','true');btn.append(badge)}
    if(hol){const label=document.createElement('span');label.className='msHolidayName';label.textContent=hol.name||'공휴일';btn.append(label)}
    btn.setAttribute('aria-label',date+(date===now?' 오늘':'')+' '+(hol?.name||'')+' '+value.textContent+(date===now?' 오늘':''));
+   if(e&&!employedOn(e,date)){
+    const label=e.hire_date&&date<e.hire_date?'입사 전':e.resign_date&&date>e.resign_date?'퇴사 후':'재직기간 밖';
+    btn.classList.add('msOutsideEmployment');
+    btn.setAttribute('aria-label',date+' '+label);
+    value.textContent=label;
+   }
    btn.disabled=!e||!canEditEmployeeScheduleDay(e.id,date);
    btn.onclick=()=>edit(e,date,btn);
    grid.append(btn);
